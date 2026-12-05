@@ -93,3 +93,5 @@ Current TEST app uses F=2.2046 LB/KG. Preserve working line-specific math.
 
 ## Build 47 — manual TEST candidate
 Line 1 layout adapted from Quick Seed reference, existing F and sample math preserved; per-order auto/custom/zero overpack and restored line Pack All (duplicate function name corrected). Browser visual approval, real device and offline checks pending. Order Summary and Production Report deferred.
+
+Build 48: use Quick Seed visual hierarchy; no machinery names in UI. Peas/Beans overpack 0.5%; regular sample 5 KG provisional.

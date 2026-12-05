@@ -1005,3 +1005,24 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
 #calc.line1Layout .guideMath{background:#0b172a;color:#e7f0ff}
 #calc.line1Layout #l1OverCustom[hidden],#calc.line1Layout [hidden]{display:none!important}
 @media(max-width:540px){#calc.line1Layout>.card,#calc.line1Layout>details{padding:13px}#calc.line1Layout .grid{gap:12px 8px}#calc.line1Layout .l1Mini{gap:8px}#calc.line1Layout .l1Mini>div{padding:10px}}
+/* Build 48 — share Quick Seed visual rules for result hierarchy. */
+#calc.line1Layout .l1SeedLabel{font-size:0}
+#calc.line1Layout #seedType,#calc.line1Layout #l1OverMode,#calc.line1Layout #rates,#calc.line1Layout .l1SampleCard .sectionhead,#calc.line1Layout .l1SampleCard label:has(#regular){display:none}
+#calc.line1Layout .l1SeedButtons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:14px}
+#calc.line1Layout .l1SeedButtons>div{grid-column:1/-1;text-align:center;font-weight:800}
+#calc.line1Layout .l1SeedButtons button{min-height:48px;padding:5px;font-size:13px;background:#142237;color:white;border:1px solid var(--accent-edge)}
+#calc.line1Layout .l1SeedButtons button.active{background:white;color:#06142a}
+#calc.line1Layout .grid>label:has(#packSize){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px;align-items:end}
+#calc.line1Layout .grid>label:has(#packSize)>.qsExamples{grid-column:1/-1;font-size:12px;margin:0}
+#calc.line1Layout .l1Compact{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+#calc.line1Layout .l1Compact label{font-size:12px}#calc.line1Layout .l1Compact button{min-height:50px;font-size:12px;padding:5px}
+#calc.line1Layout .l1SampleCard:has(#samplesBody[hidden]){display:none}
+#calc.line1Layout .l1ResultsHeading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#calc.line1Layout .l1ResultsHeading h2{margin:0;font-size:16px}
+#calc.line1Layout .result>.sectionhead:empty{display:none}
+#calc.line1Layout #resultHeading{font-size:13px;font-weight:700;margin:0}
+#calc.line1Layout #totalKg{margin:18px 0 7px}
+#calc.line1Layout #totalLb,#calc.line1Layout .qsLb,#calc.line1Layout .l1Mini span{font-size:13px;font-weight:400}
+#calc.line1Layout .l1Mini strong{font-size:clamp(20px,4vw,26px);font-weight:800;margin:10px 0 3px}
+#calc.line1Layout .qsMeaning,#calc.line1Layout #resultContext{font-size:12px;line-height:1.45;margin:10px 0 0}
+.l1FormulaBox{border-top:1px solid var(--accent-edge);margin-top:10px;padding-top:8px;font-size:12px;line-height:1.45;white-space:pre-line}

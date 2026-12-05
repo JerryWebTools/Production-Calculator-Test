@@ -85,3 +85,6 @@ Created: 2026-11-20
 
 ## Build 47 — TEST candidate
 Line 1 only layout, overpack selection, Pack All function collision fix. Syntax and bulk regression checks passed; Chromium isolated DOM smoke test passed. Real deployment and mobile Safari not tested.
+
+## Build 48 TEST
+Compact Line 1 controls, bilingual formula, editable defaults and sample validation. Peas/Beans regular sample 5 KG provisional.
