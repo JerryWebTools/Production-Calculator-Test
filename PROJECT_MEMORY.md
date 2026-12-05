@@ -95,3 +95,7 @@ Current TEST app uses F=2.2046 LB/KG. Preserve working line-specific math.
 Line 1 layout adapted from Quick Seed reference, existing F and sample math preserved; per-order auto/custom/zero overpack and restored line Pack All (duplicate function name corrected). Browser visual approval, real device and offline checks pending. Order Summary and Production Report deferred.
 
 Build 48: use Quick Seed visual hierarchy; no machinery names in UI. Peas/Beans overpack 0.5%; regular sample 5 KG provisional.
+
+## Build 49 corrective candidate
+- Build 48 rejected visually. Use Quick Seed components directly, not separate lookalike CSS. Line 1 draft must survive navigation/reload independently of manually saved orders; reset requires confirmation and preserves saved orders. Pack All example follows current rounded total. No machinery names in UI. Overpack translation: Sobrellenado.
+- Candidate code prepared locally; syntax and 11 Bulk integration scenarios pass. Browser navigation blocked; no visual approval or browser regression claimed. Peas/Beans sample 5 KG remains provisional. TEST only.

@@ -88,3 +88,7 @@ Line 1 only layout, overpack selection, Pack All function collision fix. Syntax 
 
 ## Build 48 TEST
 Compact Line 1 controls, bilingual formula, editable defaults and sample validation. Peas/Beans regular sample 5 KG provisional.
+
+## Build 49 — corrective candidate (not approved)
+- Line 1 now shares Quick Seed CSS selectors and component classes, with dedicated pack row and field labels, defaults, and disclosure markup. Local draft persistence, reset confirmation, dynamic Pack All example, version indicators and terminology corrected.
+- Syntax and 11 existing Bulk integration scenarios pass. Chromium navigation blocked by environment policy; browser visual/functional validation, mobile, bilingual and offline regression remain unverified. Do not promote to production. Peas/Beans regular sample remains provisional.
