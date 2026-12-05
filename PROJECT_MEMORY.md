@@ -90,3 +90,6 @@ Current TEST app uses F=2.2046 LB/KG. Preserve working line-specific math.
 - Mandatory design rule: full accent-backed panels follow selected Accent Color; Yellow uses dark ink (#111827), other accents use white. Neutral controls and Appearance/Accent Color previews use their own theme foreground. Never hard-code black panel surfaces in place of accent backgrounds. Preserve existing layout and formulas.
 - User confirmed Settings works and all seven accent colors in both Light and Dark appearances look good (14 combinations). Visual color review approved by user; not an automated exhaustive regression test.
 - Next: Saved Orders functional tests, Quick Calculator shortcut and bilingual regression. Production remains untouched. No application changes in this documentation commit.
+
+## Build 47 — manual TEST candidate
+Line 1 layout adapted from Quick Seed reference, existing F and sample math preserved; per-order auto/custom/zero overpack and restored line Pack All (duplicate function name corrected). Browser visual approval, real device and offline checks pending. Order Summary and Production Report deferred.

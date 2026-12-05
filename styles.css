@@ -981,3 +981,27 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
 /* TEST Build 46: keep the percent calculator back button on one line. */
 #percentPanel .quickOverlayHead #percentClose{flex:0 0 auto;white-space:nowrap;width:auto}
 #percentPanel .quickOverlayHead h2{min-width:0;overflow-wrap:break-word}
+
+/* Build 47: Line 1 uses the Quick Seed full-panel design. */
+#calc.line1Layout{max-width:850px;margin:auto}
+#calc.line1Layout>.card,#calc.line1Layout>details{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent-edge);border-radius:15px;padding:18px;margin:12px 0}
+#calc.line1Layout :is(h2,label,.muted,summary,strong){color:var(--accent-ink)}
+#calc.line1Layout .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
+#calc.line1Layout .grid>label:has(#seedType),#calc.line1Layout .grid>label:has(#packSize){grid-column:1/-1}
+#calc.line1Layout :is(input,select){background:#0b172a;color:#f8fafc;font-size:16px;min-height:50px;border-radius:10px;width:100%;min-width:0}
+#calc.line1Layout #packUnit{display:none}
+#calc.line1Layout .l1Units>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}
+#calc.line1Layout .l1Units button{background:rgba(0,0,0,.18);color:var(--accent-ink);border:1px solid var(--accent-edge);min-height:48px;padding:5px}
+#calc.line1Layout .l1Units button.active{background:#fff;color:#06142a}
+#calc.line1Layout .l1Heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+#calc.line1Layout .l1Total,#calc.line1Layout .l1Mini>div,#calc.line1Layout .card .card{background:rgba(0,0,0,.12);border:1px solid var(--accent-edge);border-radius:12px;padding:16px;margin-top:12px}
+#calc.line1Layout .resultgrid{display:none}
+#calc.line1Layout #totalKg{font-size:clamp(32px,6vw,44px);font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+#calc.line1Layout #totalLb{font-size:15px;font-weight:500}
+#calc.line1Layout .l1Mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#calc.line1Layout .l1Mini strong{display:block;font-size:clamp(16px,3vw,23px);margin-top:10px;overflow-wrap:anywhere}
+#calc.line1Layout .l1ResultsHeading{margin:0 0 12px}
+#calc.line1Layout .sample-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;align-items:end}
+#calc.line1Layout .guideMath{background:#0b172a;color:#e7f0ff}
+#calc.line1Layout #l1OverCustom[hidden],#calc.line1Layout [hidden]{display:none!important}
+@media(max-width:540px){#calc.line1Layout>.card,#calc.line1Layout>details{padding:13px}#calc.line1Layout .grid{gap:12px 8px}#calc.line1Layout .l1Mini{gap:8px}#calc.line1Layout .l1Mini>div{padding:10px}}

@@ -82,3 +82,6 @@ Created: 2026-11-20
 - Display rules currently implemented: one decimal, prominent KG and smaller LB, four initial rows, computed Net per box.
 - Earlier PO changes include naming, PO Required label, per-box Net, layout and iOS zoom adjustments. Do not infer that all visual details were approved.
 - Bulk Line remains paused; production repository unchanged by these TEST changes.
+
+## Build 47 — TEST candidate
+Line 1 only layout, overpack selection, Pack All function collision fix. Syntax and bulk regression checks passed; Chromium isolated DOM smoke test passed. Real deployment and mobile Safari not tested.
