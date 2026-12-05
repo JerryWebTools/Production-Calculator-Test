@@ -92,3 +92,7 @@ Compact Line 1 controls, bilingual formula, editable defaults and sample validat
 ## Build 49 — corrective candidate (not approved)
 - Line 1 now shares Quick Seed CSS selectors and component classes, with dedicated pack row and field labels, defaults, and disclosure markup. Local draft persistence, reset confirmation, dynamic Pack All example, version indicators and terminology corrected.
 - Syntax and 11 existing Bulk integration scenarios pass. Chromium navigation blocked by environment policy; browser visual/functional validation, mobile, bilingual and offline regression remain unverified. Do not promote to production. Peas/Beans regular sample remains provisional.
+
+## 2026-12-05 — TEST Build 50 corrective candidate
+- Shared existing Quick Seed reset overlay (not browser confirm); fixed Line 1 Pack All label duplication, heading hierarchy, full pack examples, disclosure placement and custom sample panel. Preserved math and draft persistence implementation. Added Line 1 regression script.
+- Validation: node syntax, 11 Bulk and 13 Line 1 mocked-DOM calculation scenarios passed. Browser blocked; no visual or end-to-end approval. Peas/Beans regular sample remains provisional. No production changes.
