@@ -1010,3 +1010,8 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
 #calc.line1Layout .qsPackAllStatus{color:var(--accent-muted)}
 #calc.line1Layout input[type=number]{appearance:textfield;-moz-appearance:textfield}
 #calc.line1Layout input[type=number]::-webkit-inner-spin-button,#calc.line1Layout input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
+/* Shared Pack All formula */
+.packFormula{text-align:left;color:inherit}.packFormula strong{display:block}#saved .qsSavedItem{display:flex;align-items:center;justify-content:space-between;background:var(--panel);color:var(--fg);border-radius:10px;padding:12px;gap:8px;margin-top:8px}#saved .qsSavedInfo{display:grid;gap:4px}#saved .qsSavedActions{display:flex;gap:6px}#saved .qsDeleteOrder{background:#b91c1c;color:white}
+
+#calc.line1Layout #breakdown h3{font-size:17px;margin:16px 0 8px}#calc.line1Layout #breakdown h3:first-child{margin-top:0}

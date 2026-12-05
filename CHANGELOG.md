@@ -96,3 +96,8 @@ Compact Line 1 controls, bilingual formula, editable defaults and sample validat
 ## 2026-12-05 — TEST Build 50 corrective candidate
 - Shared existing Quick Seed reset overlay (not browser confirm); fixed Line 1 Pack All label duplication, heading hierarchy, full pack examples, disclosure placement and custom sample panel. Preserved math and draft persistence implementation. Added Line 1 regression script.
 - Validation: node syntax, 11 Bulk and 13 Line 1 mocked-DOM calculation scenarios passed. Browser blocked; no visual or end-to-end approval. Peas/Beans regular sample remains provisional. No production changes.
+
+## TEST Build 51 candidate
+- Pack All formula in Quick Seed and Line 1; Line 1 result cards and grouped breakdown.
+- Line 1 saved order deletion uses shared confirmation; compact saved cards and selected translations.
+- Syntax, 13 Line 1 and 11 Bulk mocked calculation scenarios pass. Browser and full visual/language regression pending.
