@@ -16,17 +16,18 @@ The static app starts in [index.html](index.html), with calculator logic in [app
 
 ## Automated checks
 
-Run from the repository root with Node. The existing [GitHub Actions workflow](.github/workflows/test-calculator.yml) uses Node 22.
+Run these commands from the repository root with Node.js 22. GitHub Actions runs all listed checks on pushes to `main`, on pull requests, and when triggered manually. [Workflow](.github/workflows/test-calculator.yml)
 
 | Check | Coverage | In CI |
 | --- | --- | --- |
 | `node --check app.js` | Application JavaScript syntax | Yes |
-| `node --check brain.js` and `node --check sw.js` | Arcade and service-worker JavaScript syntax | No |
+| `node --check brain.js` | Arcade JavaScript syntax | Yes |
+| `node --check sw.js` | Service worker JavaScript syntax | Yes |
 | `node tests/bulk-regression.js` | Five representative Bulk math cases in a standalone formula implementation | Yes |
 | `node tests/bulk-app-integration.js` | Eleven Bulk scenarios using extracted app logic and mocked controls | Yes |
-| `node tests/line1-calculations.js` | Thirteen Line 1 scenarios covering units, samples, validation, Pack All, and a Spanish shortfall message using extracted app logic and mocked controls | No |
+| `node tests/line1-calculations.js` | Thirteen Line 1 scenarios covering units, samples, validation, Pack All, and a Spanish shortfall message using extracted app logic and mocked controls | Yes |
 
-The Build 51 audit passed these checks under Node 24. Scenario counts include overlapping Bulk cases. The suite provides no measured line or branch coverage and no automated browser tests. It leaves Quick Seed’s own calculation path, other lines, PO Weight, and most converter, storage, and UI flows outside automated regression coverage. See the [pending verification matrix](PROJECT_MEMORY.md#pending-verification) for browser and operator checks.
+The Build 51 audit passed these checks under Node 24. The Phase 2.1 local run passed all three syntax checks and all 29 reported regression scenarios under Node.js 22. Scenario counts include overlapping Bulk cases. The suite provides no measured line or branch coverage and no automated browser tests. It leaves Quick Seed’s own calculation path, other lines, PO Weight, and most converter, storage, and UI flows outside automated regression coverage. See the [pending verification matrix](PROJECT_MEMORY.md#pending-verification) for browser and operator checks.
 
 ## Historical operator QA and release notes
 

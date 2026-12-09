@@ -104,3 +104,9 @@ Compact Line 1 controls, bilingual formula, editable defaults and sample validat
 - Pack All formula in Quick Seed and Line 1; Line 1 result cards and grouped breakdown.
 - Line 1 saved order deletion uses shared confirmation; compact saved cards and selected translations.
 - Syntax, 13 Line 1 and 11 Bulk mocked calculation scenarios pass. Browser and full visual/language regression pending.
+
+## 2026-12-09 — Phase 2.1 automated testing infrastructure
+
+- Extended the existing TEST workflow to run the Line 1 calculation regression and check `brain.js` and `sw.js` syntax alongside `app.js` syntax and both Bulk regressions. Build 51 and the existing test cases are preserved. Bulk development remains paused. [Workflow](.github/workflows/test-calculator.yml)
+- All three syntax checks passed locally with Node.js v22.23.5. Bulk math passed 5 cases, Bulk app integration passed 11, and Line 1 passed 13, for 29 passed and 0 failed. [Test inventory](README.md#automated-checks)
+- Changes await review and approval. GitHub Actions execution and the existing Build 51 browser and device checks are pending.

@@ -20,8 +20,13 @@ jobs:
         with:
           node-version: '22'
       - name: Check application JavaScript syntax
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check brain.js
+          node --check sw.js
       - name: Check Bulk mathematical regression
         run: node tests/bulk-regression.js
       - name: Check actual Bulk integration
         run: node tests/bulk-app-integration.js
+      - name: Check Line 1 calculation regression
+        run: node tests/line1-calculations.js

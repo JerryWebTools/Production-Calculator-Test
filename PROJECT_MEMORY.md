@@ -16,7 +16,9 @@ This index describes the Build 51 candidate. The historical entries below retain
 
 ### Pending verification
 
-Build 51 has Node calculation and syntax evidence. See the [test inventory](README.md#automated-checks) and [Build 51 release entry](CHANGELOG.md#test-build-51-candidate). Historical Chromium and iPhone evidence applies to the builds and flows recorded below.
+Phase 2.1 adds the existing Line 1 regression script and syntax checks for `brain.js` and `sw.js` to the Node.js 22 CI job. All six commands passed locally on Build 51, including 29 reported regression scenarios. Review and approval are pending, and the updated workflow awaits its first GitHub Actions run. See the [test inventory](README.md#automated-checks) and [Phase 2.1 changelog entry](CHANGELOG.md#2026-12-09--phase-21-automated-testing-infrastructure).
+
+Historical Chromium and iPhone evidence applies to the builds and flows recorded below.
 
 | Area | Evidence still needed for Build 51 |
 | --- | --- |
