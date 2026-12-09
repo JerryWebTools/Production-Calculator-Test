@@ -55,6 +55,20 @@ Calculations should retain full internal precision and apply the app's establish
 - Agree on comparable sample handling and rounding for those two totals.
 - Confirm Pack All semantics for treated material versus untreated seed before changing formulas.
 
+## Unresolved calculation baseline
+
+See [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status) for approval status and the original Bulk order examples. The values below describe the records and current TEST behavior. They leave operational acceptance open.
+
+| Case | Documented record and current evidence | Open decision |
+| --- | --- | --- |
+| Bulk PO2 | Project Memory records 29,894.705 KG before scale rounding. Current tests expect 29,895 KG after rounding the partial tote fill to 745 KG and adding samples. | Confirm which value operators should see at each stage and how each should be labeled. |
+| Bulk PO3 | Project Memory records 35,706 KG. Both Bulk scripts expect 35,765 KG using 60 whole-KG fill targets of 596 KG, plus 5 KG samples. | Reconcile the recorded figure and confirm the intended rounding stage and scale target. |
+| Bulk PO4 | The historical 778 KG target has an unresolved overpack basis. The application test gets a 3.5 KG remainder with zero additional overpack, four totes at 778 KG and a 5 KG reserve. | Confirm whether the historical target already includes overpack before using the example as an approved rule. |
+| Quick Seed Packing Only | The current total and Pack All use a pre-chemical seed basis. This reference also describes already-treated material, including samples taken from that material. | Confirm the input basis, sample basis, result labels, and rounding for treated material. |
+| Line 1 Peas/Beans | The current 5 KG regular sample default is documented as provisional. | Confirm the operational default. |
+
+Keep Bulk development paused. The [test inventory](README.md#automated-checks) describes the current regression evidence.
+
 ## Implementation safeguards
 - This document records operational meaning, **not approval to alter existing formulas**.
 - Inspect and test existing line-specific behavior before any implementation.
