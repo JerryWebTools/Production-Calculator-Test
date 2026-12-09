@@ -1,6 +1,36 @@
 # Production Calculator — Project Memory
-Updated: 2026-11-26
-Status: Implementation authorized in TEST ONLY. Production must remain unchanged until explicit approval.
+
+## Current decision and verification status
+
+This index describes the Build 51 candidate. The historical entries below retain their original scope and date. Use the [changelog](CHANGELOG.md) for implementation evidence and [AGENTS.md](AGENTS.md) for approval and release controls.
+
+| Status | Current record |
+| --- | --- |
+| Approved decisions | Quick Seed is the shared visual reference. Build 35 records its visual checkpoint, and Build 38 records approval of seven accents in Light and Dark, including dark text on Yellow accent surfaces. Build 51 records approval of the shared Pack All formula for Line 1 and Quick Seed. The approval covers the formula, while the Build 51 UI awaits visual verification. See the checkpoints below and the [design system](DESIGN_SYSTEM.md). |
+| Provisional | Line 1 Peas/Beans regular sample defaults to 5 KG in the candidate. User confirmation remains open. |
+| Open calculation decisions | Quick Seed treated-material totals, sample basis and rounding, treated-material Pack All, and the Bulk reference-case discrepancies remain open. See [calculation rules](SEED_CALCULATION_RULES.md#unresolved-calculation-baseline). |
+| Pending verification | Build 51 browser and real-device checks, Line 1 and Quick Seed guide visual parity, full EN/ES and theme checks, local storage flows, and offline/update checks. The latest PO Weight full-panel result still awaits visual confirmation. |
+| Paused | Bulk Line development. The TEST screen remains accessible. Resuming work requires an explicit request. |
+| Deferred | Order Summary and Production Report. |
+| Superseded | The November 21 OLED appearance experiment was superseded by approved Light/Dark appearance and seven separate accents. Build 38 superseded the fixed black surfaces of Build 34 and the Build 36 dark-panel workaround. Build 48 Line 1 was visually rejected. The later corrective candidates have their own verification records below. |
+
+### Pending verification
+
+Build 51 has Node calculation and syntax evidence. See the [test inventory](README.md#automated-checks) and [Build 51 release entry](CHANGELOG.md#test-build-51-candidate). Historical Chromium and iPhone evidence applies to the builds and flows recorded below.
+
+| Area | Evidence still needed for Build 51 |
+| --- | --- |
+| Desktop browser | Verify the served build, screen and back navigation, Line 1 and Quick Seed input, calculation, Pack All, grouped disclosures, custom samples, and confirmation dialogs. Exercise Quick Calculator return navigation and representative PO Weight inputs and last-box allocation. |
+| Mobile | Use narrow and wide iPhone layouts in Safari and Home Screen mode. Check portrait and landscape, keyboard and input zoom, long weight values, tap targets, and the PO Weight panel and breakdown. Chromium emulation can check responsive layout. Safari and standalone behavior need real iOS evidence. |
+| English and Spanish | Check both languages across static and dynamic labels, validation, samples, Pack All, guides, saved orders, confirmations, and release text. |
+| Theme and visual acceptance | Check all seven accents in Light and Dark, including Yellow foreground and Black/Gray contrast. Compare the affected screens with Quick Seed using the same settings, and obtain user approval for affected visual changes. See the [visual references](DESIGN_SYSTEM.md#visual-reference-evidence). |
+| Persistence | Test draft preservation on navigation, reload, and full reopen. Verify saved-order save/open/delete, Quick Seed duplicate replacement, reset cancel/confirm, and separation of drafts and saved orders. Verify preferences persist. Record Safari and Home Screen results separately. |
+| Offline and updates | On HTTPS, verify initial cache population, offline launch and calculation, reconnect and update detection, activation/reload to the expected build, and preservation of local data. Record browser, device, build, and whether the app was standalone. |
+
+## Historical project record
+
+Original baseline date: 2026-11-26
+Status at that baseline: Implementation authorized in TEST ONLY. Production must remain unchanged until explicit approval.
 Repositories: JerryWebTools/Production-Calculator-Test (TEST); JerryWebTools/Production-Calculator (PRODUCTION).
 Current TEST app uses F=2.2046 LB/KG. Preserve working line-specific math.
 

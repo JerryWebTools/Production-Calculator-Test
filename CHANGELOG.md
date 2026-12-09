@@ -1,4 +1,7 @@
 # Production Calculator TEST — Change Log
+
+For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
+
 ## 2026-11-21 — Quick Seed breakdown heading visibility
 - TEST-only: increased `.qsBreakHeading` font size from 14px to 17px, retaining weight, color, spacing, and formula layout. What's New Build 20 bilingual; awaiting visual approval.
 

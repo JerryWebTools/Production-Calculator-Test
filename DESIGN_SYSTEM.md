@@ -10,13 +10,19 @@ Status: Design reference for TEST. No UI code is changed by this document.
 
 ## Mandatory visual rules
 - **CONSISTENCY IS A REQUIREMENT, not a preference.** New tools must match Quick Seed Calculator's *whole input and results panels*, not merely the buttons or a small result tile.
-- Use `background:var(--accent)`, white foreground and a subtle accent-tinted border for primary input/results panels, matching `#quickSeed .qsPanel`. Keep dark, legible editable inputs inside the accent panel.
-- Nested results follow `#quickSeed .qsTotalCard` / `.qsSmallCard`: slightly darker accent-derived surfaces, subtle contrast border, white text. Avoid inventing new gradients, bright headers, borders, and unrelated palettes.
+- Use `background:var(--accent)`, the shared foreground (near-black on Yellow, white on other accents), and a subtle accent-tinted border for primary input/results panels, matching `#quickSeed .qsPanel`. Keep dark, legible editable inputs inside the accent panel.
+- Nested results follow `#quickSeed .qsTotalCard` / `.qsSmallCard`: slightly darker accent-derived surfaces, subtle contrast border, and the same accent-dependent foreground. Avoid inventing new gradients, bright headers, borders, and unrelated palettes.
 - Use `--accent`, `--bg`, `--fg`, `--panel`, `--edge`, `--input`, `--muted` as appropriate. Settings updates `--accent` from `prefs.color` in `applyPrefs()` (`app.js`); `data-theme` controls light/dark. Do not hardcode a new tool's theme color.
 - Compare actual Quick Seed Calculator screen with the new screen in the *same* Settings color and theme before declaring visual consistency. Do not judge solely by CSS variable usage.
 - Use existing typography, radii, spacing, button and result hierarchy. Keep mobile number fields at least 16px to prevent iOS Safari auto-zoom; ensure long numbers do not wrap awkwardly. Verify narrow and wide iPhones.
 - Reuse existing classes/components when safe; if scoped styles are needed, copy the reference's visual treatment and record why. Avoid stacking contradictory CSS overrides.
 - Text must follow the EN/ES preference through the existing translation mechanism. Do not claim a tool is translated unless tested.
+
+## Visual reference evidence
+
+Use the actual Quick Seed input and results panels as the implementation reference. [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status) records the Build 35 Quick Seed visual checkpoint and the Build 38 approval of the theme and accent combinations. These approvals cover their recorded scope.
+
+The repository has no dedicated approved-demo artifact or direct pointer to the exact approved screenshots. In particular, the PO Weight green-panel and breakdown approvals refer to screenshots, and Build 51 still needs visual evidence for the Line 1 layout and guide parity. Recover the applicable reference or ask the user to identify it when a change depends on an exact visual match. Record any recovered reference with its build, screen, theme, and approval scope.
 
 ## PO Weight Calculator — currently agreed design
 - Screen and Home title: PO Weight Calculator; field: PO Required (KG).
