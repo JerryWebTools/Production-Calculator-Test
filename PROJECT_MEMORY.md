@@ -2,25 +2,25 @@
 
 ## Current decision and verification status
 
-This index describes the Build 51 candidate. The historical entries below retain their original scope and date. Use the [changelog](CHANGELOG.md) for implementation evidence and [AGENTS.md](AGENTS.md) for approval and release controls.
+This index describes the v2.5 TEST Build 52 release candidate. The historical entries below retain their original scope and date. Use the [changelog](CHANGELOG.md) for implementation evidence and [AGENTS.md](AGENTS.md) for approval and release controls.
 
 | Status | Current record |
 | --- | --- |
 | Approved decisions | Quick Seed is the shared visual reference. Build 35 records its visual checkpoint, and Build 38 records approval of seven accents in Light and Dark, including dark text on Yellow accent surfaces. Build 51 records approval of the shared Pack All formula for Line 1 and Quick Seed. The approval covers the formula, while the Build 51 UI awaits visual verification. See the checkpoints below and the [design system](DESIGN_SYSTEM.md). |
 | Provisional | Line 1 Peas/Beans regular sample defaults to 5 KG in the candidate. User confirmation remains open. |
 | Open calculation decisions | Quick Seed treated-material totals, sample basis and rounding, treated-material Pack All, and the Bulk reference-case discrepancies remain open. See [calculation rules](SEED_CALCULATION_RULES.md#unresolved-calculation-baseline). |
-| Pending verification | Build 51 browser and real-device checks, Line 1 and Quick Seed guide visual parity, full EN/ES and theme checks, local storage flows, and offline/update checks. The latest PO Weight full-panel result still awaits visual confirmation. |
+| Pending verification | Build 52 hosted and Safari/real-device checks, broader visual checks including Line 1 and Quick Seed guide parity, full EN/ES and theme checks, local storage flows, and hosted offline/update checks. The latest PO Weight full-panel result still awaits visual confirmation. |
 | Paused | Bulk Line development. The TEST screen remains accessible. Resuming work requires an explicit request. |
 | Deferred | Order Summary and Production Report. |
 | Superseded | The November 21 OLED appearance experiment was superseded by approved Light/Dark appearance and seven separate accents. Build 38 superseded the fixed black surfaces of Build 34 and the Build 36 dark-panel workaround. Build 48 Line 1 was visually rejected. The later corrective candidates have their own verification records below. |
 
 ### Pending verification
 
-Phase 2.1 adds the existing Line 1 regression script and syntax checks for `brain.js` and `sw.js` to the Node.js 22 CI job. All six commands passed locally on Build 51, including 29 reported regression scenarios. Review and approval are pending, and the updated workflow awaits its first GitHub Actions run. See the [test inventory](README.md#automated-checks) and [Phase 2.1 changelog entry](CHANGELOG.md#2026-12-09--phase-21-automated-testing-infrastructure).
+Phase 2.1 added the existing Line 1 regression script and syntax checks for `brain.js` and `sw.js` to the Node.js 22 CI job. All six commands passed locally on Build 51, including 29 reported regression scenarios. PR #13 merged at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`, and the post-merge push run completed successfully. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)
 
 Historical Chromium and iPhone evidence applies to the builds and flows recorded below.
 
-| Area | Evidence still needed for Build 51 |
+| Area | Evidence still needed for Build 52 |
 | --- | --- |
 | Desktop browser | Verify the served build, screen and back navigation, Line 1 and Quick Seed input, calculation, Pack All, grouped disclosures, custom samples, and confirmation dialogs. Exercise Quick Calculator return navigation and representative PO Weight inputs and last-box allocation. |
 | Mobile | Use narrow and wide iPhone layouts in Safari and Home Screen mode. Check portrait and landscape, keyboard and input zoom, long weight values, tap targets, and the PO Weight panel and breakdown. Chromium emulation can check responsive layout. Safari and standalone behavior need real iOS evidence. |
@@ -28,6 +28,32 @@ Historical Chromium and iPhone evidence applies to the builds and flows recorded
 | Theme and visual acceptance | Check all seven accents in Light and Dark, including Yellow foreground and Black/Gray contrast. Compare the affected screens with Quick Seed using the same settings, and obtain user approval for affected visual changes. See the [visual references](DESIGN_SYSTEM.md#visual-reference-evidence). |
 | Persistence | Test draft preservation on navigation, reload, and full reopen. Verify saved-order save/open/delete, Quick Seed duplicate replacement, reset cancel/confirm, and separation of drafts and saved orders. Verify preferences persist. Record Safari and Home Screen results separately. |
 | Offline and updates | On HTTPS, verify initial cache population, offline launch and calculation, reconnect and update detection, activation/reload to the expected build, and preservation of local data. Record browser, device, build, and whether the app was standalone. |
+
+### Phase 2.2 Quick Seed regression
+
+The TEST-only script executes Quick Seed's actual order calculation, Pack All, and shared formatting functions with mocked controls. It checks entered customary and custom percentages and sample masses, conversions at `2.2046226218487757` LB/KG, quantity and weight outputs, and input handling. Quick Seed shows example values for overpack and samples and takes a single manually entered sample mass for the order.
+
+The original 36-case baseline passed 33 and failed three exact-boundary cases. The approved TEST working-tree correction uses exact rational arithmetic from validated decimal strings for the whole-KG ceiling, Pack All sample reservation and floor, and remaining seed. It keeps both conversion factors, rounding directions, display precision and safety limits. All 36 original scenarios and expectations were retained, with 15 boundary cases added.
+
+| Scenario | Corrected TEST working-tree result | Result before correction |
+| --- | --- | --- |
+| One pack of 2,204.6226218487757 LB, with zero overpack and sample | 1,000 KG total | 1,001 KG total |
+| 100 packs of 0.07 KG, with zero overpack and sample | 7 KG total | 8 KG total |
+| Pack All with 0.3 KG available, 0.1 KG per pack, three ordered and zero sample or overpack | 3 EA, 0.000 KG remaining | 2 EA, 0.100 KG remaining, one bag short |
+
+Node.js v22.23.5 passed all seven syntax checks and all 80 regression scenarios, including 51 Quick Seed cases. Headless Chromium 156.0.8078.79 verified BigInt arithmetic and formatting and passed all 51 Quick Seed cases through the actual local page. The shared formula's two-decimal quotient can display `≈ 3.00 EA` for a slight shortfall while its final line and result correctly report `2 EA`.
+
+The decimal parser discards insignificant trailing zeros and retains significant digits. Local Chromium input-handler measurements had a median of about 2 ms for ordinary inputs, 4 ms for 10,000 decimal digits with a significant final digit, and 37 ms for 100,000. A 100,000-digit trailing-zero case took about 4 ms. These measurements include page rendering and are limited to this environment. No new input-length restriction was introduced.
+
+Treated-material totals and labels, sample basis and rounding, and treated-material Pack All remain open. The treated Packing Only characterization records the current pre-chemical basis. [Calculation rules](SEED_CALCULATION_RULES.md#unresolved-calculation-baseline)
+
+### Build 52 release candidate
+
+The candidate uses build ID `v2.5-test-build-52`, release-notes key `production-calculator-whats-new-v2.5-test-build-52`, HTML asset revision `77-test-quick-seed-build52`, and service worker cache `production-calculator-v25-test-build-52-quick-seed-v1`. Existing preferences, drafts and saved-order keys and schemas are preserved.
+
+Node.js v22.23.5 reran all 80 regression scenarios and seven JavaScript syntax checks successfully. Local headless Chromium 156.0.8078.79 verified the served Build 52 version, BigInt, all 51 Quick Seed scenarios, both languages of release notes, and a 390 px mobile viewport smoke check. A loopback offline reload and Quick Seed calculation passed after explicit service worker registration. That run covered the candidate cache and offline fallback. The hosted HTTPS registration and upgrade lifecycle, Safari, real devices, and broader visual and persistence verification remain pending.
+
+The candidate is local and awaits review and explicit authorization to commit and open a pull request.
 
 ## Historical project record
 

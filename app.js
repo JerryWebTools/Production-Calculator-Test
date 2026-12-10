@@ -851,6 +851,37 @@ function openQuickSeed(){
  show('quickSeed');title('Quick Seed Calculator','Manual seed and bag weight calculation');
  renderQuickSeed();translateUI();qsRenderOrders();window.scrollTo({top:0,behavior:'smooth'});
 }
+// Use the validated decimal text for decisions at whole-KG and whole-bag boundaries.
+function qsDecimalFraction(value){
+ const [whole, decimals='']=value.trim().split('.');
+ let end=decimals.length;
+ while(end>0&&decimals[end-1]==='0')end--;
+ const digits=whole+decimals.slice(0,end);
+ return [BigInt(digits||'0'),10n**BigInt(end)];
+}
+function qsSeedFraction(unit,factor){
+ let [numerator,denominator]=qsDecimalFraction($('qsSize').value);
+ if(unit==='KS'||unit==='MS'){
+  const [pcNumerator,pcDenominator]=qsDecimalFraction($('qsPc').value);
+  numerator*=(unit==='KS'?1000n:1000000n)*pcDenominator;
+  denominator*=pcNumerator;
+ }
+ if(unit==='KS'||unit==='MS'||unit==='LB'){
+  const [factorNumerator,factorDenominator]=qsDecimalFraction(String(factor));
+  numerator*=factorDenominator;
+  denominator*=factorNumerator;
+ }
+ const [overNumerator,overDenominator]=qsDecimalFraction($('qsOver').value);
+ const hundred=100n*overDenominator;
+ return [numerator*(hundred+overNumerator),denominator*hundred];
+}
+function qsFormatRemainingKg(numerator,denominator){
+ // Round the nonnegative rational to the same three decimals as fmt(x,3).
+ const scaled=numerator*1000n;
+ const thousandths=scaled/denominator+(scaled%denominator*2n>=denominator?1n:0n);
+ const whole=(thousandths/1000n).toLocaleString('en-US');
+ return whole+'.'+String(thousandths%1000n).padStart(3,'0')+' KG';
+}
 // Pack All works from available seed BEFORE chemical treatment.
 // Samples are reserved first; only full EA can be packed. The remainder is seed,
 // not chemical or empty-bag tare. All math uses unrounded per-bag weights.
@@ -871,24 +902,34 @@ function renderPackAll(order){
  if(!Number.isFinite(available)||available<0||!Number.isFinite(usable)||!Number.isFinite(order.seedPerBag)||order.seedPerBag<=0){
   clear();error.textContent=t('Available Seed is too large or invalid.','La cantidad de semilla disponible es demasiado grande o no es válida.');error.hidden=false;return;
  }
- const count=Math.max(0,Math.floor(usable/order.seedPerBag));
+ const [availableNumerator,availableDenominator]=qsDecimalFraction(value);
+ const [samplesNumerator,samplesDenominator]=order.samplesFraction;
+ const [seedNumerator,seedDenominator]=order.seedFraction;
+ const usableNumerator=availableNumerator*samplesDenominator-samplesNumerator*availableDenominator;
+ const usableDenominator=availableDenominator*samplesDenominator;
+ const belowSamples=usableNumerator<0n;
+ const quotientNumerator=usableNumerator*seedDenominator;
+ const quotientDenominator=usableDenominator*seedNumerator;
+ // BigInt division floors the nonnegative quotient.
+ const count=belowSamples?0:Number(quotientNumerator/quotientDenominator);
  const used=count*order.seedPerBag;
- const remaining=Math.max(0,usable-used);
  const fillTotal=count*order.fillPerBag;
  const difference=count-order.ea;
- if(!Number.isSafeInteger(count)||!Number.isSafeInteger(difference)||![used,remaining,fillTotal].every(Number.isFinite)){
+ if(!Number.isSafeInteger(count)||!Number.isSafeInteger(difference)||![used,fillTotal].every(Number.isFinite)){
   clear();error.textContent=t('Values are too large to calculate safely.','Los valores son demasiado grandes para calcular con seguridad.');error.hidden=false;return;
  }
- $('qsPackFormula').innerHTML=available>=order.samples?packFormula(available,order.samples,order.seedPerBag,count,t):'';
+ // Convert the quotient remainder back to KG without another subtraction.
+ const remainingNumerator=belowSamples?0n:quotientNumerator%quotientDenominator;
+ $('qsPackFormula').innerHTML=belowSamples?'':packFormula(available,order.samples,order.seedPerBag,count,t);
  $('qsPackAllEa').textContent=fmt(count,0)+' EA';
  $('qsPackAllStatus').textContent=order.chemicalPct===0?t('Untreated Seed','Semilla sin tratar'):t('Treated Seed (chemical added to fill weight)','Semilla tratada (químico incluido en peso de llenado)');
  $('qsPackAllPoEa').textContent=fmt(order.ea,0)+' EA';
  $('qsPackAllDifference').textContent=(difference>0?'+':'')+fmt(difference,0)+' EA';
  $('qsPackAllDifferenceMessage').textContent=difference>0?t('Extra bags possible','Bolsas adicionales posibles'):difference<0?t('Bags short of order','Bolsas faltantes de la orden'):t('Exact order quantity','Cantidad exacta de la orden');
- $('qsPackAllRemaining').textContent=fmt(remaining,3)+' KG';
+ $('qsPackAllRemaining').textContent=qsFormatRemainingKg(remainingNumerator,usableDenominator*seedDenominator);
  $('qsPackAllUsed').textContent=fmt(used,3)+' KG';
  $('qsPackAllFillTotal').textContent=fmt(fillTotal,3)+' KG';
- if(available<order.samples){
+ if(belowSamples){
   error.textContent=t('Available seed is less than the samples reserved. No full bags can be packed.','La semilla disponible es menor que las muestras reservadas. No se pueden empacar bolsas completas.');
   error.hidden=false;
  }
@@ -917,9 +958,18 @@ function renderQuickSeed(){syncQsOperation();saveQuickSeedDraft();const es=prefs
  const overKg=base*over/100,seedWithOverpack=base+overKg;
  const chemicalKg=seedWithOverpack*chem/100,fill=seedWithOverpack+chemicalKg,gross=fill+tare;
  const orderSeed=seedWithOverpack*ea,raw=orderSeed+samples;
- // Packing Only estimates finished treated fill weight; treatment modes use untreated seed.
- const modeRaw=raw,total=Math.ceil(modeRaw); // Available seed and samples are measured before chemical treatment in all modes.
- if(![base,overKg,seedWithOverpack,chemicalKg,fill,gross,orderSeed,raw,total].every(Number.isFinite)||!Number.isSafeInteger(total)){
+ if(![base,overKg,seedWithOverpack,chemicalKg,fill,gross,orderSeed,raw].every(Number.isFinite)){
+   clear();$('qsError').textContent=t('The values are too large to calculate safely.','Los valores son demasiado grandes para calcular con seguridad.');$('qsError').hidden=false;return;
+ }
+ // Available seed and samples are measured before chemical treatment in all modes.
+ const seedFraction=qsSeedFraction(unit,exactLbPerKg);
+ const samplesFraction=qsDecimalFraction($('qsSamples').value);
+ const [seedNumerator,seedDenominator]=seedFraction;
+ const [samplesNumerator,samplesDenominator]=samplesFraction;
+ const rawNumerator=seedNumerator*BigInt(ea)*samplesDenominator+samplesNumerator*seedDenominator;
+ const rawDenominator=seedDenominator*samplesDenominator;
+ const total=Number((rawNumerator+rawDenominator-1n)/rawDenominator);
+ if(!Number.isSafeInteger(total)){
    clear();$('qsError').textContent=t('The values are too large to calculate safely.','Los valores son demasiado grandes para calcular con seguridad.');$('qsError').hidden=false;return;
  }
  const kg=x=>fmt(x,3),lb=x=>fmt(x*exactLbPerKg,2),pct=x=>Number(x).toLocaleString('en-US',{maximumFractionDigits:5});
@@ -930,7 +980,7 @@ function renderQuickSeed(){syncQsOperation();saveQuickSeedDraft();const es=prefs
  const totalMeaning=$('qsTotalKg').closest('.qsTotalCard')?.querySelector('.qsMeaning');
  if(totalMeaning)totalMeaning.textContent=t('Seed required before chemical, including overpack and samples. Chemical and bag tare are excluded in every operation mode.','Semilla requerida antes del químico, incluyendo sobrellenado y muestras. Se excluyen químico y tara en todos los modos.');
  $('qsGrossCard').hidden=qsOperation==='treat'||$('qsTare').value===''||tare<=0;
- renderPackAll({seedPerBag:seedWithOverpack,fillPerBag:fill,samples,chemicalPct:chem,ea});
+ renderPackAll({seedPerBag:seedWithOverpack,fillPerBag:fill,samples,chemicalPct:chem,ea,seedFraction,samplesFraction});
 
  // Show a complete per-bag section first, then the matching totals for the entire order.
  // All displayed values are rounded; calculations below retain full precision.
@@ -1095,10 +1145,10 @@ $('splitConfirmReset').addEventListener('click',()=>{splitRows.splice(0,splitRow
 ['crop','seedType','condition','packSize','packUnit','pc','regular','tare'].forEach(id=>$(id).addEventListener('input',calculate));$('ea').addEventListener('input',()=>{extraManual=false;calculate();});$('tareUnit').addEventListener('change',changeTareUnit);$('tareUnit').dataset.previous='KG';home();
 // TEST release notes: each TEST build has its own seen key.
 // Increment the build and update the notes with every future TEST release.
-const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-51';
+const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-52';
 const releaseNotes={
- en:{title:"What's New · TEST Build 51",items:["Line 1 and Quick Seed: Pack All formula and shared result cards; Line 1 saved order confirmation."],note:"TEST VERSION — NOT FOR PRODUCTION. Verify calculations before use.",close:"Continue"},
- es:{title:"Novedades · TEST Build 51",items:["Línea 1 y calculadora rápida: fórmula de empaque total, tarjetas y confirmación de eliminación."],note:"VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN. Verifica los cálculos antes de usar.",close:"Continuar"}
+ en:{title:"What's New · TEST Build 52",items:["Quick Seed Calculator: corrected rounding for total seed required and full bags in Pack All when decimal inputs land on an exact boundary."],note:"TEST VERSION — NOT FOR PRODUCTION. Verify calculations before use.",close:"Continue"},
+ es:{title:"Novedades · TEST Build 52",items:["Calculadora rápida de semillas: se corrigió el redondeo de la semilla total requerida y del número de bolsas completas en Empaque total cuando los valores decimales dan un resultado entero."],note:"VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN. Verifica los cálculos antes de usar.",close:"Continuar"}
 };
 let whatsNewPreviouslyFocused=null;
 function showWhatsNew(){
@@ -1170,7 +1220,7 @@ try{if(localStorage.getItem(RELEASE_KEY)!=='seen')showWhatsNew()}catch{showWhats
 
 // TEST build update discovery: version.json is fetched from the network, not local storage.
 // A build is advertised only after the hosting server returns a different build id.
-const LOCAL_TEST_BUILD='v2.5-test-build-51';
+const LOCAL_TEST_BUILD='v2.5-test-build-52';
 const updateCopy={
  en:{title:'Update Available',description:'A newer TEST build is available.',button:'Update Now',working:'Installing update…',retry:'Could not finish updating. Check your connection and try again.'},
  es:{title:'Actualización disponible',description:'Hay una versión más reciente de TEST.',button:'Actualizar ahora',working:'Instalando actualización…',retry:'No se pudo completar la actualización. Revisa tu conexión e inténtalo de nuevo.'}
