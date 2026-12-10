@@ -32,3 +32,5 @@ jobs:
         run: node tests/line1-calculations.js
       - name: Check Quick Seed calculation regression
         run: node tests/quick-seed-calculations.js
+      - name: Check production-line calculation regressions
+        run: node tests/production-line-calculations.js

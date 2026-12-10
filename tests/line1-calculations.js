@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const s=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
 const extract=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+1));
-const code=extract('function unitKg(','function sampleRows(')+extract('function calculate(){','function renderCalculationGuide()')+extract('function packFormula(',"$('quickHome').onclick");
+const code=extract('function unitKg(','function sampleRows(')+extract('function calculate(){','function renderCalculationGuide()')+extract('function qsFormatRemainingKg(','// Pack All works')+extract('function packFormula(',"$('quickHome').onclick");
 function run(fields={},rows=[],lang='en'){
  const els=new Map();const $=id=>{if(!els.has(id))els.set(id,{value:'',hidden:false,textContent:'',innerHTML:'',classList:{toggle(){},remove(){}},replaceChildren(){}});return els.get(id)};
  const defaults={packSize:100,ea:100,pc:2500,packUnit:'KS',seedType:'commercial',crop:'corn',condition:'treated',l1OverMode:'custom',l1OverCustom:1,l1Regular:5,regular:'auto',tare:0,tareUnit:'KG',availableKg:''};for(const [k,v] of Object.entries({...defaults,...fields}))$(k).value=String(v);$('extraPanel').hidden=true;
