@@ -2,14 +2,14 @@
 
 ## Current decision and verification status
 
-This index describes the v2.5 TEST Build 52 release candidate. The historical entries below retain their original scope and date. Use the [changelog](CHANGELOG.md) for implementation evidence and [AGENTS.md](AGENTS.md) for approval and release controls.
+This index describes the local v2.5 TEST Build 53 release candidate. Build 52 is the merged and deployed TEST baseline. The historical entries below retain their original scope and date. Use the [changelog](CHANGELOG.md) for implementation evidence and [AGENTS.md](AGENTS.md) for approval and release controls.
 
 | Status | Current record |
 | --- | --- |
 | Approved decisions | Quick Seed is the shared visual reference. Build 35 records its visual checkpoint, and Build 38 records approval of seven accents in Light and Dark, including dark text on Yellow accent surfaces. Build 51 records approval of the shared Pack All formula for Line 1 and Quick Seed. The approval covers the formula, while the Build 51 UI awaits visual verification. See the checkpoints below and the [design system](DESIGN_SYSTEM.md). |
 | Provisional | Line 1 Peas/Beans regular sample defaults to 5 KG in the candidate. User confirmation remains open. |
-| Open calculation decisions | Quick Seed treated-material totals, sample basis and rounding, treated-material Pack All, and the Bulk reference-case discrepancies remain open. See [calculation rules](SEED_CALCULATION_RULES.md#unresolved-calculation-baseline). |
-| Pending verification | Build 52 hosted and Safari/real-device checks, broader visual checks including Line 1 and Quick Seed guide parity, full EN/ES and theme checks, local storage flows, and hosted offline/update checks. The latest PO Weight full-panel result still awaits visual confirmation. |
+| Open calculation decisions | Treated-material totals, input and sample basis, rounding, Pack All, and the Bulk discrepancies remain open. The historical operator formula and SAP label precision are under [pending investigation](#pending-operator-formula-and-sap-label-investigation). |
+| Pending verification | Broader Build 53 browser and Safari/Home Screen checks, Line 1 and Quick Seed guide parity, the low-contrast Spanish release-notes build identifier, full EN/ES and theme checks, local storage flows, and hosted offline/update checks. The latest PO Weight full-panel result still awaits visual confirmation. |
 | Paused | Bulk Line development. The TEST screen remains accessible. Resuming work requires an explicit request. |
 | Deferred | Order Summary and Production Report. |
 | Superseded | The November 21 OLED appearance experiment was superseded by approved Light/Dark appearance and seven separate accents. Build 38 superseded the fixed black surfaces of Build 34 and the Build 36 dark-panel workaround. Build 48 Line 1 was visually rejected. The later corrective candidates have their own verification records below. |
@@ -20,14 +20,15 @@ Phase 2.1 added the existing Line 1 regression script and syntax checks for `bra
 
 Historical Chromium and iPhone evidence applies to the builds and flows recorded below.
 
-| Area | Evidence still needed for Build 52 |
+| Area | Evidence still needed for Build 53 |
 | --- | --- |
-| Desktop browser | Verify the served build, screen and back navigation, Line 1 and Quick Seed input, calculation, Pack All, grouped disclosures, custom samples, and confirmation dialogs. Exercise Quick Calculator return navigation and representative PO Weight inputs and last-box allocation. |
+| Desktop browser | Verify the served build, screen and back navigation, production-line and Quick Seed input, calculation, Pack All, grouped disclosures, custom samples, and confirmation dialogs. Exercise Quick Calculator return navigation and representative PO Weight inputs and last-box allocation. |
 | Mobile | Use narrow and wide iPhone layouts in Safari and Home Screen mode. Check portrait and landscape, keyboard and input zoom, long weight values, tap targets, and the PO Weight panel and breakdown. Chromium emulation can check responsive layout. Safari and standalone behavior need real iOS evidence. |
-| English and Spanish | Check both languages across static and dynamic labels, validation, samples, Pack All, guides, saved orders, confirmations, and release text. |
+| English and Spanish | Check both languages across static and dynamic labels, validation, samples, Pack All, guides, saved orders, confirmations, and release text. Recheck the low-contrast build identifier above the Spanish release-notes title. |
 | Theme and visual acceptance | Check all seven accents in Light and Dark, including Yellow foreground and Black/Gray contrast. Compare the affected screens with Quick Seed using the same settings, and obtain user approval for affected visual changes. See the [visual references](DESIGN_SYSTEM.md#visual-reference-evidence). |
 | Persistence | Test draft preservation on navigation, reload, and full reopen. Verify saved-order save/open/delete, Quick Seed duplicate replacement, reset cancel/confirm, and separation of drafts and saved orders. Verify preferences persist. Record Safari and Home Screen results separately. |
 | Offline and updates | On HTTPS, verify initial cache population, offline launch and calculation, reconnect and update detection, activation/reload to the expected build, and preservation of local data. Record browser, device, build, and whether the app was standalone. |
+| Treated material | Verify the physical input and sample basis, fill and gross weights, total and rounding, and Pack All with representative treated and untreated orders after the open calculation decisions are reviewed. |
 
 ### Phase 2.2 Quick Seed regression
 
@@ -51,9 +52,31 @@ Treated-material totals and labels, sample basis and rounding, and treated-mater
 
 The candidate uses build ID `v2.5-test-build-52`, release-notes key `production-calculator-whats-new-v2.5-test-build-52`, HTML asset revision `77-test-quick-seed-build52`, and service worker cache `production-calculator-v25-test-build-52-quick-seed-v1`. Existing preferences, drafts and saved-order keys and schemas are preserved.
 
-Node.js v22.23.5 reran all 80 regression scenarios and seven JavaScript syntax checks successfully. Local headless Chromium 156.0.8078.79 verified the served Build 52 version, BigInt, all 51 Quick Seed scenarios, both languages of release notes, and a 390 px mobile viewport smoke check. A loopback offline reload and Quick Seed calculation passed after explicit service worker registration. That run covered the candidate cache and offline fallback. The hosted HTTPS registration and upgrade lifecycle, Safari, real devices, and broader visual and persistence verification remain pending.
+Node.js v22.23.5 reran all 80 regression scenarios and seven JavaScript syntax checks successfully. Local headless Chromium 156.0.8078.79 verified the served Build 52 version, BigInt, all 51 Quick Seed scenarios, both languages of release notes, and a 390 px mobile viewport smoke check. A loopback offline reload and Quick Seed calculation passed after explicit service worker registration. That run covered the candidate cache and offline fallback.
 
-The candidate is local and awaits review and explicit authorization to commit and open a pull request.
+PR #14 merged into `main` at `118b07af88ac36e01d4b1088e889c3774d716edb`. The post-merge TEST checks and GitHub Pages build and deployment succeeded for that commit. [TEST checks](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48450214508) · [Pages deployment](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48450213134)
+
+The user confirmed Build 52 on iPhone and manually passed all three corrected calculation scenarios in the table above. Spanish release notes rendered correctly except for the low-contrast build identifier above the title. The iPhone result covers those checks; the rest of the verification matrix remains open. [Pending verification](#pending-verification)
+
+### Phase 2.3 Production Lines regression
+
+The initial 109-case production-line suite ran the Build 52 handlers and reproduced 16 discrepancies in four patterns. The user authorized local corrections after reviewing the investigation. The original 189 scenarios retain their inputs. The 16 reproductions now assert the corrected results and report the original Build 52 outputs for comparison. [Before and after](SEED_CALCULATION_RULES.md#phase-23-discrepancies)
+
+The local changes use exact fractions for the shared production-line whole-KG ceiling and Pack All comparisons, floor and remainder, synchronize the tare unit marker on shared reset, and clear displayed results on invalid Extra EA. The existing factors, per-line bases, saved record format, and shared formula renderer are retained. The correction was first verified using Build 52 identifiers. Bulk development remains paused. [Calculation rules](SEED_CALCULATION_RULES.md#phase-23-production-line-review)
+
+Node.js v22.23.5 passed all eight syntax checks and all 278 scenarios. The production-line suite passed 198, including the 16 corrected expectations and 89 additional cases. The 80 pre-Phase-2.3 scenarios passed with their original expectations. Headless Chromium 156.0.8078.79 checked the actual local page at 1280 × 900 and in a touch-enabled 390 × 844 mobile viewport. All five lines passed the affected calculation and Pack All flows, all packing paths passed Reset and saved-load tare checks, and Lines 3 and 4 passed mode switching, stale-output clearing and recovery. Quick Seed and Bulk entry smoke checks passed in both viewports. Real iOS, full visual and persistence checks, and hosted offline/update verification remain open. A favorable preliminary review authorized local preparation of Build 53. [Test inventory](README.md#automated-checks)
+
+### Build 53 release candidate
+
+The local candidate uses build ID `v2.5-test-build-53`, HTML asset revision `78-test-production-lines-build53`, service worker cache `production-calculator-v25-test-build-53-production-lines-v1`, and release-notes key `production-calculator-whats-new-v2.5-test-build-53`. The release notes describe the four authorized Phase 2.3 corrections in English and Spanish. Independent review and explicit authorization are required before committing or opening a pull request. [Release history](CHANGELOG.md#v25-test-build-53-local-release-candidate)
+
+Node.js v22.23.5 passed all 278 scenarios and eight JavaScript syntax checks. Chromium 156.0.8078.79 passed all five production-line smoke flows and Quick Seed and Bulk entry checks at desktop 1280 × 900 and touch mobile 390 × 844. At each size, both languages showed all four release notes and the synchronized build labels. On loopback HTTPS with a temporary certificate, the app registered and activated its service worker, replaced a seeded Build 52 cache, retained the older What's New key and language preference, and reloaded offline as Build 53. The Line 1 whole-KG total and Pack All check passed offline with no uncaught page errors. Hosted update and reconnect behavior, real iOS, broader visual and persistence checks, and treated-material verification remain pending. [Verification matrix](#pending-verification)
+
+### Pending operator formula and SAP label investigation
+
+The user provided photographic evidence of the historical operator worksheet using **2.2046 LB/KG**. The recorded calculation divides seed quantity by Seeds per Pound and then by 2.2046, multiplies by order EA, and adds overpack, applicable PO-comment adjustments, and samples. Production Orders provide Seeds per Pound and Thousand Seed Weight. Seed labels show Seeds/LB, Seeds/KG, and net seed weight excluding chemical and overpack.
+
+Preliminary comparisons suggest that printed net weight may come from Seeds/KG or higher-precision internal values. The user will provide a matching Production Order and seed label from the same batch to investigate. SAP's internal calculation basis, conversion factor, and label rounding remain unconfirmed. This is a pending investigation. Preserve **2.2046 LB/KG** for production lines and **2.2046226218487757 LB/KG** for Quick Seed. Standardizing factors or implementing Thousand Seed Weight calculations requires separate authorization. [Calculation reference](SEED_CALCULATION_RULES.md#pending-operator-formula-and-sap-label-investigation)
 
 ## Historical project record
 
