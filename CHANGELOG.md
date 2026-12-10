@@ -109,4 +109,22 @@ Compact Line 1 controls, bilingual formula, editable defaults and sample validat
 
 - Extended the existing TEST workflow to run the Line 1 calculation regression and check `brain.js` and `sw.js` syntax alongside `app.js` syntax and both Bulk regressions. Build 51 and the existing test cases are preserved. Bulk development remains paused. [Workflow](.github/workflows/test-calculator.yml)
 - All three syntax checks passed locally with Node.js v22.23.5. Bulk math passed 5 cases, Bulk app integration passed 11, and Line 1 passed 13, for 29 passed and 0 failed. [Test inventory](README.md#automated-checks)
-- Changes await review and approval. GitHub Actions execution and the existing Build 51 browser and device checks are pending.
+- PR #13 merged at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`. The post-merge push run passed application syntax, both Bulk scripts and the Line 1 script. Build 51 browser and device checks remain pending. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)
+
+## 2026-12-09 — Phase 2.2 Quick Seed automated regression testing
+
+- Added `tests/quick-seed-calculations.js` and wired it into the existing TEST workflow. It runs actual Quick Seed calculation and Pack All code with mocked controls, covering units, EA, weights, entered overpack and sample masses, results, precision, and validation. Updated the README test inventory and Project Memory. The application stays at v2.5 TEST Build 51, and Bulk development remains paused.
+- In the initial local run, Node.js v22.23.5 passed all seven syntax checks. Existing regressions passed 29 scenarios. Quick Seed passed 33 of 36 and exposed three exact-boundary failures. [Calculation findings](PROJECT_MEMORY.md#phase-22-quick-seed-regression)
+
+## 2026-12-10 — Phase 2.2 Quick Seed numerical precision correction
+
+- Implemented the approved TEST working-tree correction in `app.js`. Quick Seed uses exact rational arithmetic from validated decimal strings for the whole-KG ceiling, Pack All sample reservation and floor, and remaining seed. Build 51 identifiers, the Quick Seed and legacy conversion factors, and the shared Pack All renderer are preserved. Bulk development remains paused.
+- Preserved 36 Quick Seed scenarios and added 15 boundary cases in `tests/quick-seed-calculations.js`. Node.js v22.23.5 passed all seven syntax checks and all 80 regressions, including all 51 Quick Seed scenarios. Local headless Chromium passed those 51 scenarios against the actual page and verified BigInt support. [Test inventory](README.md#automated-checks)
+- The shared formula's intermediate quotient can show `≈ 3.00 EA` immediately before the correct `2 EA` result for a very small shortfall. Local stress checks covered decimal inputs up to 100,000 digits. [Verification record](PROJECT_MEMORY.md#phase-22-quick-seed-regression)
+
+## v2.5 TEST Build 52 release candidate
+
+- Prepared locally on 2026-12-10 with aligned build identifiers, asset revision, service worker cache, and English and Spanish release notes for the Quick Seed precision correction.
+- Corrected three boundary results. A single pack of 2,204.6226218487757 LB now requires 1,000 KG instead of 1,001 KG. A hundred packs of 0.07 KG require 7 KG instead of 8 KG. Pack All with 0.3 KG available and 0.1 KG per pack yields three full bags and zero remaining instead of two full bags and 0.100 KG remaining.
+- Node.js v22.23.5 passed all 80 regressions and seven syntax checks. Local headless Chromium passed all 51 Quick Seed checks, both languages of release notes, a mobile viewport smoke check, and a loopback offline reload after explicit worker registration. Hosted CI and build verification, Safari, real devices, broader visual verification, and the hosted update lifecycle remain pending. [Verification record](PROJECT_MEMORY.md#build-52-release-candidate)
+- Known limitation. For a slight shortfall, the shared Pack All explanation can show `≈ 3.00 EA` before the correct final `2 EA`. The candidate awaits review and explicit authorization to commit and open a pull request.
