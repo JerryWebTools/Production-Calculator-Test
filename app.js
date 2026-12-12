@@ -7,9 +7,9 @@ let overrides=read(SETTINGS_KEY,{}),saved=Array.isArray(read(SAVED_KEY,[]))?read
 const fmt=(x,d)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const validPositive=x=>Number.isFinite(x)&&x>0;
-const persist=(key,obj)=>{try{localStorage.setItem(key,JSON.stringify(obj));return true}catch{alert('Unable to save on this device. Check browser storage settings.');return false}};
+const persist=(key,obj)=>{try{localStorage.setItem(key,JSON.stringify(obj));return true}catch{alert(key===SAVED_KEY&&line==='1'&&prefs.language==='es'?'No se pudo guardar. Revisa el almacenamiento.':'Unable to save on this device. Check browser storage settings.');return false}};
 function show(view){if(typeof quickFloatOrigin!=='undefined'&&quickFloatOrigin)closeQuickFloat();['home','modeScreen','coming','bulkCalc','calc','settings','saved','quick','quickSeed','boxSplit','preferences','brain'].forEach(id=>$(id).hidden=id!==view);$('settingsBtn').hidden=false;$('homeRefreshBtn').hidden=view!=='home';document.body.classList.toggle('quick-active',view==='quick');if($('installBanner'))$('installBanner').hidden=view!=='home'||window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true||(()=>{try{return localStorage.getItem('production-calculator-install-banner-dismissed')==='yes'}catch{return false}})();document.body.classList.toggle('brain-active',view==='brain');const navOn=view!=='home'&&view!=='quick'&&view!=='brain';$('globalNav').hidden=!navOn;['back','modeBack','quickBack'].forEach(id=>$(id).hidden=true);const backId=(view==='calc'||view==='bulkCalc'||view==='boxSplit')?'back':view==='modeScreen'?'modeBack':view==='quick'?'quickBack':null;if(backId)$(backId).hidden=false;$('modeLabel').hidden=true;document.querySelector('header').classList.toggle('insideView',navOn);}
-function title(name,sub){const tr=v=>prefs.language==='es'?(translations[v]||v):v;const label=(document.querySelector('#calc:not([hidden])')&&sub&&['Treat & Pack','Treat Only','Pack Only'].includes(sub))?name+' · '+sub:name;$('title').textContent=tr(label);$('subtitle').textContent=tr(sub);}
+function title(name,sub){const tr=v=>prefs.language==='es'?(v==='Line 1'?'Línea 1':translations[v]||v):v;const label=(document.querySelector('#calc:not([hidden])')&&sub&&['Treat & Pack','Treat Only','Pack Only'].includes(sub))?name+' · '+sub:name;$('title').textContent=tr(label);$('subtitle').textContent=tr(sub);}
 function home(){line=null;mode=null;show('home');title('Production Calculator','Choose a production line.');}
 function openLine(v){line=v;if(v==='bulk'){show('bulkCalc');title('Bulk Line','Pack Only · TEST');bulkDefaults();return;}if(v==='3'||v==='4'){show('modeScreen');title('Line '+v,'Choose a calculation mode.');return;}openCalc(v==='1'?'treat':'standalone');}
 function cropOptions(select,items){select.innerHTML=items.map(c=>`<option value="${c}">${NAMES[c]}</option>`).join('');}
@@ -23,18 +23,18 @@ const l1Moves=[],l1Changes=[];
 function l1Move(el,parent){const marker=document.createComment('line1 original');el.before(marker);l1Moves.push([el,marker]);parent.append(el);}
 function layoutLine1(active){
  const root=$('calc');if(root.classList.contains('line1Layout')===active)return;
- if(!active){for(const [el,marker] of l1Moves.reverse())marker.replaceWith(el);l1Moves.length=0;for(const undo of l1Changes.reverse())undo();l1Changes.length=0;root.querySelectorAll('.l1Added').forEach(e=>e.remove());root.classList.remove('line1Layout');$('addSample').disabled=false;$('l1Controls').hidden=true;$('availableKg').placeholder='e.g. 2850';$('pc').placeholder='4500';$('ea').placeholder='300';return;}
+ if(!active){for(const [el,marker] of l1Moves.reverse())marker.replaceWith(el);l1Moves.length=0;for(const undo of l1Changes.reverse())undo();l1Changes.length=0;root.querySelectorAll('.l1Added').forEach(e=>e.remove());root.classList.remove('line1Layout');$('calcId').placeholder='Calculation ID (optional)';$('calcId').removeAttribute('aria-label');$('l1OverCustom').setAttribute('aria-label','Custom overpack percentage');$('addSample').disabled=false;$('l1Controls').hidden=true;$('availableKg').placeholder='e.g. 2850';$('pc').placeholder='4500';$('ea').placeholder='300';return;}
  root.classList.add('line1Layout');const input=root.firstElementChild,grid=input.querySelector('.grid'),result=root.querySelector('.result');
  const add=(parent,tag,cls,html='')=>{const e=document.createElement(tag);e.className='l1Added '+cls;e.innerHTML=html;parent.append(e);return e;};
  const cls=(el,c)=>{const old=el.className;l1Changes.push(()=>el.className=old);el.className=c;};
  const html=(el,v)=>{const old=el.innerHTML;l1Changes.push(()=>el.innerHTML=old);el.innerHTML=v;};
  const tr=(en,es)=>`<span data-l1-en="${en}" data-l1-es="${es}">${en}</span>`;
  cls(input,'qsPanel qsOrderPanel');cls(result,'qsPanel qsResultPanel result');
- const head=add(input,'div','qsOrderHeading','<h2>Enter Order Details</h2><button type="button" class="qsReset" id="l1Reset">↺ Reset</button>');input.prepend(head);$('l1Reset').onclick=confirmLineReset;
+ const head=add(input,'div','qsOrderHeading',`<h2>Enter Order Details</h2><button type="button" class="qsReset" id="l1Reset">${tr('↺ Reset','↺\u00a0Restablecer')}</button>`);input.prepend(head);$('l1Reset').onclick=confirmLineReset;
  const seed=add(input,'div','qsOperation',`<div class="qsUnitTitle">${tr('Seed Type','Tipo de semilla')}</div><div class="qsOperationButtons">${[['commercial','Commercial','Comercial'],['parent','Basic / Parent','Básica / Parental'],['peas','Peas / Beans','Chícharos / Frijoles']].map(([v,en,es])=>`<button type="button" data-seed="${v}">${tr(en,es)}</button>`).join('')}</div>`);head.after(seed);seed.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('seedType').value=b.dataset.seed;$('l1OverMode').value='custom';$('l1OverCustom').value=b.dataset.seed==='commercial'?'1':'0.5';$('l1Regular').value=b.dataset.seed==='parent'?'1.5':'5';calculate();});
  const pack=add(input,'div','qsPackRow');seed.after(pack);const pl=add(pack,'label','qsField qsPackSize',tr('Pack Size','Tamaño de empaque'));l1Move($('packSize'),pl);const units=add(pack,'div','qsUnitField',`<div class="qsUnitTitle">${tr('Select Unit','Seleccionar unidad')}</div><div class="qsUnitButtons">${['KS','MS','KG','LB'].map(u=>`<button type="button" class="qsUnitButton" data-l1-unit="${u}">${u}</button>`).join('')}</div>`);units.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('packUnit').value=b.dataset.l1Unit;calculate();});const examples=add(input,'p','qsExamples qsPackExamples',tr('Examples: 100KS, 80KS, 50KS, 25KS, 20KS, 10KS, 500KS - 1MS, 5MS - 25KG, 20KG, 10KG, 1KG - 50LB','Ejemplos: 100KS, 80KS, 50KS, 25KS, 20KS, 10KS, 500KS - 1MS, 5MS - 25KG, 20KG, 10KG, 1KG - 50LB'));pack.after(examples);
  const fields=add(input,'div','qsFields');examples.after(fields);for(const [id,en,es,ex,exes] of [['pc','Seed Count (PC)','Conteo de semillas (PC)','Example: 2500 seeds/lb','Ejemplo: 2500 semillas/lb'],['ea','Quantity (EA)','Cantidad (EA)','Example: 100 bags','Ejemplo: 100 bolsas']]){const l=add(fields,'label','qsField',tr(en,es));l1Move($(id),l);add(l,'span','qsExamples',tr(ex,exes));if(id==='pc')l.id='l1PcField';}
- const compact=add(input,'div','l1Compact');const over=add(compact,'label','qsField',tr('Overpack (%)','Sobrellenado (%)'));l1Move($('l1OverCustom'),over);add(over,'span','qsExamples','<span id="l1DefaultOver"></span>');const reg=add(compact,'label','qsField',tr('Regular Sample (KG)','Muestra regular (KG)')+'<input id="l1Regular" type="number" min="0" step="any" inputmode="decimal"><span class="qsExamples" id="l1DefaultReg"></span>');$('l1Regular').oninput=calculate;const custom=add(compact,'div','qsField',tr('Custom Samples','Muestras adicionales'));l1Move($('samplesToggle'),custom);cls($('samplesToggle'),'qsReset l1SampleToggle');add(custom,'span','qsExamples','<span id="l1SampleIndicator"></span>');
+ const compact=add(input,'div','l1Compact');const over=add(compact,'label','qsField',tr('Overpack (%)','Sobrellenado (%)'));l1Move($('l1OverCustom'),over);add(over,'span','qsExamples','<span id="l1DefaultOver" aria-live="polite"></span>');const reg=add(compact,'label','qsField',tr('Regular Sample (KG)','Muestra regular (KG)')+'<input id="l1Regular" type="number" min="0" step="any" inputmode="decimal"><span class="qsExamples" id="l1DefaultReg"></span>');$('l1Regular').oninput=calculate;const custom=add(compact,'div','qsField',tr('Custom Samples','Muestras adicionales'));l1Move($('samplesToggle'),custom);cls($('samplesToggle'),'qsReset l1SampleToggle');add(custom,'span','qsExamples','<span id="l1SampleIndicator"></span>');
  const sampleCard=$('samplesBody').closest('.card');cls(sampleCard,'l1SampleCard');l1Move(sampleCard,input);$('samplesBody').hidden=true;
  const body=$('samplesBody'),sampleHead=add(body,'div','l1SampleHead',`<strong>${tr('Custom Samples','Muestras adicionales')}</strong>`);body.prepend(sampleHead);l1Move($('addSample'),sampleHead);cls($('addSample'),'qsReset');html($('addSample'),tr('+ Add Row','+ Agregar fila'));
  const summary=add(body,'div','l1SampleTotals');summary.id='l1SampleTotals';const done=add(body,'button','qsReset l1Done',tr('Done','Listo'));done.type='button';done.onclick=()=>{for(const row of [...$('sampleRows').children]){if(row.querySelector('.sampleWeight').value===''&&['','1'].includes(row.querySelector('.sampleQty').value))row.remove();}$('samplesBody').hidden=true;calculate();translateUI();};
@@ -50,12 +50,29 @@ let restoringDraft=false;
 function saveLineDraft(){if(line!=='1'||restoringDraft||!$('l1Regular'))return;try{localStorage.setItem(draftKey,JSON.stringify({fields:Object.fromEntries(draftIds.map(id=>[id,$(id).value])),samples:sampleRows()}));}catch{}}
 function restoreLineDraft(){const d=read(draftKey,null);if(!d)return;for(const id of draftIds)if(d.fields?.[id]!=null)$(id).value=d.fields[id];$('sampleRows').replaceChildren();(d.samples||[]).forEach(addSample);}
 function confirmLineReset(){openResetConfirmation('line1');}
-function syncLine1(){if(!$('l1Controls'))return;const custom=true;document.querySelectorAll('[data-seed]').forEach(b=>{b.classList.toggle('qsOperationActive',b.dataset.seed===$('seedType').value);b.setAttribute('aria-pressed',String(b.dataset.seed===$('seedType').value));});$('l1OverCustom').hidden=!custom;$('l1OverCustom').disabled=!custom;if($('l1DefaultOver')){const es=prefs.language==='es',seed=$('seedType').value;$('l1DefaultOver').textContent=(es?'Predeterminado: ':'Default: ')+(seed==='commercial'?'1%':'0.5%');$('l1DefaultReg').textContent=(es?'Predeterminado: ':'Default: ')+(seed==='parent'?'1.5':'5')+' KG';}document.querySelectorAll('[data-l1-unit]').forEach(b=>{const on=b.dataset.l1Unit===$('packUnit').value;b.classList.toggle('qsUnitActive',on);b.setAttribute('aria-pressed',String(on));});}
+function renderLine1OverpackStatus(seed,spanish){
+ const status=$('l1DefaultOver');
+ const entry=$('l1OverCustom').value;
+ const preset=seed==='commercial'?1:0.5;
+ const rate=Number(entry);
+ const valid=$('l1OverMode').value==='custom'&&entry!==''&&Number.isFinite(rate)&&rate>=0&&rate<=100;
+ const custom=valid&&rate!==preset;
+ let message='';
+ if(custom)message=spanish?'Sobreempaque personalizado':'Custom Overpack';
+ else if(valid)message=(spanish?'Predeterminado: ':'Default: ')+preset+'%';
+ if(status.textContent!==message)status.textContent=message;
+ status.classList.toggle('l1CustomOverpack',custom);
+}
+function syncLine1(){if(!$('l1Controls'))return;const custom=true;document.querySelectorAll('[data-seed]').forEach(b=>{b.classList.toggle('qsOperationActive',b.dataset.seed===$('seedType').value);b.setAttribute('aria-pressed',String(b.dataset.seed===$('seedType').value));});$('l1OverCustom').hidden=!custom;$('l1OverCustom').disabled=!custom;if($('l1DefaultOver')){const es=prefs.language==='es',seed=$('seedType').value;renderLine1OverpackStatus(seed,es);$('l1DefaultReg').textContent=(es?'Predeterminado: ':'Default: ')+(seed==='parent'?'1.5':'5')+' KG';}document.querySelectorAll('[data-l1-unit]').forEach(b=>{const on=b.dataset.l1Unit===$('packUnit').value;b.classList.toggle('qsUnitActive',on);b.setAttribute('aria-pressed',String(on));});}
 function formulaText(size,unit,pc,base,ea,over,samples,factor){const es=prefs.language==='es';return (['KS','MS'].includes(unit)?fmt(size*(unit==='KS'?1000:1000000),0)+(es?' semillas':' seeds')+' ÷ '+pc+' PC ÷ '+factor:unit==='LB'?size+' LB ÷ '+factor:size+' KG')+' = '+fmt(base,3)+' KG/EA\n'+fmt(base,3)+' KG × '+ea+' EA + '+over+'% '+(es?'Sobrellenado':'Overpack')+' + '+fmt(samples,2)+' KG '+(es?'Muestras':'Samples');}
-function renderLine1Extras(){if(line!=='1'||!$('l1Net'))return;const r=lastResult;const t=(a,b)=>prefs.language==='es'?b:a;const weight=(id,x)=>{$(id).textContent=r?fmt(x,3)+' KG':'—';$(id+'Lb').textContent=r?fmt(x*F,2)+' LB':'—';};weight('l1Net',r?.base);weight('l1WithOver',r?.base*(1+r?.over/100));$('l1Formula').textContent=r?formulaText(r.packSize,r.packUnit,r.pc,r.base,r.orderEa,r.over,r.samples,F):'';$('l1TotalTitle').textContent=t('TOTAL SEED REQUIRED','TOTAL DE SEMILLA REQUERIDA');$('resultContext').textContent=r?t('Seed required before chemical, including overpack and samples. Chemical and bag tare are excluded.','Semilla requerida antes del químico, incluyendo sobrellenado y muestras. No incluye químico ni tara.'):t('Enter order details to calculate.','Ingresa los datos de la orden para calcular.');if(r?.invalidSample){$('error').hidden=false;$('error').textContent=t('Incomplete sample — excluded from preliminary result.','Muestra incompleta — excluida del resultado preliminar.');}}
+function renderLine1Extras(){if(line!=='1'||!$('l1Net'))return;const r=lastResult;const t=(a,b)=>prefs.language==='es'?b:a;const weight=(id,x)=>{$(id).textContent=r?fmt(x,3)+' KG':'—';$(id+'Lb').textContent=r?fmt(x*F,2)+' LB':'—';};weight('l1Net',r?.base);weight('l1WithOver',r?.base*(1+r?.over/100));$('l1Formula').textContent=r?formulaText(r.packSize,r.packUnit,r.pc,r.base,r.orderEa,r.over,r.samples,F):'';$('l1TotalTitle').textContent=t('TOTAL SEED REQUIRED','SEMILLA TOTAL REQUERIDA');$('resultContext').textContent=r?t('Seed required before chemical, including overpack and samples. Chemical and bag tare are excluded.','Semilla requerida antes del químico, incluyendo sobrellenado y muestras. No incluye químico ni tara.'):t('Enter order details to calculate.','Ingresa los datos de la orden para calcular.');if(r?.invalidSample){$('error').hidden=false;$('error').textContent=t('Incomplete sample — excluded from preliminary result.','Muestra incompleta — excluida del resultado preliminar.');}}
 
 function openCalc(m){mode=m;layoutLine1(line==='1');show('calc');title(lineName(line),isPackOnly()?'Pack Only':m==='pack'?'Treat & Pack':'Treat Only');$('modeLabel').textContent=isPackOnly()?'Pack Only':m==='pack'?'Treat & Pack':'Treat Only';$('cropField').hidden=line==='1'||((line==='3'||line==='4')&&mode==='treat');$('conditionField').hidden=!isPackOnly();$('tareField').hidden=!(isPackOnly()||m==='pack');$('extraPanel').hidden=!(mode==='pack'&&(line==='3'||line==='4'));$('bagResults').hidden=!(isPackOnly()||mode==='pack');$('standaloneGuide').hidden=!['standalone','leg','1','3','4'].includes(line);$('standaloneGuide').open=false;$('guideContent').replaceChildren();$('resultHeading').textContent=isPackOnly()?'Total Seed Required':'Seed to Treat';$('bagHeading').textContent='Net Seed Weight / EA';$('secondHeading').textContent='Gross Bag Weight / EA';cropOptions($('crop'),CROPS[line]);if(line==='1'){restoringDraft=true;reset();restoreLineDraft();restoringDraft=false;calculate();translateUI();}else reset();renderSaved();}
-function reset(){if(line==='1'){$('l1OverMode').value='custom';$('l1OverCustom').value='1';$('l1Regular').value='5';} $('availableKg').value=''; $('availableKg').value=''; $('crop').value=CROPS[line][0];$('seedType').value='commercial';$('condition').value='treated';$('packSize').value='';$('packUnit').value='KS';$('ea').value='';$('pc').value='';$('tare').value='0';$('tareUnit').value='KG';$('tareUnit').dataset.previous='KG';$('regular').value='auto';$('calcId').value='';$('sampleRows').innerHTML='';$('samplesBody').hidden=true;$('samplesToggle').textContent=line==='1'?'+ Add Custom Sample':'Edit ▾';extraManual=false;$('extra').value='0';calculate();}
+function line1SampleToggleText(){
+ const spanish=prefs.language==='es';
+ return $('samplesBody').hidden?(spanish?'+ Agregar Muestra':'+ Add Custom Sample'):(spanish?'Ocultar Muestras':'Hide Samples');
+}
+function reset(){if(line==='1'){$('l1OverMode').value='custom';$('l1OverCustom').value='1';$('l1Regular').value='5';} $('availableKg').value=''; $('availableKg').value=''; $('crop').value=CROPS[line][0];$('seedType').value='commercial';$('condition').value='treated';$('packSize').value='';$('packUnit').value='KS';$('ea').value='';$('pc').value='';$('tare').value='0';$('tareUnit').value='KG';$('tareUnit').dataset.previous='KG';$('regular').value='auto';$('calcId').value='';$('sampleRows').innerHTML='';$('samplesBody').hidden=true;$('samplesToggle').textContent=line==='1'?line1SampleToggleText():'Edit ▾';extraManual=false;$('extra').value='0';calculate();}
 function back(){if(line==='3'||line==='4'){show('modeScreen');title('Line '+line,'Choose a calculation mode.');}else home();}
 function unitKg(w,u,pc){if(u==='KG')return w;if(u==='G')return w/1000;if(u==='LB')return w/F;if(u==='KS')return w*1000/pc/F;if(u==='MS')return w*1000000/pc/F;return NaN;}
 
@@ -244,9 +261,9 @@ function renderLine1Guide(){
   return `${n(qty)} ${t('samples','muestras')} × ${n(amount)} ${s.unit} = ${w(total)} KG`;
  }).join('\n');
  const sampleLines=`${customDetails?customDetails+'\n':''}${w(afterOver)} + ${w(r.regular)} KG ${t('(regular samples)','(muestras regulares)')} + ${w(r.customSampleKg)} KG ${t('(custom samples)','(muestras adicionales)')} = ${w(raw)} KG`;
- el.innerHTML=`<p class="guideIntro">${esc(t('These steps explain how Line 1 calculates the seed to treat. The app uses full precision; some displayed numbers are shortened.','Estos pasos explican cómo Line 1 calcula la semilla para tratar. La app usa los números completos; algunos se muestran con menos decimales.'))}</p>
+ el.innerHTML=`<p class="guideIntro">${esc(t('These steps explain how Line 1 calculates the seed to treat. The app uses full precision; some displayed numbers are shortened.','Estos pasos explican cómo Línea 1 calcula la semilla para tratar. La app usa los números completos; algunos se muestran con menos decimales.'))}</p>
  <div class="guideInput"><strong>${esc(t('Order details','Datos de la orden'))}</strong>
- ${row(t('Line / mode','Línea / modo'),t('Line 1 · Treat Only','Línea 1 · Solo tratar'))}
+ ${row(t('Line / mode','Línea / modo'),t('Line 1 · Treat Only','Línea 1 · Solo tratamiento'))}
  ${row(t('Seed type','Tipo de semilla'),r.seed==='commercial'?t('Commercial','Comercial'):r.seed==='peas'?t('Peas / Beans','Chícharos / Frijoles'):t('Basic / Parent','Básica / Parental'))}
  ${row(t('Pack size / order','Tamaño / orden'),`${n(size)} ${unit} × ${r.orderEa} EA`)}
  ${r.pc!==null?row(t('Seeds per pound (PC)','Semillas por libra (PC)'),n(r.pc)):''}
@@ -258,10 +275,10 @@ function renderLine1Guide(){
  ${block(5,t('Round Up the Total Weight','Redondear el peso total hacia arriba'),t('If there is part of a kilogram, round up to the next whole kilogram so there is enough seed.','Si hay una fracción de kilogramo, redondea hacia arriba al siguiente kilogramo entero para tener suficiente semilla.'),`${t('Calculated weight','Peso calculado')}: ${w(raw)} KG\n${t('Rounded up','Redondeado hacia arriba')}: ${fmt(r.totalKg,0)} KG\n${fmt(r.totalKg,0)} KG × ${F} = ${fmt(r.totalLb,2)} LB`,`${t('SEED TO TREAT','SEMILLA PARA TRATAR')}: ${fmt(r.totalKg,0)} KG`)}
  <div class="guideFinal"><strong>${esc(t('Final results','Resultados finales'))}</strong>
  ${row(t('Order before overpack','Orden antes del sobrellenado'),`${fmt(beforeOver,3)} KG`)}
- ${row(t('Extra seed (overpack)','Semilla extra (overpack)'),`${fmt(extra,3)} KG`)}
+ ${row(t('Extra seed (overpack)','Semilla extra (sobrellenado)'),`${fmt(extra,3)} KG`)}
  ${row(t('Total samples','Muestras totales'),`${fmt(r.samples,3)} KG`)}
  ${row(t('Seed to treat','Semilla para tratar'),`${fmt(r.totalKg,0)} KG / ${fmt(r.totalLb,2)} LB`)}</div>
- <p class="guideFoot">${esc(t('This guide explains how Line 1 calculates the total seed needed for treatment, not the finished bag weight. The calculation includes overpack and samples. Overpack percentages can be adjusted in Formula Settings. Always follow approved production SOPs.','Esta guía explica cómo Line 1 calcula la cantidad total de semilla necesaria para el tratamiento, no el peso de una bolsa terminada. El cálculo incluye overpack y muestras. Los porcentajes de overpack se pueden ajustar en Formula Settings. Sigue siempre los SOP de producción aprobados.'))}</p>`;
+ <p class="guideFoot">${esc(t('This guide explains how Line 1 calculates the total seed needed for treatment, not the finished bag weight. The calculation includes overpack and samples. Edit Overpack in Order Details to change the percentage for this order. Always follow approved production SOPs.','Esta guía explica cómo Línea 1 calcula la cantidad total de semilla necesaria para el tratamiento, no el peso de una bolsa terminada. El cálculo incluye sobrellenado y muestras. Edita Sobrellenado en los detalles de la orden para cambiar el porcentaje de esta orden. Sigue siempre los SOP de producción aprobados.'))}</p>`;
  if(line!=='1')$('guideSummary').textContent=t('📖 How Was This Calculated?','📖 ¿Cómo se calculó?');
 }
 // Line 3 guide: explanatory only. Reads values already computed by calculate().
@@ -391,15 +408,89 @@ function renderLine4Guide(){
  if(line!=='1')$('guideSummary').textContent=t('📖 How Was This Calculated?','📖 ¿Cómo se calculó?');
 }
 $('standaloneGuide').addEventListener('toggle',()=>{if($('standaloneGuide').open)renderCalculationGuide()});
-function capture(){calculate();if(!lastResult||lastResult.invalidSample){alert(prefs.language==='es'?'Completa los datos y las muestras antes de guardar.':'Enter a valid calculation before saving.');return;}const r=structuredClone(lastResult);r.id=(typeof crypto!=='undefined'&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+String(Math.random());r.label=$('calcId').value.trim()||`Calculation ${saved.length+1}`;r.savedAt=new Date().toISOString();saved.unshift(r);if(persist(SAVED_KEY,saved))renderSaved();}
+function capture(){calculate();if(!lastResult||lastResult.invalidSample){alert(prefs.language==='es'?'Completa los datos y las muestras antes de guardar.':'Enter a valid calculation before saving.');return;}const r=structuredClone(lastResult);r.id=(typeof crypto!=='undefined'&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+String(Math.random());const fallbackLabel=line==='1'&&prefs.language==='es'?'Cálculo':'Calculation';r.label=$('calcId').value.trim()||`${fallbackLabel} ${saved.length+1}`;r.savedAt=new Date().toISOString();saved.unshift(r);if(persist(SAVED_KEY,saved))renderSaved();}
 function row(a,b){return `<div class="detailrow"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`;}
 function savedCard(r){const kind=r.line==='standalone'?'Stand-Alone':r.line==='leg'?'Leg':`Line ${r.line}`,description=(r.line==='standalone'||r.line==='leg')?'Pack Only':r.mode==='pack'?'Treat & Pack':'Treat Only',total=r.totalKg;let fields=[['Saved',new Date(r.savedAt).toLocaleString()],['Line / Mode',kind+' · '+description],['Crop',NAMES[r.crop]||'N/A'],['Seed Type',r.seed==='commercial'?'Commercial':r.seed==='peas'?'Peas / Beans':'Parent / Basic']];if(r.line==='standalone'||r.line==='leg')fields.push(['Seed Condition',r.condition==='treated'?'Treated':'Untreated']);fields.push(['Pack Size',r.packSize+' '+r.packUnit],['Order EA',r.orderEa],['PC (Seeds/LB)',r.pc??'N/A'],['Extra EA',r.extraEa],['Calculated EA',r.calculatedEa],['Overpack',r.over+'%'],['Chemical Weight',r.chem+'%'],['Regular Sample',fmt(r.regular,3)+' KG'],['Custom Samples',r.customSamples.length? r.customSamples.map(s=>`${s.qty} × ${s.weight} ${s.unit}`).join('; '):'None'],['Total Samples',fmt(r.samples,3)+' KG / '+fmt(r.samples*F,2)+' LB']);if(r.line==='standalone'||r.line==='leg'||r.mode==='pack')fields.push(['Bag Tare',fmt(r.tareKg,3)+' KG / '+fmt(r.tareKg*F,3)+' LB'],['Net Seed Weight / EA',fmt(r.netBag,3)+' KG / '+fmt(r.netBag*F,2)+' LB'],['Gross Bag Weight / EA',r.tareKg>0?fmt(r.scaleBag,3)+' KG / '+fmt(r.scaleBag*F,2)+' LB':'Enter Bag Tare to calculate']);else fields.push(['Base KG / EA',fmt(r.base,3)+' KG / '+fmt(r.base*F,2)+' LB'],['Base Requirement',fmt(r.seedBase,3)+' KG'],['Overpack Weight',fmt(r.overKg,3)+' KG']);if(r.mode==='pack'&&r.line!=='standalone'&&r.line!=='leg')fields.push(['Finished Bag Target',fmt(r.bagKg,3)+' KG / '+fmt(r.bagLb,2)+' LB']);fields.push(['Total',fmt(r.totalKg,0)+' KG / '+fmt(r.totalLb,2)+' LB']);return `<article class="savedItem"><div class="savedHead"><div><strong>${esc(r.label)}</strong><div class="muted tiny">${esc(kind)} · ${esc(description)}</div><div class="muted tiny">${esc(NAMES[r.crop]||'')} · ${esc(r.packSize+' '+r.packUnit)} · ${r.orderEa} EA</div></div><div class="right"><strong>${fmt(total,0)} KG</strong><div class="muted tiny">${fmt(r.totalLb,2)} LB</div></div></div><details><summary>View Details</summary>${fields.map(([a,b])=>row(a,b)).join('')}</details><div class="actions"><button class="secondary small load" data-id="${esc(r.id)}">↩ Load Calculation</button><button class="secondary small danger delete" data-id="${esc(r.id)}">Delete</button></div></article>`;}
-function renderSaved(){const relevant=saved.filter(r=>r.line===line);if(line==='1'){const es=prefs.language==='es',t=(a,b)=>es?b:a;$('saved').hidden=!relevant.length;$('savedCount').textContent=relevant.length+' '+t('orders','órdenes');$('savedList').innerHTML=relevant.map(r=>`<div class="qsSavedItem"><div class="qsSavedInfo"><strong>${esc(r.label)}</strong><small>${t('Treating Only','Solo tratamiento')} · ${r.orderEa} EA · ${new Date(r.savedAt).toLocaleDateString(es?'es-US':'en-US')}</small></div><div class="qsSavedActions"><button class="load" data-id="${esc(r.id)}">${t('Open','Abrir')}</button><button class="qsDeleteOrder delete" aria-label="${t('Delete order','Eliminar orden')}" data-id="${esc(r.id)}">🗑</button></div></div>`).join('');$('savedList').querySelectorAll('.load').forEach(b=>b.onclick=()=>{const r=saved.find(x=>x.id===b.dataset.id);if(r)load(r)});$('savedList').querySelectorAll('.delete').forEach(b=>b.onclick=async()=>{const r=saved.find(x=>x.id===b.dataset.id);if(r&&await qsConfirmSavedAction('delete',r.label)){saved=saved.filter(x=>x.id!==r.id);persist(SAVED_KEY,saved);renderSaved()}});return;}$('saved').hidden=!relevant.length||!line||line==='bulk';$('savedCount').textContent=`${relevant.length} Saved`;$('savedList').innerHTML=relevant.map(savedCard).join('');$('savedList').querySelectorAll('.delete').forEach(b=>b.onclick=async()=>{if(line==='1'?await qsConfirmSavedAction('delete',saved.find(r=>r.id===b.dataset.id)?.label||''):confirm('Delete this saved calculation?')){saved=saved.filter(r=>r.id!==b.dataset.id);persist(SAVED_KEY,saved);renderSaved();}});$('savedList').querySelectorAll('.load').forEach(b=>b.onclick=()=>{const r=saved.find(x=>x.id===b.dataset.id);if(r)load(r);});}
+const savedDeviceNotice='Saved on this browser/device. Not synchronized between devices.';
+function renderSaved(){const relevant=saved.filter(r=>r.line===line);$('saved').querySelector(':scope > p').textContent=line==='1'?quickT(savedDeviceNotice):savedDeviceNotice;if(line==='1'){const es=prefs.language==='es',t=(a,b)=>es?b:a;$('saved').hidden=$('calc').hidden||!relevant.length;$('savedCount').textContent=relevant.length+' '+(relevant.length===1?t('order','orden'):t('orders','órdenes'));$('savedList').innerHTML=relevant.map(r=>`<div class="qsSavedItem"><div class="qsSavedInfo"><strong>${esc(r.label)}</strong><small>${t('Treating Only','Solo tratamiento')} · ${r.orderEa} EA · ${new Date(r.savedAt).toLocaleDateString(es?'es-US':'en-US')}</small></div><div class="qsSavedActions"><button class="load" data-id="${esc(r.id)}">${t('Open','Abrir')}</button><button class="qsDeleteOrder delete" aria-label="${t('Delete order','Eliminar orden')}" data-id="${esc(r.id)}">🗑</button></div></div>`).join('');$('savedList').querySelectorAll('.load').forEach(b=>b.onclick=()=>{const r=saved.find(x=>x.id===b.dataset.id);if(r)load(r)});$('savedList').querySelectorAll('.delete').forEach(b=>b.onclick=async()=>{const r=saved.find(x=>x.id===b.dataset.id);if(r&&await qsConfirmSavedAction('delete',r.label)){saved=saved.filter(x=>x.id!==r.id);persist(SAVED_KEY,saved);renderSaved()}});return;}$('saved').hidden=!relevant.length||!line||line==='bulk';$('savedCount').textContent=`${relevant.length} Saved`;$('savedList').innerHTML=relevant.map(savedCard).join('');$('savedList').querySelectorAll('.delete').forEach(b=>b.onclick=async()=>{if(line==='1'?await qsConfirmSavedAction('delete',saved.find(r=>r.id===b.dataset.id)?.label||''):confirm('Delete this saved calculation?')){saved=saved.filter(r=>r.id!==b.dataset.id);persist(SAVED_KEY,saved);renderSaved();}});$('savedList').querySelectorAll('.load').forEach(b=>b.onclick=()=>{const r=saved.find(x=>x.id===b.dataset.id);if(r)load(r);});}
 function load(r){line=r.line;openCalc(r.mode);$('crop').value=r.crop;$('seedType').value=r.seed;$('condition').value=r.condition||'treated';$('packSize').value=r.packSize;$('packUnit').value=r.packUnit;$('pc').value=r.pc??'';$('ea').value=r.orderEa;if(r.line==='1'){$('l1OverMode').value=r.overMode||'custom';$('l1OverCustom').value=r.over;$('l1OverMode').value='custom';$('l1Regular').value=r.regular;}$('regular').value=r.regularSelection||String(r.regular);$('calcId').value=r.label;$('sampleRows').innerHTML='';(r.customSamples||[]).forEach(addSample);if(isPackOnly()||r.mode==='pack'){$('tare').value=fmt(r.tareKg??0,3).replace(/,/g,'');$('tareUnit').value='KG';}if(r.mode==='pack'&&(r.line==='3'||r.line==='4')){$('extra').value=r.extraEa??0;extraManual=true;}calculate();window.scrollTo({top:0,behavior:'smooth'});}
-function settingsFor(){const c=$('settingCrop').value,s=$('settingSeed').value,r=rates(line,c,s);$('settingOver').value=r.over;$('settingChem').value=r.chem;$('settingNote').textContent=`Editing ${NAMES[c]} · ${s==='commercial'?'Commercial':'Parent / Basic'}${overrides[settingKey(line,c,s)]?' · Modified Settings':''}`;}
-function openSettings(){settingReturn='calc';show('settings');title('Formula Settings',lineName(line));cropOptions($('settingCrop'),CROPS[line]);$('settingCrop').value=$('crop').value;$('settingSeed').value=$('seedType').value;settingsFor();}
-function saveSettings(){const over=Number($('settingOver').value),chem=Number($('settingChem').value);if($('settingOver').value===''||$('settingChem').value===''||![over,chem].every(v=>Number.isFinite(v)&&v>=0&&v<=100)){alert('Enter valid percentages between 0 and 100.');return;}if(!confirm(`Apply Overpack ${over}% and Chemical Weight ${chem}% to ${NAMES[$('settingCrop').value]} (${ $('settingSeed').value }) on ${lineName(line)}?`))return;overrides[settingKey(line,$('settingCrop').value,$('settingSeed').value)]={over,chem};if(persist(SETTINGS_KEY,overrides)){show('calc');title(lineName(line),'Calculator');calculate();}}
-function restoreSettings(){const key=settingKey(line,$('settingCrop').value,$('settingSeed').value);if(!confirm('Restore default percentages for this crop and seed type?'))return;delete overrides[key];persist(SETTINGS_KEY,overrides);settingsFor();calculate();}
+const formulaSettingsCropsEs={
+ normalCorn:'Maíz normal',shrunkenCorn:'Maíz shrunken',peas:'Chícharos',
+ beans:'Frijoles',spinach:'Espinaca',other:'Otro'
+};
+function formulaSettingsCropName(crop){
+ return prefs.language==='es'?formulaSettingsCropsEs[crop]:NAMES[crop];
+}
+function formulaSettingsSeedName(seed){
+ if(seed==='commercial')return prefs.language==='es'?'Comercial':'Commercial';
+ return prefs.language==='es'?'Básica / Parental':'Parent / Basic';
+}
+function formulaSettingsLineName(){
+ return prefs.language==='es'&&/^\d+$/.test(line)?`Línea ${line}`:lineName(line);
+}
+function translateFormulaSettings(){
+ const spanish=prefs.language==='es',cropSelect=$('settingCrop'),seedSelect=$('settingSeed');
+ const c=cropSelect.value,s=seedSelect.value;
+ cropSelect.parentElement.firstChild.nodeValue=spanish?'Cultivo':'Crop';
+ $('settingChem').parentElement.firstChild.nodeValue=spanish?'Peso del químico (%)':'Chemical Weight %';
+ for(const option of cropSelect.options)option.textContent=formulaSettingsCropName(option.value);
+ for(const option of seedSelect.options)option.textContent=formulaSettingsSeedName(option.value);
+ $('formulaSettingsNotice').textContent=spanish
+  ?'La configuración se guarda únicamente en este dispositivo. Los cambios no afectan los cálculos guardados anteriormente.'
+  :'Settings are saved on this device only. Changing them will not alter past saved calculations.';
+ if(!c)return;
+ const editing=spanish?'Editando':'Editing';
+ const modified=spanish?'Configuración modificada':'Modified Settings';
+ $('settingNote').textContent=`${editing} ${formulaSettingsCropName(c)} · ${formulaSettingsSeedName(s)}${overrides[settingKey(line,c,s)]?' · '+modified:''}`;
+}
+function settingsFor(){
+ const c=$('settingCrop').value,s=$('settingSeed').value,r=rates(line,c,s);
+ $('settingOver').value=r.over;
+ $('settingChem').value=r.chem;
+ $('settingOver').parentElement.firstChild.nodeValue=line==='1'&&prefs.language==='es'?'Sobrellenado (%)':'Overpack %';
+ translateFormulaSettings();
+}
+function openSettings(){settingReturn='calc';show('settings');title('Formula Settings',formulaSettingsLineName());cropOptions($('settingCrop'),CROPS[line]);$('settingCrop').value=$('crop').value;$('settingSeed').value=$('seedType').value;settingsFor();}
+function confirmFormulaSettings(buttonId,message,accept){
+ const dialog=$('formulaSettingsConfirm');
+ const action=$(buttonId).textContent;
+ $('formulaSettingsConfirmTitle').textContent=action;
+ $('formulaSettingsConfirmText').textContent=message;
+ $('formulaSettingsConfirmCancel').textContent=prefs.language==='es'?'Cancelar':'Cancel';
+ $('formulaSettingsConfirmAccept').textContent=action;
+ $('formulaSettingsConfirmCancel').onclick=()=>dialog.close();
+ $('formulaSettingsConfirmAccept').onclick=()=>{
+  dialog.close();
+  accept();
+ };
+ dialog.showModal();
+}
+function saveSettings(){
+ const over=Number($('settingOver').value),chem=Number($('settingChem').value),spanish=prefs.language==='es';
+ if($('settingOver').value===''||$('settingChem').value===''||![over,chem].every(v=>Number.isFinite(v)&&v>=0&&v<=100)){
+  alert(spanish?'Ingresa porcentajes válidos entre 0 y 100.':'Enter valid percentages between 0 and 100.');
+  return;
+ }
+ const crop=$('settingCrop').value,seed=$('settingSeed').value;
+ const target=`${formulaSettingsCropName(crop)} (${spanish?formulaSettingsSeedName(seed):seed})`;
+ const message=spanish
+  ?`¿Aplicar ${over}% de sobrellenado y ${chem}% de peso del químico a ${target} en ${formulaSettingsLineName()}?`
+  :`Apply Overpack ${over}% and Chemical Weight ${chem}% to ${target} on ${lineName(line)}?`;
+ const key=settingKey(line,crop,seed);
+ confirmFormulaSettings('applySettings',message,()=>{
+  overrides[key]={over,chem};
+  if(persist(SETTINGS_KEY,overrides)){show('calc');title(lineName(line),line==='1'?'Treat Only':'Calculator');calculate();}
+ });
+}
+function restoreSettings(){
+ const key=settingKey(line,$('settingCrop').value,$('settingSeed').value);
+ const message=prefs.language==='es'
+  ?'¿Restaurar los porcentajes predeterminados para este cultivo y tipo de semilla?'
+  :'Restore default percentages for this crop and seed type?';
+ confirmFormulaSettings('restoreSettings',message,()=>{
+  delete overrides[key];persist(SETTINGS_KEY,overrides);settingsFor();calculate();
+ });
+}
 function changeTareUnit(){const prev=$('tareUnit').dataset.previous||'KG',next=$('tareUnit').value;let value=Number($('tare').value);if(Number.isFinite(value)&&prev!==next){value=prev==='KG'?value*F:value/F;$('tare').value=value.toFixed(3);} $('tareUnit').dataset.previous=next;calculate();}
 function updateRegular(){if($('regular').value==='auto')return;calculate();}
 
@@ -422,9 +513,21 @@ const originalText=new WeakMap();
 Object.assign(translations,{"Home":"Inicio","Reset":"Restablecer","Back":"Volver","History":"Historial","Converter ON":"Conversor ON","Converter OFF":"Conversor OFF","Unit Converter":"Conversor de unidades","Percent Calculator":"Calculadora de porcentajes","Last Calculation":"Último cálculo","Undo":"Deshacer","CALCULATOR":"CALCULADORA","QUICK CONVERTER":"CONVERSOR RÁPIDO","✓ ACTIVE":"✓ ACTIVA","INPUT":"ENTRADA","RESULT":"RESULTADO","Use →":"Usar →","No calculations yet.":"Aún no hay cálculos.","Tap a result to use it again. Calculations and conversions are saved on this device.":"Toca un resultado para volver a utilizarlo. Los cálculos y conversiones se guardan en este dispositivo.","Standard Units":"Unidades estándar","Category":"Categoría","Length":"Longitud","Weight":"Peso","Volume":"Volumen","Temperature":"Temperatura","Pressure":"Presión","Value":"Valor","From":"De","To":"A","Copy Result":"Copiar resultado","Original Quick Calculator Conversions":"Conversiones originales de la calculadora rápida","Keep the original conversion options available with the main calculator.":"Conserva las opciones originales de conversión en la calculadora principal.","Conversion":"Conversión","Calculation Type":"Tipo de cálculo","Add %":"Agregar %","Subtract %":"Restar %","Find % of Amount":"Calcular % de una cantidad","What %?":"¿Qué porcentaje?","% Change":"Cambio porcentual","Reverse %":"Porcentaje inverso","Amount":"Cantidad","Percentage (%)":"Porcentaje (%)","Part":"Parte","Total":"Total","Original Amount":"Cantidad original","New Amount":"Cantidad nueva","Final Amount":"Cantidad final","Added Percentage (%)":"Porcentaje agregado (%)","Add a percentage of the amount.":"Agrega un porcentaje a la cantidad.","Subtract a percentage of the amount.":"Resta un porcentaje de la cantidad.","Find the percentage of an amount.":"Calcula el porcentaje de una cantidad.","What percentage is the part of the total?":"¿Qué porcentaje del total representa la parte?","Find the percentage change from original to new.":"Calcula el cambio porcentual entre la cantidad original y la nueva.","Find the original amount before the percentage was added.":"Calcula la cantidad original antes de agregar el porcentaje.","Percentage result":"Resultado porcentual","Amount result · same unit as input":"Resultado en la misma unidad de entrada","Enter valid values (denominator must not be zero).":"Ingresa valores válidos (el denominador no puede ser cero).","Use Result →":"Usar resultado →","Amount results use the same unit as your input. Percent results are numeric percentages.":"Los resultados de cantidad conservan la unidad de entrada. Los resultados porcentuales se expresan en porcentajes.","Detailed seed and weight calculations":"Cálculos detallados de semillas y pesos","How Was This Calculated?":"¿Cómo se calculó?","Step-by-step formulas and explanations":"Fórmulas y explicaciones paso a paso","Saved Orders":"Órdenes guardadas","Save this order with a name or order number. Saved on this device only.":"Guarda esta orden con un nombre o número de orden. Solo se guarda en este dispositivo.","Order name or number":"Nombre o número de orden","Save Order":"Guardar orden","No saved orders yet.":"No hay órdenes guardadas."});
 function quickT(v){return prefs.language==='es'?(translations[v]||v):v;}
 Object.assign(translations,{'Home':'Inicio','Reset':'Restablecer','Line 1 · Treat Only':'Línea 1 · Solo tratamiento','Saved on this browser/device. Not synchronized between devices.':'Guardado únicamente en este dispositivo.'});
-function translateUI(){const spanish=prefs.language==='es';if(line==='1'&&$('l1Regular'))$('samplesToggle').textContent=$('samplesBody').hidden?(spanish?'+ Agregar Muestra':'+ Add Custom Sample'):(spanish?'Ocultar Muestras':'Hide Samples');document.querySelectorAll('[data-l1-en]').forEach(e=>e.textContent=spanish?e.dataset.l1Es:e.dataset.l1En);document.querySelectorAll('button, label, h1, h2, strong, summary, .eyebrow, .pill, small, #preferences .prefVisualGroup h3, #preferences .prefVisualGroup p, #boxSplit .splitHead span, #boxSplit .boxSplitPanel > p, #boxSplit .splitColumns strong').forEach(el=>{if(el.closest('#quickHistory,#packAllOutput,#savedList,#breakdown,[data-l1-en]'))return;for(const node of el.childNodes){if(node.nodeType!==3)continue;if(!originalText.has(node))originalText.set(node,node.nodeValue);const base=originalText.get(node);const trimmed=base.trim();if(!trimmed)continue;const clean=trimmed.replace(/^[←▦⚙️💾]+\s*/u,'');const t=translations[clean];if(t)node.nodeValue=spanish?base.replace(clean,t):base;}});const qs=$('quickSeed');if(qs){qs.querySelectorAll('*').forEach(el=>{if(el.closest('#qsBreakdown,#qsGuide')||el.matches('#qsOperationHelp,#qsChemHelp,#qsTotalHeading,#qsPackAllStatus,#qsPackAllDifferenceMessage,#qsError,#qsPackAllError,#qsTotalCard .qsMeaning'))return;for(const node of el.childNodes){if(node.nodeType!==3)continue;if(!originalText.has(node))originalText.set(node,node.nodeValue);const base=originalText.get(node),trimmed=base.trim();const translated=translations[trimmed];if(translated)node.nodeValue=spanish?base.replace(trimmed,translated):base;}});}document.querySelectorAll('#quick .toolLabel,#quick .quickPanelTitle,#quick .quickActiveMark,#quick .quickFieldLabel,#quick .quickLastHeader span,#quick .quickOverlay p:not([id]),#quick .unitAnswer > span:not([id]),#quick button,#quick h2,#quick label,#quick summary,#quickSeed button,#quickSeed h2,#quickSeed h3,#quickSeed summary,#quickSeed .qsExamples,#quickSeed summary *').forEach(el=>{for(const n of el.childNodes){if(n.nodeType!==3)continue;const raw=n.nodeValue,trim=raw.trim();const en=Object.keys(translations).find(k=>k===trim)||Object.keys(translations).find(k=>translations[k]===trim);if(en){n.nodeValue=raw.replace(trim,spanish?translations[en]:en);continue;}const clean=trim.replace(/^[←⌂↶↻↺⟲⚖🌱💾▦]+\s*/u,'');if(translations[clean])n.nodeValue=spanish?raw.replace(clean,translations[clean]):raw;else if(!spanish){const k=Object.keys(translations).find(k=>translations[k]===clean);if(k)n.nodeValue=raw.replace(clean,k);}}});if($('qsOrderName')){$('qsOrderName').placeholder='PO 123456';$('qsSaveLabel').textContent=spanish?'Nombre o número de orden':'Order name or number';$('qsSaveOrder').textContent=spanish?'💾 Guardar':'💾 Save';$('qsSaveLocal').textContent=spanish?'Guardadas únicamente en este dispositivo.':'Saved on this device only.';}const pageTitle=$('title'),pageSubtitle=$('subtitle');for(const el of [pageTitle,pageSubtitle]){if(!el)continue;const current=el.textContent;const english=Object.entries(translations).find(([en,sp])=>sp===current)?.[0]||current;const translated=translations[english];if(translated)el.textContent=spanish?translated:english;}const splitTarget=$('splitTarget');if(splitTarget)splitTarget.placeholder=spanish?'Ingresa el peso neto requerido':'Enter required NET';document.querySelectorAll('option').forEach(el=>{if(!el.dataset.originalLabel)el.dataset.originalLabel=el.textContent;const t=translations[el.dataset.originalLabel];el.textContent=spanish&&t?t:el.dataset.originalLabel;});}
+function translateLine1Inputs(spanish){
+ $('samplesToggle').textContent=line1SampleToggleText();
+ const orderName=spanish?'Nombre o número de orden (opcional)':'Calculation ID (optional)';
+ $('calcId').placeholder=spanish?'Orden (opcional)':orderName;
+ $('calcId').setAttribute('aria-label',orderName);
+ $('l1OverCustom').setAttribute('aria-label',spanish?'Sobrellenado (%)':'Custom overpack percentage');
+ $('settingOver').parentElement.firstChild.nodeValue=spanish?'Sobrellenado (%)':'Overpack %';
+ $('sampleRows').querySelectorAll('.removeSample').forEach(button=>{
+  button.setAttribute('aria-label',spanish?'Eliminar muestra':'Remove sample');
+ });
+}
+function translateUI(){const spanish=prefs.language==='es';$('globalNav').setAttribute('aria-label',spanish?'Navegación':'Navigation');$('brainSecretTrigger').setAttribute('aria-label',spanish?'Versión de la calculadora de producción':'Production Calculator version');if(line==='1'&&$('l1Regular'))translateLine1Inputs(spanish);document.querySelectorAll('[data-l1-en]').forEach(e=>e.textContent=spanish?e.dataset.l1Es:e.dataset.l1En);document.querySelectorAll('button, label, h1, h2, strong, summary, .eyebrow, .pill, small, #preferences .prefVisualGroup h3, #preferences .prefVisualGroup p, #boxSplit .splitHead span, #boxSplit .boxSplitPanel > p, #boxSplit .splitColumns strong').forEach(el=>{if(el.closest('#quickHistory,#packAllOutput,#savedList,#breakdown,[data-l1-en]'))return;for(const node of el.childNodes){if(node.nodeType!==3)continue;if(!originalText.has(node))originalText.set(node,node.nodeValue);const base=originalText.get(node);const trimmed=base.trim();if(!trimmed)continue;const clean=trimmed.replace(/^[←▦⚙️💾]+\s*/u,'');const t=translations[clean];if(t)node.nodeValue=spanish?base.replace(clean,t):base;}});const qs=$('quickSeed');if(qs){qs.querySelectorAll('*').forEach(el=>{if(el.closest('#qsBreakdown,#qsGuide')||el.matches('#qsOperationHelp,#qsChemHelp,#qsTotalHeading,#qsPackAllStatus,#qsPackAllDifferenceMessage,#qsError,#qsPackAllError,#qsTotalCard .qsMeaning'))return;for(const node of el.childNodes){if(node.nodeType!==3)continue;if(!originalText.has(node))originalText.set(node,node.nodeValue);const base=originalText.get(node),trimmed=base.trim();const translated=translations[trimmed];if(translated)node.nodeValue=spanish?base.replace(trimmed,translated):base;}});}document.querySelectorAll('#quick .toolLabel,#quick .quickPanelTitle,#quick .quickActiveMark,#quick .quickFieldLabel,#quick .quickMiniUseLabel,#quick .quickOverlay p:not([id]),#quick .unitAnswer > span:not([id]),#quick button,#quick h2,#quick label,#quick summary,#quickSeed button,#quickSeed h2,#quickSeed h3,#quickSeed summary,#quickSeed .qsExamples,#quickSeed summary *').forEach(el=>{for(const n of el.childNodes){if(n.nodeType!==3)continue;const raw=n.nodeValue,trim=raw.trim();const en=Object.keys(translations).find(k=>k===trim)||Object.keys(translations).find(k=>translations[k]===trim);if(en){n.nodeValue=raw.replace(trim,spanish?translations[en]:en);continue;}const clean=trim.replace(/^[←⌂↶↻↺⟲⚖🌱💾▦]+\s*/u,'');if(translations[clean])n.nodeValue=spanish?raw.replace(clean,translations[clean]):raw;else if(!spanish){const k=Object.keys(translations).find(k=>translations[k]===clean);if(k)n.nodeValue=raw.replace(clean,k);}}});if($('qsOrderName')){$('qsOrderName').placeholder='PO 123456';$('qsSaveLabel').textContent=spanish?'Nombre o número de orden':'Order name or number';$('qsSaveOrder').textContent=spanish?'💾 Guardar':'💾 Save';$('qsSaveLocal').textContent=spanish?'Guardadas únicamente en este dispositivo.':'Saved on this device only.';}const pageTitle=$('title'),pageSubtitle=$('subtitle');for(const el of [pageTitle,pageSubtitle]){if(!el)continue;const current=el.textContent;const english=Object.entries(translations).find(([en,sp])=>sp===current)?.[0]||current;const translated=translations[english];if(translated)el.textContent=spanish?translated:english;}const splitTarget=$('splitTarget');if(splitTarget)splitTarget.placeholder=spanish?'Ingresa el peso neto requerido':'Enter required NET';document.querySelectorAll('option').forEach(el=>{if(!el.dataset.originalLabel)el.dataset.originalLabel=el.textContent;const t=translations[el.dataset.originalLabel];el.textContent=spanish&&t?t:el.dataset.originalLabel;});translateFormulaSettings();}
 function openPrefs(){prefReturn=document.querySelector('#quick:not([hidden])')?'quick':document.querySelector('#quickSeed:not([hidden])')?'quickSeed':document.querySelector('#boxSplit:not([hidden])')?'boxSplit':document.querySelector('#calc:not([hidden])')?'calc':document.querySelector('#settings:not([hidden])')?'settings':'home';show('preferences');title('Settings','Language, theme and button color');applyPrefs();}
-function closePrefs(){show(prefReturn==='settings'?'calc':prefReturn);if(prefReturn==='home')home();else if(prefReturn==='quick')title('Quick Calculator','Calculator + Unit Converter');else if(prefReturn==='quickSeed'){title('Quick Seed Calculator','Manual seed and bag weight calculation');renderQuickSeed();}else if(prefReturn==='boxSplit'){title(splitT('PO Weight Calculator','Calculadora de peso del PO'),splitT('Gross / Tare / Net','Bruto / Tara / Neto'));splitRender();}else title(lineName(line),'Calculator');}
+function closePrefs(){show(prefReturn==='settings'?'calc':prefReturn);if(prefReturn==='home')home();else if(prefReturn==='quick')title('Quick Calculator','Calculator + Unit Converter');else if(prefReturn==='quickSeed'){title('Quick Seed Calculator','Manual seed and bag weight calculation');renderQuickSeed();}else if(prefReturn==='boxSplit'){title(splitT('PO Weight Calculator','Calculadora de peso del PO'),splitT('Gross / Tare / Net','Bruto / Tara / Neto'));splitRender();}else if(line==='1'){title(lineName(line),'Treat Only');renderSaved();}
+else title(lineName(line),'Calculator');}
 let quickFloatOrigin=null,quickFloatFocus=null;
 function openQuick(from){
  $('quickFloatDialog').classList.remove('quickMinimized');$('quickMinimize').hidden=from==='home';$('quickMinimize').textContent='−';$('quickMinimize').setAttribute('aria-expanded','true');$('quickMinimize').setAttribute('aria-label',prefs.language==='es'?'Minimizar':'Minimize');
@@ -450,7 +553,7 @@ function closeQuickFloat(){
  quickFloatOrigin=null;$('quickHomeButton').hidden=false;
  if(quickFloatFocus?.isConnected)quickFloatFocus.focus();
 }
-function backQuick(){if(quickFloatOrigin){closeQuickFloat();return;}if(quickReturn==='home')home();else if(quickReturn==='quickSeed')openQuickSeed();else{show('calc');title(lineName(line),'Calculator');calculate();}}
+function backQuick(){if(quickFloatOrigin){closeQuickFloat();return;}if(quickReturn==='home')home();else if(quickReturn==='quickSeed')openQuickSeed();else{show('calc');title(lineName(line),line==='1'?'Treat Only':'Calculator');calculate();}}
 $('quickFloatDialog').addEventListener('cancel',e=>{e.preventDefault();closeQuickFloat()});
 $('quickMinimize').onclick=()=>{const d=$('quickFloatDialog'),m=d.classList.toggle('quickMinimized'),b=$('quickMinimize');b.textContent=m?'□':'−';b.setAttribute('aria-expanded',String(!m));b.setAttribute('aria-label',m?(prefs.language==='es'?'Expandir':'Expand'):(prefs.language==='es'?'Minimizar':'Minimize'));const r=d.getBoundingClientRect();clampQuickFloat(r.left,r.top);};
 const quickDragHeader=$('quick').querySelector('.quickToolbar');
@@ -500,9 +603,15 @@ function quickResizeNumbers(){
     }
     el.style.fontSize=(Math.floor(low*10)/10)+'px';
   };
-  // Always start large for short values, then shrink as more digits are entered.
-  // A 12px minimum keeps up to 14 input digits plus separators visible on phones.
-  fit('quickNumber',qConverter?68:92,12);
+  // Fit the number into the display space left by the expression and conversion.
+  const number=$('quickNumber'), panel=$('quickCalcPanel');
+  if(number.getClientRects().length){
+    const style=getComputedStyle(panel);
+    number.style.fontSize='0px';
+    const reserved=panel.querySelector('.quickPanelTitle').offsetHeight+number.parentElement.offsetHeight;
+    const height=panel.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-reserved;
+    fit('quickNumber',Math.max(12,Math.min(qConverter?68:92,Math.floor(height/1.05))),12);
+  }
   fit('quickMiniInput',24,10);
   fit('quickMiniOutput',24,10);
 }
@@ -510,11 +619,15 @@ function quickResizeNumbers(){
 function renderQuick(){
   const pair=convPairs[$('converterPair').value],on=qConverter;
   if(!on)qActive='right';
-  $('quickDisplays').classList.toggle('converterOff',!on);
   $('quickMini').hidden=!on;
   $('quickSecondary').hidden=!on;
   $('quickMini').classList.toggle('quickSelected',on&&qActive==='left');
   $('quickMini').setAttribute('aria-pressed',String(on&&qActive==='left'));
+  const spanish=prefs.language==='es';
+  $('quickMini').setAttribute('aria-label',spanish?'Seleccionar conversor rápido':'Select Quick Converter');
+  $('quickMiniSwap').setAttribute('aria-label',spanish?'Invertir unidades del conversor rápido':'Reverse Quick Converter units');
+  $('quickCalcPanel').setAttribute('aria-label',spanish?'Seleccionar calculadora principal':'Select main calculator');
+  $('quickFloatDialog').setAttribute('aria-label',quickT('Quick Calculator'));
   $('quickCalcPanel').setAttribute('aria-pressed',String(qActive==='right'));
   $('quickCalcPanel').classList.toggle('quickSelected',qActive==='right');
   $('quickMiniInput').textContent=quickInputFmt(qMiniValue);
@@ -531,8 +644,6 @@ function renderQuick(){
   $('quickMainSwap').textContent=`${pair[0]} → ${pair[1]} ⇄`;
   $('quickConverted').textContent=on&&qValue!=='Error'?`${quickTwo(Number(qValue)*pair[2])} ${pair[1]}`:'';
   $('quickUndo').disabled=!qUndo.length;
-  const last=qHistory.find(x=>x.type!=='conversion');
-  $('quickLastCalculation').textContent=last?`${last.expression} ${quickTwo(Number(last.value))}`:quickT('No calculations yet.');
   if(!$('quickHistoryPanel').hidden){
     $('quickHistory').innerHTML=qHistory.length?qHistory.map((x,i)=>`<button type="button" class="historyItem" data-history="${i}"><small>${x.type==='conversion'?(prefs.language==='es'?'CONVERSIÓN':'CONVERSION'):(prefs.language==='es'?'CÁLCULO':'CALCULATION')} · ${esc(x.expression)}</small><strong>${esc(x.type==='conversion'?quickTwo(Number(x.value))+' '+(x.target||''):quickTwo(Number(x.value)))}</strong></button>`).join(''):quickT('No recent calculations.');
     $('quickHistory').querySelectorAll('[data-history]').forEach(btn=>btn.onclick=()=>{const x=qHistory[Number(btn.dataset.history)];quickSaveUndo();qValue=String(x.value);qExpression='';qOp=null;qFirst=null;qFresh=true;qActive='right';if(x.type==='conversion'&&x.target){$('converterPair').value=x.target==='KG'?'kg-lb':'lb-kg'}$('quickHistoryPanel').hidden=true;renderQuick();});
@@ -735,19 +846,64 @@ $('bulkReset').addEventListener('click',()=>{
  bulkOrderDefaults();
 });
 $('bulkRestore').addEventListener('click',()=>{$('bulkManualEa').value='';$('bulkSuggested').value=($('bulkCrop').value==='normalCorn'||$('bulkCrop').value==='shrunkenCorn')?'700':'1005';bulkUpdate();});
-function packFormula(available,reserve,perBag,count,t){const usable=Math.max(0,available-reserve);return `<div class="l1FormulaBox packFormula"><strong>${t('Calculation Formula','Fórmula de cálculo')}</strong><div>${fmt(available,3)} KG − ${fmt(reserve,3)} KG ${t('Samples','Muestras')} = ${fmt(available-reserve,3)} KG</div><div>${fmt(usable,3)} KG ÷ ${fmt(perBag,3)} KG/EA ≈ ${fmt(usable/perBag,2)} EA</div><div>${t('Round down','Redondear hacia abajo')} = ${fmt(count,0)} EA</div></div>`;}
+function packFormula({available,reserve,usable,perBag,quotient},count,t){
+ const [numerator,denominator]=quotient,full=BigInt(count),next=full+1n;
+ const weights=[available,reserve,usable,perBag];
+ const grams=weights.map(weight=>packFormulaRound(weight,1000n));
+ const hundredths=packFormulaRound(quotient,100n);
+ const displayedFloor=grams[3]===0n?null:grams[2]/grams[3];
+ const crossesBoundary=numerator<next*denominator&&
+  (hundredths===next*100n||(displayedFloor!==null&&displayedFloor>full));
+ const needsPrecision=crossesBoundary||displayedFloor!==full||grams[0]-grams[1]!==grams[2];
+ const [availableKg,reserveKg,usableKg,bagKg]=weights.map((weight,i)=>
+  needsPrecision?packFormulaExactWeight(weight):packFormulaDecimal(grams[i],3));
+ const subtraction=`<div>${availableKg} KG − ${reserveKg} KG ${t('Samples','Muestras')} = ${usableKg} KG</div>`;
+ const bags=full.toLocaleString('en-US')+' EA';
+ const explanation=crossesBoundary
+  ?`<div>${usableKg} KG ÷ ${bagKg} KG</div><div>${t('Less than','Menos de')} ${next.toLocaleString('en-US')} EA</div><div>${t('Full bags','Bolsas completas')}: ${bags}</div>`
+  :`<div>${usableKg} KG ÷ ${bagKg} KG/EA ≈ ${packFormulaDecimal(hundredths,2)} EA</div><div>${t('Round down','Redondear hacia abajo')} = ${bags}</div>`;
+ return `<div class="l1FormulaBox packFormula"><strong>${t('Calculation Formula','Fórmula de cálculo')}</strong>${subtraction}${explanation}</div>`;
+}
+function packFormulaRound([numerator,denominator],scale){
+ return (numerator*scale*2n+denominator)/(denominator*2n);
+}
+function packFormulaDecimal(scaled,places){
+ const scale=10n**BigInt(places);
+ return (scaled/scale).toLocaleString('en-US')+'.'+String(scaled%scale).padStart(places,'0');
+}
+function packFormulaExactWeight([numerator,denominator]){
+ if(numerator*1000n%denominator===0n)return packFormulaDecimal(numerator*1000n/denominator,3);
+ const digits=String(denominator);
+ // The bit length bounds the decimal places needed when the reduced denominator is a product of twos and fives.
+ const places=/^10*$/.test(digits)?digits.length-1:denominator.toString(2).length;
+ const scale=10n**BigInt(places);
+ const scaled=numerator*scale;
+ if(scaled%denominator===0n){
+  const value=scaled/denominator;
+  const decimal=(value/scale).toLocaleString('en-US');
+  const fraction=String(value%scale).padStart(places,'0').replace(/0+$/,'').padEnd(3,'0');
+  return decimal+'.'+fraction;
+ }
+ // A repeating decimal is shown as an exact fraction so the displayed division stays consistent.
+ let a=numerator,b=denominator;
+ while(b!==0n)[a,b]=[b,a%b];
+ return `(${(numerator/a).toLocaleString('en-US')} / ${(denominator/a).toLocaleString('en-US')})`;
+}
 function renderLinePackAll(){const es=line==='1'&&prefs.language==='es',t=(en,sp)=>es?sp:en;const supported=line==='1'||((line==='3'||line==='4')&&mode==='pack')||isPackOnly();$('packAll').hidden=!supported;if(!supported||!lastResult){$('packAll').hidden=line!=='1';return;}if(line==='1'){$('availableKg').placeholder=t('Example: ','Ejemplo: ')+fmt(lastResult.totalKg,0)+' KG';saveLineDraft();}const raw=$('availableKg').value,out=$('packAllOutput');if(raw===''){out.textContent=t('Enter available KG to calculate EA equivalents.','Ingresa los KG disponibles para calcular EA equivalentes.');return;}const available=Number(raw),r=lastResult;if(!Number.isFinite(available)||available<0){out.textContent=t('Enter a valid KG amount.','Ingresa una cantidad válida en KG.');return;}const reserve=r.samples;
-if(!linePackFractions){out.textContent='Complete the order inputs first.';return;}
+if(!linePackFractions){out.textContent=t('Complete the order inputs first.','Completa los detalles de la orden para calcular el empaque total.');return;}
 const [bagNum,bagDen]=linePackFractions.perBag;
 const [availableNum,availableDen]=lineDecimal(raw);
 const [sampleNum,sampleDen]=linePackFractions.samples;
 const [usableNum,usableDen]=lineAdd([availableNum,availableDen],[-sampleNum,sampleDen]);
-if(usableNum<0n){out.innerHTML=`<p class="error">${t('Not enough available seed for samples','Semilla insuficiente para muestras')}: ${fmt(available,3)} KG ${t('available','disponibles')}, ${fmt(reserve,3)} KG ${t('reserved','reservados')}.</p>`;return;}const perBag=(r.line==='standalone'||r.line==='leg')?r.netBag:r.base*(1+r.over/100);if(bagNum<=0n){out.textContent='Complete the order inputs first.';return;}
+if(usableNum<0n){out.innerHTML=`<p class="error">${t('Not enough available seed for samples','Semilla insuficiente para muestras')}: ${fmt(available,3)} KG ${t('available','disponibles')}, ${fmt(reserve,3)} KG ${t('reserved','reservados')}.</p>`;return;}if(bagNum<=0n){out.textContent=t('Complete the order inputs first.','Completa los detalles de la orden para calcular el empaque total.');return;}
 const quotientNum=usableNum*bagDen,quotientDen=usableDen*bagNum;
 const ea=quotientNum/quotientDen;
 const remaining=qsFormatRemainingKg(quotientNum%quotientDen,usableDen*bagDen);
 const difference=ea-linePackFractions.orderEa;
-if(line==='1'){const mini=(label,value,note='')=>`<div class="qsPackAllMini"><span>${label}</span><strong>${value}</strong><small>${note}</small></div>`;out.innerHTML=`<p class="qsPackAllIntro">${t('Regular and custom samples are reserved first.','Las muestras regulares y adicionales se reservan primero.')}</p><div class="qsPackAllOutputs"><div class="qsPackAllHero"><span>${t('FULL BAGS POSSIBLE','BOLSAS COMPLETAS POSIBLES')}</span><div class="qsPackAllEa">${ea.toLocaleString('en-US')} EA</div><span>${t('Seed before chemical','Semilla antes del químico')}</span>${packFormula(available,reserve,perBag,ea,t)}</div>${mini(t('PO Estimated EA','EA estimadas del PO'),linePackFractions.orderEa.toLocaleString('en-US')+' EA')}${mini(t('Actual EA Difference','Diferencia real de EA'),(difference>0?'+':'')+difference.toLocaleString('en-US')+' EA',difference<0?t('Bags short of order','Bolsas faltantes'):difference>0?t('Extra bags possible','Bolsas adicionales'):t('Exact order quantity','Cantidad exacta'))}${mini(t('Remaining Seed','Semilla restante'),remaining,t('After samples and full bags','Después de muestras y bolsas completas'))}${mini(t('Seed Used for Bags','Semilla utilizada en bolsas'),qsFormatRemainingKg(ea*bagNum,bagDen),t('Excludes samples and chemical','No incluye muestras ni químico'))}${mini(t('Reserved Samples','Muestras reservadas'),fmt(reserve,3)+' KG',t('Regular and custom samples','Regulares y adicionales'))}</div>`;return;}const unitLabel=r.line==='1'?t('EA equivalents','EA equivalentes'):'Complete Bags';out.innerHTML=`<div class="detailrow"><span>${t('PO Estimated EA','EA estimados de PO')}</span><strong>${linePackFractions.orderEa}</strong></div><div class="detailrow"><span>${t('Samples Reserved','Muestras reservadas')}</span><strong>${fmt(reserve,3)} KG</strong></div><div class="detailrow"><span>${unitLabel}</span><strong>${ea} EA</strong></div><div class="detailrow"><span>${t('Remaining Seed','Semilla restante')}</span><strong>${remaining}</strong></div><div class="detailrow"><span>${t('Actual EA Difference','Diferencia de EA')}</span><strong>${difference>0?'+':''}${difference} EA</strong></div>`;}
+if(line==='1'){const mini=(label,value,note='')=>`<div class="qsPackAllMini"><span>${label}</span><strong>${value}</strong><small>${note}</small></div>`;out.innerHTML=`<p class="qsPackAllIntro">${t('Regular and custom samples are reserved first.','Las muestras regulares y adicionales se reservan primero.')}</p><div class="qsPackAllOutputs"><div class="qsPackAllHero"><span>${t('FULL BAGS POSSIBLE','BOLSAS COMPLETAS POSIBLES')}</span><div class="qsPackAllEa">${ea.toLocaleString('en-US')} EA</div><span>${t('Seed before chemical','Semilla antes del químico')}</span>${packFormula({
+ available:[availableNum,availableDen],reserve:[sampleNum,sampleDen],
+ usable:[usableNum,usableDen],perBag:[bagNum,bagDen],quotient:[quotientNum,quotientDen]
+},ea,t)}</div>${mini(t('PO Estimated EA','EA estimadas del PO'),linePackFractions.orderEa.toLocaleString('en-US')+' EA')}${mini(t('Actual EA Difference','Diferencia real de EA'),(difference>0?'+':'')+difference.toLocaleString('en-US')+' EA',difference<0?t('Bags short of order','Bolsas faltantes'):difference>0?t('Extra bags possible','Bolsas adicionales'):t('Exact order quantity','Cantidad exacta'))}${mini(t('Remaining Seed','Semilla restante'),remaining,t('After samples and full bags','Después de muestras y bolsas completas'))}${mini(t('Seed Used for Bags','Semilla utilizada en bolsas'),qsFormatRemainingKg(ea*bagNum,bagDen),t('Excludes samples and chemical','No incluye muestras ni químico'))}${mini(t('Reserved Samples','Muestras reservadas'),fmt(reserve,3)+' KG',t('Regular and custom samples','Regulares y adicionales'))}</div>`;return;}const unitLabel=r.line==='1'?t('EA equivalents','EA equivalentes'):'Complete Bags';out.innerHTML=`<div class="detailrow"><span>${t('PO Estimated EA','EA estimados de PO')}</span><strong>${linePackFractions.orderEa}</strong></div><div class="detailrow"><span>${t('Samples Reserved','Muestras reservadas')}</span><strong>${fmt(reserve,3)} KG</strong></div><div class="detailrow"><span>${unitLabel}</span><strong>${ea} EA</strong></div><div class="detailrow"><span>${t('Remaining Seed','Semilla restante')}</span><strong>${remaining}</strong></div><div class="detailrow"><span>${t('Actual EA Difference','Diferencia de EA')}</span><strong>${difference>0?'+':''}${difference} EA</strong></div>`;}
 $('quickHome').onclick=()=>openQuick('home');$('quickSummary').onclick=()=>openQuick('calc');$('bulkQuickShortcut').onclick=()=>openQuick('bulkCalc');$('quickBack').onclick=backQuick;
 $('converterToggle').onclick=()=>{quickSaveUndo();qConverter=!qConverter;if(!qConverter)qActive='right';renderQuick()};
 $('converterPair').onchange=renderQuick;
@@ -995,7 +1151,11 @@ function renderPackAll(order){
  }
  // Convert the quotient remainder back to KG without another subtraction.
  const remainingNumerator=belowSamples?0n:quotientNumerator%quotientDenominator;
- $('qsPackFormula').innerHTML=belowSamples?'':packFormula(available,order.samples,order.seedPerBag,count,t);
+ $('qsPackFormula').innerHTML=belowSamples?'':packFormula({
+  available:[availableNumerator,availableDenominator],reserve:order.samplesFraction,
+  usable:[usableNumerator,usableDenominator],perBag:order.seedFraction,
+  quotient:[quotientNumerator,quotientDenominator]
+ },count,t);
  $('qsPackAllEa').textContent=fmt(count,0)+' EA';
  $('qsPackAllStatus').textContent=order.chemicalPct===0?t('Untreated Seed','Semilla sin tratar'):t('Treated Seed (chemical added to fill weight)','Semilla tratada (químico incluido en peso de llenado)');
  $('qsPackAllPoEa').textContent=fmt(order.ea,0)+' EA';
@@ -1215,24 +1375,31 @@ $('splitConfirmReset').addEventListener('click',()=>{splitRows.splice(0,splitRow
 
 // Navigation
  $('homeShortcut').onclick=home;
- document.querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>openLine(b.dataset.line));document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>openCalc(b.dataset.mode));$('comingBack').onclick=home;$('modeBack').onclick=home;$('back').onclick=back;$('settingsBtn').onclick=openPrefs;$('closeSettings').onclick=()=>{show('calc');title(lineName(line),'Calculator');calculate();};$('settingCrop').onchange=settingsFor;$('settingSeed').onchange=settingsFor;$('applySettings').onclick=saveSettings;$('restoreSettings').onclick=restoreSettings;
-['l1OverMode','l1OverCustom'].forEach(id=>$(id).addEventListener('input',calculate));$('samplesToggle').onclick=()=>{$('samplesBody').hidden=!$('samplesBody').hidden;if(line==='1'&&!$('samplesBody').hidden&&!$('sampleRows').children.length)addSample({qty:'1',weight:'',unit:'KS'});$('samplesToggle').textContent=line==='1'?($('samplesBody').hidden?(prefs.language==='es'?'+ Agregar Muestra':'+ Add Custom Sample'):(prefs.language==='es'?'Ocultar Muestras':'Hide Samples')):($('samplesBody').hidden?'Edit ▾':'Hide ▴');};$('addSample').onclick=()=>line==='1'?addSample({qty:'1',weight:'',unit:'KS'}):addSample();$('extraMinus').onclick=()=>{extraManual=true;$('extra').value=Math.max(0,Number($('extra').value)-1);calculate();};$('extraPlus').onclick=()=>{extraManual=true;$('extra').value=Number($('extra').value)+1;calculate();};$('extra').oninput=()=>{extraManual=true;calculate();};$('save').onclick=capture;$('reset').onclick=()=>line==='1'?confirmLineReset():reset();$('calcId').addEventListener('input',saveLineDraft);$('calc').addEventListener('beforeinput',e=>{if(line==='1'&&e.target.matches('input[type=number]')&&e.data&&/[eE+\-]/.test(e.data))e.preventDefault();});
+ document.querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>openLine(b.dataset.line));document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>openCalc(b.dataset.mode));$('comingBack').onclick=home;$('modeBack').onclick=home;$('back').onclick=back;$('settingsBtn').onclick=openPrefs;$('closeSettings').onclick=()=>{show('calc');title(lineName(line),line==='1'?'Treat Only':'Calculator');calculate();};$('settingCrop').onchange=settingsFor;$('settingSeed').onchange=settingsFor;$('applySettings').onclick=saveSettings;$('restoreSettings').onclick=restoreSettings;
+$('l1OverMode').addEventListener('input',calculate);
+$('l1OverCustom').addEventListener('input',()=>{
+ if(line==='1')$('l1OverMode').value='custom';
+ calculate();
+});
+$('samplesToggle').onclick=()=>{$('samplesBody').hidden=!$('samplesBody').hidden;if(line==='1'&&!$('samplesBody').hidden&&!$('sampleRows').children.length)addSample({qty:'1',weight:'',unit:'KS'});$('samplesToggle').textContent=line==='1'?line1SampleToggleText():($('samplesBody').hidden?'Edit ▾':'Hide ▴');};$('addSample').onclick=()=>line==='1'?addSample({qty:'1',weight:'',unit:'KS'}):addSample();$('extraMinus').onclick=()=>{extraManual=true;$('extra').value=Math.max(0,Number($('extra').value)-1);calculate();};$('extraPlus').onclick=()=>{extraManual=true;$('extra').value=Number($('extra').value)+1;calculate();};$('extra').oninput=()=>{extraManual=true;calculate();};$('save').onclick=capture;$('reset').onclick=()=>line==='1'?confirmLineReset():reset();$('calcId').addEventListener('input',saveLineDraft);$('calc').addEventListener('beforeinput',e=>{if(line==='1'&&e.target.matches('input[type=number]')&&e.data&&/[eE+\-]/.test(e.data))e.preventDefault();});
 ['crop','seedType','condition','packSize','packUnit','pc','regular','tare'].forEach(id=>$(id).addEventListener('input',calculate));$('ea').addEventListener('input',()=>{extraManual=false;calculate();});$('tareUnit').addEventListener('change',changeTareUnit);$('tareUnit').dataset.previous='KG';home();
 // TEST release notes: each TEST build has its own seen key.
 // Increment the build and update the notes with every future TEST release.
-const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-53';
+const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-54';
 const releaseNotes={
- en:{title:"What's New · TEST Build 53",items:[
-  "Corrected whole-kilogram rounding for production-line totals.",
-  "Corrected Pack All sample reservation, full-bag counts, and remaining seed.",
-  "Fixed bag tare unit conversion after reset, mode changes, and loading saved calculations.",
-  "Invalid Extra EA now clears the previous calculation results."
+ en:{title:"What's New · TEST Build 54",items:[
+  "Line 1 has aligned sample controls, updated Custom Samples styling, and more complete Spanish labels.",
+  "Long saved order names wrap on narrow screens, keeping Open and Delete visible.",
+  "Pack All explains near-whole-bag results more clearly. Line 1 also marks custom overpack rates for the current order.",
+  "Formula Settings uses matching Apply Changes and Restore Defaults confirmation dialogs.",
+  "Quick Calculator keeps the keypad and toolbar in place when the compact converter is toggled. Undo and History are still available."
  ],note:"TEST VERSION — NOT FOR PRODUCTION. Verify calculations before use.",close:"Continue"},
- es:{title:"Novedades · TEST Build 53",items:[
-  "Se corrigió el redondeo hacia arriba de los totales de las líneas de producción a kilogramos enteros.",
-  "Se corrigieron la reserva de muestras, el conteo de bolsas completas y la semilla restante en Empaque total.",
-  "Se corrigió la conversión de unidades de la tara al restablecer, cambiar de modo o cargar cálculos guardados.",
-  "Si la cantidad de EA adicionales no es válida, se borran los resultados del cálculo anterior."
+ es:{title:"Novedades · TEST Build 54",items:[
+  "Línea 1 alinea los controles de muestras, actualiza el estilo de Muestras adicionales y completa las etiquetas en español.",
+  "Los nombres largos de órdenes guardadas se ajustan a las pantallas estrechas y mantienen visibles las opciones Abrir y Eliminar.",
+  "Empaque total explica con más claridad los resultados cercanos a una cantidad entera de bolsas. Línea 1 también identifica el sobreempaque personalizado de la orden actual.",
+  "Configuración de fórmulas usa cuadros de confirmación del mismo estilo para Aplicar cambios y Restaurar valores.",
+  "La Calculadora rápida mantiene fijos el teclado y la barra de herramientas al activar o desactivar el conversor compacto. Deshacer e Historial siguen disponibles."
  ],note:"VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN. Verifica los cálculos antes de usar.",close:"Continuar"}
 };
 let whatsNewPreviouslyFocused=null;
@@ -1305,7 +1472,7 @@ try{if(localStorage.getItem(RELEASE_KEY)!=='seen')showWhatsNew()}catch{showWhats
 
 // TEST build update discovery: version.json is fetched from the network, not local storage.
 // A build is advertised only after the hosting server returns a different build id.
-const LOCAL_TEST_BUILD='v2.5-test-build-53';
+const LOCAL_TEST_BUILD='v2.5-test-build-54';
 const updateCopy={
  en:{title:'Update Available',description:'A newer TEST build is available.',button:'Update Now',working:'Installing update…',retry:'Could not finish updating. Check your connection and try again.'},
  es:{title:'Actualización disponible',description:'Hay una versión más reciente de TEST.',button:'Actualizar ahora',working:'Instalando actualización…',retry:'No se pudo completar la actualización. Revisa tu conexión e inténtalo de nuevo.'}

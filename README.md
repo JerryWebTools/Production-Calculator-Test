@@ -1,6 +1,6 @@
 # Production Calculator TEST
 
-This repository is the TEST workspace for the browser-based seed production calculators. The local release candidate is **v2.5 TEST Build 53**. Build 52 remains the deployed TEST baseline. The candidate build ID and verification are recorded in [version.json](version.json) and the [Build 53 checkpoint](PROJECT_MEMORY.md#build-53-release-candidate).
+This repository is the TEST workspace for the browser-based seed production calculators. The deployed TEST release remains **v2.5 TEST Build 53**. The local version is the **Build 54 Line 1 release candidate**, approved for TEST deployment through the release pull request. [Version](version.json) · [Build 54 checkpoint](PROJECT_MEMORY.md#build-54-line-1-release-candidate)
 
 ## Documentation index
 
@@ -10,9 +10,14 @@ This repository is the TEST workspace for the browser-based seed production calc
 | [PROJECT_MEMORY.md](PROJECT_MEMORY.md#current-decision-and-verification-status) | Current decision status, open work, and historical approvals |
 | [SEED_CALCULATION_RULES.md](SEED_CALCULATION_RULES.md) | Operational quantities, calculation conventions, and unresolved discrepancies |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Approved Quick Seed visual reference, theme rules, and visual acceptance |
+| [LINE_1_AUDIT.md](LINE_1_AUDIT.md) | Line 1 findings, corrections, and Build 54 readiness |
 | [CHANGELOG.md](CHANGELOG.md) | Dated implementation, verification, and approval records |
 
 The static app starts in [index.html](index.html), with calculator logic in [app.js](app.js) and shared styling in [styles.css](styles.css). [sw.js](sw.js) and [manifest.webmanifest](manifest.webmanifest) support the offline and install flows.
+
+## Development sequence
+
+Use Quick Seed Calculator as the approved visual and functional reference. Complete Line 1, Line 3, Line 4, Leg, then Standalone, one calculator at a time. Obtain explicit user approval of appearance and behavior before advancing. Line 1 is the only active calculator. Bulk Line remains paused. [Approval process](PROJECT_MEMORY.md#development-sequence-and-approval)
 
 ## Automated checks
 
@@ -25,9 +30,11 @@ Run these commands from the repository root with Node.js 22. GitHub Actions runs
 | `node --check sw.js` | Service worker JavaScript syntax | Yes |
 | `node tests/bulk-regression.js` | Five representative Bulk math cases in a standalone formula implementation | Yes |
 | `node tests/bulk-app-integration.js` | Eleven Bulk scenarios using extracted app logic and mocked controls | Yes |
-| `node tests/line1-calculations.js` | Thirteen Line 1 scenarios covering units, samples, validation, Pack All, and a Spanish shortfall message using extracted app logic and mocked controls | Yes |
+| `node tests/line1-calculations.js` | Thirteen calculation scenarios, two Pack All display checks, and ten Overpack status checks | Yes |
 | `node tests/quick-seed-calculations.js` | Fifty-one Quick Seed scenarios using actual app calculation and formatting code with mocked controls | Yes |
 | `node tests/production-line-calculations.js` | 198 production-line scenarios for Line 1, Line 3, Line 4, Legacy Line and Standalone using actual calculation and input handlers with mocked controls | Added for Phase 2.3 |
+
+Run `python tests/saved-order-confirmation.py` for the local Saved Orders browser regression. It uses Python Playwright and Chromium, serves the checkout on loopback, and exercises both calculators in English and Spanish at desktop and mobile sizes. Use `--chromium` to supply a browser path and `--screenshots` to save optional review images. [Browser test](tests/saved-order-confirmation.py)
 
 Phase 2.1 passed all three application syntax checks and all 29 reported regression scenarios locally with Node.js 22. GitHub Actions also passed the post-merge push run for PR #13 at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`. Scenario counts include overlapping Bulk cases. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)
 
