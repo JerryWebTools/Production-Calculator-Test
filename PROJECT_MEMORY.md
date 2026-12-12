@@ -2,29 +2,48 @@
 
 ## Current decision and verification status
 
-This index describes the local v2.5 TEST Build 53 release candidate. Build 52 is the merged and deployed TEST baseline. The historical entries below retain their original scope and date. Use the [changelog](CHANGELOG.md) for implementation evidence and [AGENTS.md](AGENTS.md) for approval and release controls.
+The deployed TEST release remains v2.5 TEST Build 53 on `main` at `2e91af6e165c6fed32db50ee559af40aa296a9c6`. The user confirmed that update on a physical iPhone. The working tree contains the local [Build 54 Line 1 candidate](#build-54-line-1-release-candidate), approved for TEST deployment through the release pull request. Use the [changelog](CHANGELOG.md) for implementation evidence and [AGENTS.md](AGENTS.md) for approval and release controls.
 
 | Status | Current record |
 | --- | --- |
-| Approved decisions | Quick Seed is the shared visual reference. Build 35 records its visual checkpoint, and Build 38 records approval of seven accents in Light and Dark, including dark text on Yellow accent surfaces. Build 51 records approval of the shared Pack All formula for Line 1 and Quick Seed. The approval covers the formula, while the Build 51 UI awaits visual verification. See the checkpoints below and the [design system](DESIGN_SYSTEM.md). |
+| Approved decisions | Quick Seed is the approved visual and functional reference. Build 35 records its visual checkpoint, and Build 38 records approval of seven accents in Light and Dark, including dark text on Yellow accent surfaces. Build 51 records approval of the shared Pack All formula for Line 1 and Quick Seed. The approval covers the formula. Line 1 visual and functional acceptance is pending. See the checkpoints below and the [design system](DESIGN_SYSTEM.md). |
 | Provisional | Line 1 Peas/Beans regular sample defaults to 5 KG in the candidate. User confirmation remains open. |
 | Open calculation decisions | Treated-material totals, input and sample basis, rounding, Pack All, and the Bulk discrepancies remain open. The historical operator formula and SAP label precision are under [pending investigation](#pending-operator-formula-and-sap-label-investigation). |
-| Pending verification | Broader Build 53 browser and Safari/Home Screen checks, Line 1 and Quick Seed guide parity, the low-contrast Spanish release-notes build identifier, full EN/ES and theme checks, local storage flows, and hosted offline/update checks. The latest PO Weight full-panel result still awaits visual confirmation. |
+| Line 1 | Corrections 01 through 05 are implemented locally. User review is pending. The latest correction includes Line 1 bilingual copy and the six approved translations in the shared Formula Settings editor. [Bilingual verification](LINE_1_AUDIT.md#correction-05-status) · [Approved Formula Settings translations](LINE_1_AUDIT.md#approved-formula-settings-translations) |
+| Correction 06 | The user accepted the shared Line 1 and Quick Seed Pack All boundary explanation for inclusion in the local Line 1 candidate. Final physical iPhone verification remains pending. [Approved wording and verification](LINE_1_AUDIT.md#correction-06--pack-all-display-precision) |
+| Correction 07 | No scope, approval, or implementation record was found in the project documents or reviewed Git history. |
+| Correction 08 | The user accepted the shared Formula Settings confirmations for the local Line 1 candidate. Physical iPhone verification remains pending. [Correction 08](LINE_1_AUDIT.md#correction-08--formula-settings-confirmation-dialogs) |
+| Correction 09 | The local Line 1 candidate wraps long saved order names beside the existing actions and fits both Saved Orders placeholders at 320 CSS px. User review is pending. The candidate is approved for TEST deployment. [Correction 09 and pending findings](LINE_1_AUDIT.md#correction-09--saved-orders-mobile-overflow) |
+| Correction 10 | Line 1 retains its fixed seed-type presets. A different valid rate is identified as custom and belongs to the current order. The Calculation Guide points to Order Details. The local implementation awaits review. [Correction 10](LINE_1_AUDIT.md#correction-10--line-1-per-order-custom-overpack) |
+| Corrections 11–14 | The user accepted the local batch for Build 54, pending physical iPhone verification. It applies the approved dark input appearance to Line 1 Custom Samples, completes the documented Spanish gaps, and updates the shared Quick Calculator with a fixed keypad. Undo and History remain available. [Batch audit](LINE_1_AUDIT.md#corrections-1114--line-1-appearance-and-shared-quick-calculator) |
+| Deferred Line 1 improvement | Retain Formula Settings Overpack temporarily for backward compatibility. A Line 1-only removal is a separate improvement that must preserve legacy Auto drafts, stored rates, and the shared editor. [Dependency audit](LINE_1_AUDIT.md#formula-settings-overpack-dependency) |
+| Phase 2.3 | Regression and selected real-device checks have passed. Manual bag tare and Extra EA verification remain pending. Phase 2.3 approval remains pending. |
 | Paused | Bulk Line development. The TEST screen remains accessible. Resuming work requires an explicit request. |
 | Deferred | Order Summary and Production Report. |
 | Superseded | The November 21 OLED appearance experiment was superseded by approved Light/Dark appearance and seven separate accents. Build 38 superseded the fixed black surfaces of Build 34 and the Build 36 dark-panel workaround. Build 48 Line 1 was visually rejected. The later corrective candidates have their own verification records below. |
+
+### Development sequence and approval
+
+Quick Seed Calculator is the approved design reference. Complete one calculator at a time in this order: **Line 1 → Line 3 → Line 4 → Leg → Standalone**. Line 1 is active. Preserve PC as the official seed-count input and all 16 Phase 2.3 corrections. Bulk Line development is paused.
+
+1. Review the previously approved requirements, compare the implementation with Quick Seed, identify gaps, and complete the approved design while preserving the calculator's functionality. Carry previous approvals forward and disclose unavoidable shared-component changes.
+2. Run automated regression and browser checks. Obtain user approval before committing or deploying to TEST.
+3. Verify the deployed TEST build and its design on the user's physical iPhone. Begin manual functional verification after that check. Provide tests individually, including complete inputs, crop selection where applicable, units, default values, instructions, and expected results.
+4. Obtain final user approval for the current calculator before advancing. Keep LIVE untouched.
+
+Phase 2.3 manual verification is suspended while the design-first workflow is in effect. The recorded regression and browser evidence remains available. [Design system](DESIGN_SYSTEM.md)
 
 ### Pending verification
 
 Phase 2.1 added the existing Line 1 regression script and syntax checks for `brain.js` and `sw.js` to the Node.js 22 CI job. All six commands passed locally on Build 51, including 29 reported regression scenarios. PR #13 merged at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`, and the post-merge push run completed successfully. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)
 
-Historical Chromium and iPhone evidence applies to the builds and flows recorded below.
+Historical Chromium and iPhone evidence applies to the builds and flows recorded below. Use the [Line 1 acceptance checklist](LINE_1_AUDIT.md#acceptance-checklist) for the current section. The broader matrix records deferred or outstanding verification and does not authorize work on later sections.
 
-| Area | Evidence still needed for Build 53 |
+| Area | Outstanding verification |
 | --- | --- |
 | Desktop browser | Verify the served build, screen and back navigation, production-line and Quick Seed input, calculation, Pack All, grouped disclosures, custom samples, and confirmation dialogs. Exercise Quick Calculator return navigation and representative PO Weight inputs and last-box allocation. |
 | Mobile | Use narrow and wide iPhone layouts in Safari and Home Screen mode. Check portrait and landscape, keyboard and input zoom, long weight values, tap targets, and the PO Weight panel and breakdown. Chromium emulation can check responsive layout. Safari and standalone behavior need real iOS evidence. |
-| English and Spanish | Check both languages across static and dynamic labels, validation, samples, Pack All, guides, saved orders, confirmations, and release text. Recheck the low-contrast build identifier above the Spanish release-notes title. |
+| English and Spanish | Verify static and dynamic labels, validation, samples, Pack All, guides, saved orders, confirmations, and release text on physical iPhone. The candidate's bilingual release dialog and identifier contrast passed local Chromium verification. |
 | Theme and visual acceptance | Check all seven accents in Light and Dark, including Yellow foreground and Black/Gray contrast. Compare the affected screens with Quick Seed using the same settings, and obtain user approval for affected visual changes. See the [visual references](DESIGN_SYSTEM.md#visual-reference-evidence). |
 | Persistence | Test draft preservation on navigation, reload, and full reopen. Verify saved-order save/open/delete, Quick Seed duplicate replacement, reset cancel/confirm, and separation of drafts and saved orders. Verify preferences persist. Record Safari and Home Screen results separately. |
 | Offline and updates | On HTTPS, verify initial cache population, offline launch and calculation, reconnect and update detection, activation/reload to the expected build, and preservation of local data. Record browser, device, build, and whether the app was standalone. |
@@ -71,6 +90,16 @@ Node.js v22.23.5 passed all eight syntax checks and all 278 scenarios. The produ
 The local candidate uses build ID `v2.5-test-build-53`, HTML asset revision `78-test-production-lines-build53`, service worker cache `production-calculator-v25-test-build-53-production-lines-v1`, and release-notes key `production-calculator-whats-new-v2.5-test-build-53`. The release notes describe the four authorized Phase 2.3 corrections in English and Spanish. Independent review and explicit authorization are required before committing or opening a pull request. [Release history](CHANGELOG.md#v25-test-build-53-local-release-candidate)
 
 Node.js v22.23.5 passed all 278 scenarios and eight JavaScript syntax checks. Chromium 156.0.8078.79 passed all five production-line smoke flows and Quick Seed and Bulk entry checks at desktop 1280 × 900 and touch mobile 390 × 844. At each size, both languages showed all four release notes and the synchronized build labels. On loopback HTTPS with a temporary certificate, the app registered and activated its service worker, replaced a seeded Build 52 cache, retained the older What's New key and language preference, and reloaded offline as Build 53. The Line 1 whole-KG total and Pack All check passed offline with no uncaught page errors. Hosted update and reconnect behavior, real iOS, broader visual and persistence checks, and treated-material verification remain pending. [Verification matrix](#pending-verification)
+
+#### Build 53 user verification
+
+PR #15 merged into TEST `main` at `2e91af6e165c6fed32db50ee559af40aa296a9c6`. The candidate preparation above is historical. The user confirmed the Build 53 update and Line 1 whole-KG rounding on a real iPhone, the original Pack All precision case on PC, and an additional near-boundary Pack All case on iPhone. Manual bag tare and Extra EA verification remain pending. Phase 2.3 and Line 1 both await full approval. [Line 1 findings and plan](LINE_1_AUDIT.md)
+
+### Build 54 Line 1 release candidate
+
+The local candidate contains Corrections 01–06 and 08–14. It uses build ID `v2.5-test-build-54`, release-notes key `production-calculator-whats-new-v2.5-test-build-54`, asset revision `79-test-line1-build54`, and service worker cache `production-calculator-v25-test-build-54-line1-v1`. The user approved Build 54 for TEST deployment through the release pull request. Line 1 remains the only active calculator.
+
+Local loopback HTTPS Chromium verified the Build 53-to-54 update, bilingual notes, replacement of the old cache, preservation of storage, and an offline Line 1 Pack All calculation. Prior visual and interaction evidence was reused. The 278 existing scenarios, two Pack All display checks, ten Overpack checks, eight syntax checks, and Saved Orders browser suite passed. The user authorized TEST deployment and kept physical iPhone verification and final Line 1 acceptance as separate gates. Physical iPhone design and manual functional verification, hosted update behavior, and final Line 1 approval remain open. [Release readiness](LINE_1_AUDIT.md#build-54-release-readiness)
 
 ### Pending operator formula and SAP label investigation
 

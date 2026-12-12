@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>Prod Calc TEST · v2.5</title><link rel="stylesheet" href="styles.css?v=78-test-production-lines-build53"><link rel="stylesheet" href="brain.css?v=78-test-production-lines-build53"><link rel="manifest" href="manifest.webmanifest?v=78-test-production-lines-build53"><link rel="apple-touch-icon" sizes="180x180" href="assets/prod-calc-test-180.png"><meta name="apple-mobile-web-app-title" content="Prod Calc TEST"></head><body><main class="app">
-<div class="testEnvironmentBanner" role="status">🧪 TEST VERSION — NOT FOR PRODUCTION</div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>Prod Calc TEST · v2.5</title><link rel="stylesheet" href="styles.css?v=79-test-line1-build54"><link rel="stylesheet" href="brain.css?v=79-test-line1-build54"><link rel="manifest" href="manifest.webmanifest?v=79-test-line1-build54"><link rel="apple-touch-icon" sizes="180x180" href="assets/prod-calc-test-180.png"><meta name="apple-mobile-web-app-title" content="Prod Calc TEST"></head><body><main class="app">
+<div class="testEnvironmentBanner" role="status" data-l1-en="🧪 TEST VERSION — NOT FOR PRODUCTION" data-l1-es="🧪 VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN">🧪 TEST VERSION — NOT FOR PRODUCTION</div>
 <header class="compactHeader">
   <div class="brandFooter"><img src="assets/js-studio.png" alt="JS Studio logo"><span>JS Studio</span></div>
   <div class="headerline compactHeaderLine">
@@ -7,7 +7,7 @@
       <button type="button" id="back" class="link navBack" hidden>← Back</button>
       <button type="button" id="modeBack" class="link navBack" hidden>← Back</button>
       <button type="button" id="quickBack" class="link navBack" hidden>← Back</button>
-      <button type="button" id="homeShortcut" class="navBack homeShortcut">⌂ Home</button>
+      <button type="button" id="homeShortcut" class="navBack homeShortcut" data-l1-en="⌂ Home" data-l1-es="⌂ Inicio">⌂ Home</button>
       <span class="pill" id="modeLabel" hidden></span>
     </nav>
     <div class="headerTitle"><h1 id="title">Production Calculator</h1><p id="subtitle" class="muted">Choose a production line.</p></div>
@@ -16,7 +16,7 @@
 </header>
 <div id="updateBanner" class="updateBanner" hidden role="status" aria-live="polite"><div><strong id="updateBannerTitle">Update Available</strong><p id="updateBannerDescription">A newer TEST build is ready.</p></div><button id="updateNowBtn" class="primary small" type="button">Update Now</button><p id="updateBannerStatus" class="muted tiny" role="status" aria-live="polite"></p></div>
 <div id="installBanner" class="installBanner" hidden><span id="installBannerText">Want faster access? Add Prod Calc to your Home Screen.</span><div><button id="installBannerShow" class="secondary small" type="button">Show Instructions</button><button id="installBannerDismiss" class="secondary small" type="button">Not Now</button></div></div>
-<section id="home" class="lines"><button data-line="1">Line 1 <small>Treat Only</small></button><button data-line="3">Line 3 <small>Treat / Treat &amp; Pack</small></button><button data-line="4">Line 4 <small>Treat / Treat &amp; Pack</small></button><button data-line="leg">Leg <small>Pack Only</small></button><button data-line="standalone">Stand-Alone <small>Pack Only</small></button><button data-line="bulk">Bulk Line <small>Pack Only · TEST</small></button><button id="quickSeedHome" class="quickHome">Quick Seed Calculator <small>Treating • Treating &amp; Packing • Packing</small></button><div class="homeQuickPair"><button id="quickHome" class="quickHome">▦ Quick Calculator <small>Calculator + Unit Converter</small></button><button id="boxSplitHome" class="quickHome">▤ PO Weight Calculator <small>Gross / Tare · Last Box</small></button></div></section>
+<section id="home" class="lines"><button data-line="1"><span data-l1-en="Line 1" data-l1-es="Línea 1">Line 1</span> <small>Treat Only</small></button><button data-line="3">Line 3 <small>Treat / Treat &amp; Pack</small></button><button data-line="4">Line 4 <small>Treat / Treat &amp; Pack</small></button><button data-line="leg">Leg <small>Pack Only</small></button><button data-line="standalone">Stand-Alone <small>Pack Only</small></button><button data-line="bulk">Bulk Line <small>Pack Only · TEST</small></button><button id="quickSeedHome" class="quickHome">Quick Seed Calculator <small>Treating • Treating &amp; Packing • Packing</small></button><div class="homeQuickPair"><button id="quickHome" class="quickHome">▦ Quick Calculator <small>Calculator + Unit Converter</small></button><button id="boxSplitHome" class="quickHome">▤ PO Weight Calculator <small>Gross / Tare · Last Box</small></button></div></section>
 <section id="boxSplit" hidden>
  <div class="card boxSplitPanel">
   <h2>PO Weight Calculator</h2><p class="muted tiny">Enter the required PO NET and each box Gross / Tare. The last box is split between the PO and Return.</p>
@@ -164,28 +164,32 @@
  </div>
  <details id="qsBreakdownDetails" class="qsDisclosure qsInfoCard"><summary><span class="qsInfoIcon" aria-hidden="true">▥</span><span class="qsInfoHeading"><strong>Calculation Breakdown</strong><small>Detailed seed and weight calculations</small></span></summary><div id="qsBreakdown"></div></details>
  <details id="qsGuideDetails" class="qsDisclosure qsInfoCard"><summary><span class="qsInfoIcon" aria-hidden="true">▤</span><span class="qsInfoHeading"><strong>How Was This Calculated?</strong><small>Step-by-step formulas and explanations</small></span></summary><div id="qsGuide"></div></details>
-<dialog id="qsSavedConfirm" aria-labelledby="qsSavedConfirmTitle" aria-describedby="qsSavedConfirmText"><h2><span class="qsSavedWarning" aria-hidden="true">⚠</span><span id="qsSavedConfirmTitle"></span></h2><strong id="qsSavedConfirmName"></strong><p id="qsSavedConfirmText"></p><div class="qsSavedConfirmActions"><button type="button" id="qsSavedConfirmCancel" autofocus>Cancel</button><button type="button" id="qsSavedConfirmAccept">Confirm</button></div></dialog><div class="qsPanel qsSavedPanel"><div class="qsSavedHead"><h2>Saved Orders</h2><span id="qsSavedCount"></span></div><label id="qsSaveLabel" for="qsOrderName">Order name or number</label><div class="qsSaveRow"><input id="qsOrderName" type="text" maxlength="80" placeholder="PO 123456" autocomplete="off"><button id="qsSaveOrder" type="button">💾 Save</button></div><p id="qsSaveLocal" class="qsExamples">Saved on this device only.</p><p id="qsSaveMessage" class="qsExamples" aria-live="polite"></p><div id="qsSavedOrders"></div></div>
+<div class="qsPanel qsSavedPanel"><div class="qsSavedHead"><h2>Saved Orders</h2><span id="qsSavedCount"></span></div><label id="qsSaveLabel" for="qsOrderName">Order name or number</label><div class="qsSaveRow"><input id="qsOrderName" type="text" maxlength="80" placeholder="PO 123456" autocomplete="off"><button id="qsSaveOrder" type="button">💾 Save</button></div><p id="qsSaveLocal" class="qsExamples">Saved on this device only.</p><p id="qsSaveMessage" class="qsExamples" aria-live="polite"></p><div id="qsSavedOrders"></div></div>
 
 </section>
 <dialog id="quickFloatDialog" aria-label="Quick Calculator"></dialog><section id="quick" hidden>
   <div class="card quickMain">
-    <div class="quickToolbar"><button id="quickExit" class="secondary" type="button">← Back</button><h2>Quick Calculator</h2><button id="quickMinimize" class="secondary" type="button" hidden aria-label="Minimize" aria-expanded="true">−</button><button id="quickHomeButton" class="secondary" type="button">⌂ Home</button></div>
+    <div class="quickToolbar"><button id="quickExit" class="secondary" type="button">← Back</button><h2>Quick Calculator</h2><button id="quickMinimize" class="secondary" type="button" hidden aria-label="Minimize" aria-expanded="true">−</button><button id="quickHomeButton" class="secondary" type="button" data-l1-en="⌂ Home" data-l1-es="⌂ Inicio">⌂ Home</button></div>
     <div class="quickTools">
       <button id="quickHistoryOpen" class="secondary" type="button"><span class="toolIcon" aria-hidden="true">◷</span><span class="toolLabel">History</span></button>
       <button id="converterToggle" class="secondary" type="button" aria-pressed="false"><span class="toolIcon" aria-hidden="true">⇄</span><span class="toolLabel">Converter OFF</span></button>
       <button id="unitOpen" class="secondary" type="button"><span class="toolIcon" aria-hidden="true">⚖</span><span class="toolLabel">Unit Converter</span></button>
       <button id="percentOpen" class="secondary" type="button"><span class="toolIcon" aria-hidden="true">%</span><span class="toolLabel">Percent Calculator</span></button>
+      <button id="quickUndo" class="secondary" type="button" disabled><span class="toolIcon" aria-hidden="true">↶</span><span class="toolLabel">Undo</span></button>
     </div>
-    <div class="quickLast"><div class="quickLastHeader"><span class="muted tiny" id="lastCalculationLabel">Last Calculation</span><button id="quickUndo" class="secondary" type="button" disabled>↶ Undo</button></div><div id="quickLastCalculation" class="quickLastValue">No calculations yet.</div></div>
     <div id="quickDisplays" class="quickDisplays">
       <div id="quickMini" class="quickMini" role="button" tabindex="0" aria-label="Select Quick Converter">
-        <div class="quickPanelTitle">QUICK CONVERTER <span class="quickActiveMark" aria-hidden="true">✓ ACTIVE</span></div><div class="quickMiniDivider"></div>
-        <div class="quickFieldLabel">INPUT</div>
-        <div class="quickMiniValue"><span id="quickMiniInput">0</span><span id="quickMiniInputUnit">LB</span></div>
+        <div class="quickPanelTitle">QUICK CONVERTER <span class="quickActiveMark" aria-hidden="true">✓ ACTIVE</span></div>
+        <div class="quickMiniField">
+          <div class="quickFieldLabel">INPUT</div>
+          <div class="quickMiniValue"><span id="quickMiniInput">0</span><span id="quickMiniInputUnit">LB</span></div>
+        </div>
         <button id="quickMiniSwap" class="secondary quickMiniSwap" type="button" aria-label="Reverse Quick Converter units">⇄</button>
-        <div class="quickFieldLabel">RESULT</div>
-        <div class="quickMiniValue quickMiniResult"><span id="quickMiniOutput">0.00</span><span id="quickMiniOutputUnit">KG</span></div>
-        <button id="quickMiniUse" class="secondary quickMiniUse" type="button">Use →</button>
+        <button id="quickMiniUse" class="secondary quickMiniUse" type="button">
+          <span class="quickFieldLabel">RESULT</span>
+          <span class="quickMiniValue quickMiniResult"><span id="quickMiniOutput">0.00</span><span id="quickMiniOutputUnit">KG</span></span>
+          <span class="quickMiniUseLabel">Use →</span>
+        </button>
       </div>
       <div id="quickCalcPanel" class="calcDisplay quickCalcPanel quickSelected" role="button" tabindex="0" aria-label="Select main calculator">
         <div class="quickPanelTitle">CALCULATOR <span class="quickActiveMark" aria-hidden="true">✓ ACTIVE</span></div>
@@ -238,17 +242,26 @@
   <div class="installQr"><img src="assets/prod-calc-qr.png" width="176" height="176" alt="QR code for the official Prod Calc website"><div><strong id="installQrTitle">Scan to open Prod Calc</strong><p class="muted tiny" id="installQrNote">This QR code opens the official app (not the test version).</p><a href="https://jerrywebtools.github.io/Production-Calculator/" target="_blank" rel="noopener noreferrer" id="installLink">Open official Prod Calc</a><button type="button" class="secondary small" id="installCopy">Copy link</button><span id="installCopyStatus" class="muted tiny" role="status" aria-live="polite"></span></div></div>
 </div>
 <div class="appRefreshSection"><h3 id="refreshHeading">Refresh App</h3><p class="muted tiny" id="refreshHelp">Reload Prod Calc to get the latest published files. Requires internet. Your saved calculations and settings stay on this device.</p><button id="refreshAppBtn" type="button" class="secondary">↻ Refresh App</button><p id="refreshAppStatus" class="muted tiny" role="status" aria-live="polite"></p></div>
-<button id="whatsNewPrefs" type="button" class="secondary">✦ What's New · v2.5 TEST · Build 53</button></section>
-<section id="settings" class="card" hidden><div class="brandSettings"><img src="assets/js-studio.png" alt="JS Studio logo"><div><strong>JS Studio</strong><p>Prod Calc · v2.5 TEST · Build 53</p></div></div><button id="whatsNewOpen" type="button" class="secondary">✦ What's New · v2.5 TEST · Build 53</button><div class="sectionhead"><h2>⚙️ Formula Settings</h2><button id="closeSettings" class="secondary small">Close</button></div><p class="muted tiny">Settings are saved on this device only. Changing them will not alter past saved calculations.</p><div class="grid"><label>Crop<select id="settingCrop"></select></label><label>Seed Type<select id="settingSeed"><option value="commercial">Commercial</option><option value="parent">Parent / Basic</option></select></label><label>Overpack %<input id="settingOver" type="number" min="0" max="100" step="any"></label><label>Chemical Weight %<input id="settingChem" type="number" min="0" max="100" step="any"></label></div><p class="muted tiny" id="settingNote"></p><div class="actions"><button id="applySettings" class="primary">Apply Changes</button><button id="restoreSettings" class="secondary">Restore Defaults</button></div></section>
+<button id="whatsNewPrefs" type="button" class="secondary">✦ What's New · v2.5 TEST · Build 54</button></section>
+<section id="settings" class="card" hidden><div class="brandSettings"><img src="assets/js-studio.png" alt="JS Studio logo"><div><strong>JS Studio</strong><p>Prod Calc · v2.5 TEST · Build 54</p></div></div><button id="whatsNewOpen" type="button" class="secondary">✦ What's New · v2.5 TEST · Build 54</button><div class="sectionhead"><h2>⚙️ Formula Settings</h2><button id="closeSettings" class="secondary small">Close</button></div><p id="formulaSettingsNotice" class="muted tiny">Settings are saved on this device only. Changing them will not alter past saved calculations.</p><div class="grid"><label>Crop<select id="settingCrop"></select></label><label>Seed Type<select id="settingSeed"><option value="commercial">Commercial</option><option value="parent">Parent / Basic</option></select></label><label>Overpack %<input id="settingOver" type="number" min="0" max="100" step="any"></label><label>Chemical Weight %<input id="settingChem" type="number" min="0" max="100" step="any"></label></div><p class="muted tiny" id="settingNote"></p><div class="actions"><button id="applySettings" class="primary">Apply Changes</button><button id="restoreSettings" class="secondary">Restore Defaults</button></div></section>
 <section id="saved" class="card" hidden><div class="sectionhead"><h2>Saved Calculations</h2><span class="muted tiny" id="savedCount"></span></div><p class="muted tiny">Saved on this browser/device. Not synchronized between devices.</p><div id="savedList"></div></section>
-<footer><span id="brainSecretTrigger" tabindex="0" role="button" aria-label="Production Calculator version">Production Calculator · v2.5</span><br>Designed &amp; Developed by Jerry Sanchez<br>© 2026 · All Rights Reserved</footer></main><div id="whatsNewModal" class="whatsNewBackdrop" hidden>
+<footer><span id="brainSecretTrigger" tabindex="0" role="button" aria-label="Production Calculator version" data-l1-en="Production Calculator · v2.5" data-l1-es="Calculadora de producción · v2.5">Production Calculator · v2.5</span><br><span data-l1-en="Designed &amp; Developed by Jerry Sanchez" data-l1-es="Diseñada y desarrollada por Jerry Sanchez">Designed &amp; Developed by Jerry Sanchez</span><br><span data-l1-en="© 2026 · All Rights Reserved" data-l1-es="© 2026 · Todos los derechos reservados">© 2026 · All Rights Reserved</span></footer></main><div id="whatsNewModal" class="whatsNewBackdrop" hidden>
   <div class="whatsNewDialog" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
     <div class="whatsNewBrand"><img src="assets/js-studio.png" alt="JS Studio"><span>JS Studio</span></div>
-    <div class="whatsNewVersion">PROD CALC · v2.5 TEST · Build 53</div>
+    <div class="whatsNewVersion">PROD CALC · v2.5 TEST · Build 54</div>
     <h2 id="whatsNewTitle">What's New</h2>
     <ul id="whatsNewItems"></ul>
     <p id="whatsNewNote" class="whatsNewNote"></p>
     <button id="whatsNewClose" type="button" class="primary">Continue</button>
   </div>
 </div>
-<div id="qsResetConfirm" class="splitConfirm" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="qsConfirmTitle"><h2 id="qsConfirmTitle"><span class="qsWarningIcon" aria-hidden="true">⚠</span><span>Reset this calculation?</span></h2><p>All order details and current results will be cleared. This action cannot be undone.</p><div class="actions"><button type="button" id="qsCancelReset" class="secondary">Cancel</button><button type="button" id="qsConfirmReset" class="primary">Reset</button></div></div></div><script src="app.js?v=78-test-production-lines-build53"></script><script src="brain.js?v=78-test-production-lines-build53"></script></body></html>
+<dialog id="qsSavedConfirm" aria-labelledby="qsSavedConfirmTitle" aria-describedby="qsSavedConfirmText"><h2><span class="qsSavedWarning" aria-hidden="true">⚠</span><span id="qsSavedConfirmTitle"></span></h2><strong id="qsSavedConfirmName"></strong><p id="qsSavedConfirmText"></p><div class="qsSavedConfirmActions"><button type="button" id="qsSavedConfirmCancel" autofocus>Cancel</button><button type="button" id="qsSavedConfirmAccept">Confirm</button></div></dialog>
+<dialog id="formulaSettingsConfirm" class="card" aria-labelledby="formulaSettingsConfirmTitle" aria-describedby="formulaSettingsConfirmText">
+  <h2><span class="qsWarningIcon" aria-hidden="true">⚠</span><span id="formulaSettingsConfirmTitle"></span></h2>
+  <p id="formulaSettingsConfirmText"></p>
+  <div class="actions">
+    <button type="button" id="formulaSettingsConfirmCancel" class="secondary" autofocus>Cancel</button>
+    <button type="button" id="formulaSettingsConfirmAccept" class="primary"></button>
+  </div>
+</dialog>
+<div id="qsResetConfirm" class="splitConfirm" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="qsConfirmTitle"><h2 id="qsConfirmTitle"><span class="qsWarningIcon" aria-hidden="true">⚠</span><span>Reset this calculation?</span></h2><p>All order details and current results will be cleared. This action cannot be undone.</p><div class="actions"><button type="button" id="qsCancelReset" class="secondary">Cancel</button><button type="button" id="qsConfirmReset" class="primary">Reset</button></div></div></div><script src="app.js?v=79-test-line1-build54"></script><script src="brain.js?v=79-test-line1-build54"></script></body></html>

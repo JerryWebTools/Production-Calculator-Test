@@ -146,3 +146,84 @@ Compact Line 1 controls, bilingual formula, editable defaults and sample validat
 - Synchronized the Build 53 identifiers, HTML asset revision, service worker cache, and bilingual release notes for the four authorized production-line corrections. Preserved the 278 regression scenarios and their expectations. [Build 53 checkpoint](PROJECT_MEMORY.md#build-53-release-candidate)
 - Recorded the historical operator formula and seed label evidence as a pending investigation. SAP calculation and label rounding are unconfirmed. [Calculation reference](SEED_CALCULATION_RULES.md#pending-operator-formula-and-sap-label-investigation)
 - Node.js v22.23.5 passed all 278 scenarios and eight syntax checks. Chromium passed desktop and touch-mobile checks, both languages of release notes, and local HTTPS worker activation, cache replacement and offline reload and calculation. [Verification record](PROJECT_MEMORY.md#build-53-release-candidate)
+
+## Build 53 development realignment
+
+- Recorded TEST `main` at `2e91af6e165c6fed32db50ee559af40aa296a9c6`. The user confirmed the Build 53 iPhone update, Line 1 whole-KG rounding on iPhone, the original Pack All precision case on PC, and an additional near-boundary Pack All case on iPhone. Manual bag tare, Extra EA, and full Phase 2.3 and Line 1 approval remain pending. [Verification record](PROJECT_MEMORY.md#build-53-user-verification)
+- Documented the Quick Seed reference, the section order, and the explicit visual and functional approval required before moving to the next section. Line 1 is first and Bulk remains paused. The audit identifies confirmed defects, recommendations, and decisions for user review before implementation. [Line 1 audit](LINE_1_AUDIT.md)
+
+## Line 1 Correction 01 — Saved Orders deletion
+
+- Moved the existing Quick Seed confirmation dialog outside the hidden Quick Seed section so Line 1 can display it. The shared dialog markup, appearance, wording, handlers, and storage remain intact.
+- The new browser regression reproduced the issue before the move and passed afterwards for Line 1 and Quick Seed. Verified English and Spanish, desktop and mobile Chromium, Cancel, Escape, selected-order deletion, unrelated orders, draft and preference retention, and persistence after reload. All 278 existing scenarios and eight syntax checks passed. User review and real-device verification are pending. [Verification record](LINE_1_AUDIT.md#correction-01-status)
+
+## Line 1 Correction 02 — Sample controls alignment
+
+- Aligned the Overpack input, Regular Sample input, and Custom Samples button through shared grid rows. Label wrapping now leaves the controls aligned, and the button follows the reference input heights and corner radius. The existing three-column layout, editor behavior, values, defaults and calculation rules are preserved.
+- Chromium passed the 1280, 390, and 440 CSS px matrix across both languages, both appearances, and all seven accents. Add/remove checks and Quick Seed comparison passed, along with all 278 regression scenarios, eight syntax checks, and the Correction 01 Saved Orders browser regression. Before-and-after screenshots were captured. Physical device and user review remain pending. [Verification record](LINE_1_AUDIT.md#correction-02-status)
+
+## Line 1 Correction 03 — Calculation guide theme consistency
+
+- Applied the shared Quick Seed disclosure colors and inset surface treatment to Line 1's How Was This Calculated? guide. Retained the dark formula blocks and existing typography, spacing, and behavior. The change reuses the accent and foreground tokens, including the Yellow dark foreground.
+- Chromium passed collapsed and expanded checks at 1280, 390, and 440 CSS px in both languages, both appearances, and all seven accents. Quick Seed and Line 1 Calculation Breakdown matched their baselines. All 278 existing regression scenarios, eight JavaScript syntax checks, and the browser checks from Corrections 01 and 02 passed. Physical device and user review remain pending. [Verification record](LINE_1_AUDIT.md#correction-03-status)
+
+## Correction 04 — What's New build identifier contrast
+
+- Changed the shared dialog's build identifier to use the existing appearance foreground. Contrast measured 16.08:1 in Dark and 16.13:1 in Light for every accent. Identifier text, dialog layout, release notes, and Build 53 markers were preserved.
+- Chromium passed 84 viewport, language, appearance, and accent combinations, including dismissal, reopening, and persistence after reload. All 278 existing regression scenarios, eight JavaScript syntax checks, and browser checks from Corrections 01 through 03 passed. User review and physical device verification remain pending. [Verification record](LINE_1_AUDIT.md#correction-04-status)
+- Recorded the Spanish Line 1 name, overpack, and Formula Settings observations for Correction 05. [Translation observations](LINE_1_AUDIT.md#correction-05-spanish-translation-observations)
+
+## Line 1 Correction 05 — Bilingual consistency
+
+- Reused Quick Seed and existing app terminology for the Spanish Line 1 name, Reset, results, guide, and Saved Orders. Localized accessible input names and existing fallback messages. Language switching preserves the Line 1 mode title, order list, saved names, and calculation inputs.
+- Reviewed both languages at 1280, 390, and 440 CSS px in Chromium. Quick Seed text matched the baseline. All 278 existing scenarios, eight JavaScript syntax checks, and the earlier correction browser checks passed. Recorded remaining shared Formula Settings wording proposals for user review. [Translation table and verification](LINE_1_AUDIT.md#correction-05-status)
+
+### Correction 05 — Formula Settings translation completion
+
+- Applied the six user-approved Spanish strings in the shared editor. English wording, dynamic values, and settings behavior were preserved. [Approved terminology](LINE_1_AUDIT.md#approved-formula-settings-translations)
+- Chromium verified both languages, language switching, validation, Apply Changes and Restore Defaults, and the empty Line 1 Saved Orders placeholder. Review screenshots include both native confirmation messages. All 278 existing regression scenarios, eight JavaScript syntax checks, and browser checks from Corrections 01 through 04 passed.
+
+### Correction 05 — Final Formula Settings terminology
+
+- Applied the approved crop, seed type, chemical weight, and numbered line terminology to Spanish Formula Settings labels, editing status, and the Apply Changes confirmation. English text, selected values, internal keys, and settings behavior remain intact.
+- All 278 regression scenarios, eight JavaScript syntax checks, and the browser checks from Corrections 01 through 05 passed.
+- Recorded the native confirmations as a future design item using Reset and Saved Orders as the reference. [Formula Settings design follow-up](LINE_1_AUDIT.md#correction-08--formula-settings-confirmation-dialogs)
+
+## 2026-12-11 — Line 1 Correction 06 Pack All display precision
+
+- Updated the shared Pack All formatter in `app.js` and its wrapping in `styles.css`. Line 1 and Quick Seed show the approved bilingual shortfall wording using the exact weights already calculated. Bag counts, sample reservation, remaining seed, and Build 53 markers are preserved.
+- Updated display coverage in `tests/line1-calculations.js` and `tests/quick-seed-calculations.js`. All 278 existing scenarios, two added display scenarios, eight syntax checks, and the Saved Orders browser regression passed. Chromium verified both calculators in both languages and appearance modes, including normal and boundary calculations and a 122-decimal-place input. Captured before-and-after screenshots. User review and physical iPhone verification are pending. [Approved wording and verification](LINE_1_AUDIT.md#correction-06--pack-all-display-precision)
+- Recorded the design-first calculator workflow in `AGENTS.md` and `PROJECT_MEMORY.md`. The reviewed project records contain no scope, approval, or implementation record for Correction 07. [Correction 07 status](LINE_1_AUDIT.md#correction-07-status)
+
+## Correction 08 — Formula Settings confirmation reference audit
+
+- Recorded the user’s conditional design approval and audited Quick Seed Reset and Saved Orders deletion against the archived Build 30 and Build 39 implementations and merged Build 53. Chromium passed desktop and mobile English and Spanish Cancel and Confirm checks. The original approval screenshots were unavailable. Formula Settings continues to use native confirmations and implementation awaits user review. [Correction 08 audit](LINE_1_AUDIT.md#correction-08--formula-settings-confirmation-dialogs)
+
+## 2026-12-11 — Line 1 Correction 08 Formula Settings confirmations
+
+- Replaced the native Apply Changes and Restore Defaults prompts in the shared Formula Settings editor with a modal styled from the approved Quick Seed Reset dialog. Updated `app.js`, `index.html`, and `styles.css`. The action labels, bilingual messages, percentage validation, storage format, and calculation rules are preserved. The new modal also appears when opening the shared editor from Line 3, Line 4, Leg, or Standalone.
+- Chromium verified 84 Line 1 viewport, language, appearance, and accent combinations, plus the other shared-editor entry points. Verified cancellation, exact override targeting, persistence, mobile layout, and the Quick Seed Reset baseline. All 278 existing scenarios, two Pack All display checks, eight syntax checks, and the Saved Orders browser regression passed.
+- Recorded the acceptance of Correction 06 into the local Line 1 candidate, pending final physical iPhone verification. Correction 08 remains pending user review and physical iPhone verification. Build 53 identifiers are preserved. [Line 1 audit](LINE_1_AUDIT.md#correction-08--formula-settings-confirmation-dialogs)
+
+## 2026-12-11 — Line 1 Correction 09 Saved Orders mobile overflow
+
+- Scoped the saved-name wrapping and action widths to Line 1 in `styles.css`. Adjusted the placeholder presentation on narrow phones while retaining both strings, the 50-character limit, and the existing panel and row layout. The current Saved Orders behavior and storage are preserved. Added narrow viewport coverage to the Saved Orders browser regression.
+- Chromium passed 140 configurations for placeholder fit, long-name wrapping, Open and Delete access, cancellation, and reload. All 278 existing scenarios, two Pack All display checks, eight syntax checks, and the Saved Orders browser regression passed. Captured before-and-after screenshots.
+- Logged Corrections 10–14 as pending in the Line 1 audit. The previously approved Quick Seed Saved Orders design remains the reference, and the shared confirmation is unchanged. User review and physical iPhone verification remain pending. The local candidate remains unapproved for TEST deployment. [Line 1 audit](LINE_1_AUDIT.md#correction-09--saved-orders-mobile-overflow)
+
+## 2026-12-11 — Line 1 Correction 10 per-order custom overpack
+
+- Updated Line 1's existing Overpack message in `app.js` and scoped the warning colors in `styles.css`. The message identifies valid rates that differ from the seed preset in English and Spanish. Updated the Line 1 Calculation Guide to identify the current order's Overpack field. Defaults, Reset, saved orders, Formula Settings, calculations, and Build 53 identifiers are preserved.
+- Added ten targeted message checks in `tests/line1-calculations.js`. The existing regressions, syntax checks, and Saved Orders browser suite passed. Verified warning contrast and layout in both languages, both appearances, and all seven accents, plus language switching, Reset, and order persistence. User review and physical iPhone verification remain pending. [Correction 10](LINE_1_AUDIT.md#correction-10--line-1-per-order-custom-overpack)
+
+## 2026-12-11 — Line 1 Corrections 11–14
+
+- Updated `styles.css` for Line 1 Custom Samples and the shared Quick Calculator. Updated `index.html` and `app.js` for shared Spanish copy, removal of Last Calculation, and the compact converter. The shared Quick Calculator keeps Undo and History and holds the keypad and toolbar fixed on converter toggle.
+- Chromium checked the affected Line 1 controls and shared Quick Calculator from Line 1, Quick Seed, and Home in portrait, landscape, and desktop configurations. The shared Formula Settings dependencies are recorded and its Overpack field remains in place. Physical iPhone verification and user review remain pending. [Batch audit](LINE_1_AUDIT.md#corrections-1114--line-1-appearance-and-shared-quick-calculator)
+- The complete post-batch regression run passed all 278 existing scenarios, ten overpack status checks, two Pack All display checks, eight syntax checks, and the Saved Orders browser suite.
+
+## v2.5 TEST Build 54 local release candidate
+
+- Prepared Line 1 Corrections 01–06 and 08–14 in the local working tree. The user accepted Corrections 11–14 into this candidate pending physical iPhone verification. Retained Formula Settings Overpack for legacy Line 1 Auto drafts and deferred a Line 1-only removal. [Release readiness](LINE_1_AUDIT.md#build-54-release-readiness)
+- Synchronized the app and HTML build labels, English and Spanish release notes, version manifest, asset revision, and service worker cache. Local HTTPS Chromium passed the Build 53-to-54 update and offline Line 1 check in both languages, including cache replacement and storage preservation.
+- All 278 existing regression scenarios, two Pack All display checks, ten Overpack checks, eight syntax checks, and the Saved Orders browser suite passed. The user authorized committing and deploying the candidate to TEST through the release pull request. Hosted and physical iPhone verification remain pending.

@@ -19,7 +19,7 @@ const controls = sourceBetween(html, '<section id="quickSeed" hidden>', '</secti
 const appCode = [
   sourceBetween(app, 'const fmt=', '\n'),
   sourceBetween(app, 'function formulaText(', '\n'),
-  sourceBetween(app, 'function packFormula(', '\n'),
+  sourceBetween(app, 'function packFormula(', 'function renderLinePackAll('),
   sourceBetween(app, "let qsOperation=", 'function saveQuickSeedDraft('),
   sourceBetween(app, 'function syncQsOperation(', '\n'),
   sourceBetween(app, 'function qsDecimalFraction(', '// Pack All works'),
@@ -108,7 +108,8 @@ function runCalculator(inputs) {
       full: 'Ea', order: 'PoEa', difference: 'Difference', outcome: 'DifferenceMessage',
       remaining: 'Remaining', used: 'Used', fill: 'FillTotal'
     }).map(([key, suffix]) => [key, $('qsPackAll' + suffix).textContent])),
-    packRounding: $('qsPackFormula').innerHTML.match(/Round down = [^<]+/)?.[0] ?? null
+    packRounding: $('qsPackFormula').innerHTML.match(/(?:Round down = |Full bags: )[^<]+/)?.[0] ?? null,
+    packBoundary: $('qsPackFormula').innerHTML.match(/<div>([^<]+ ÷ [^<]+)<\/div><div>(Less than [^<]+)/)?.slice(1) ?? null
   };
 }
 
@@ -277,7 +278,8 @@ const boundary = [
   ['Pack All shortfall shares a binary Number with the exact boundary',
     { ...decimalPack, Available: '.29999999999999999' }, {
       pack: pack(2, 3, -1, short, '0.100', '0.200', '0.200'),
-      packRounding: 'Round down = 2 EA'
+      packRounding: 'Full bags: 2 EA',
+      packBoundary: ['0.29999999999999999 KG ÷ 0.100 KG', 'Less than 3 EA']
     }],
   ['Pack All genuine fractional excess',
     { ...decimalPack, Available: '.30000000000000001' }, {
@@ -289,7 +291,9 @@ const boundary = [
     }],
   ['Pack All genuine shortfall within 1e-9 EA',
     { ...decimalPack, Available: '.29999999999' }, {
-      pack: pack(2, 3, -1, short, '0.100', '0.200', '0.200')
+      pack: pack(2, 3, -1, short, '0.100', '0.200', '0.200'),
+      packRounding: 'Full bags: 2 EA',
+      packBoundary: ['0.29999999999 KG ÷ 0.100 KG', 'Less than 3 EA']
     }],
   ['Pack All small weights after sample reservation',
     { ...kgOrder, Size: '.0000001', Ea: 3, Samples: '.0000002', Available: '.0000005' }, {

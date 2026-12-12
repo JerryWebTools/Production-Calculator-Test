@@ -1,6 +1,6 @@
 # Production Calculator — Design System
 Updated: 2026-11-20
-Status: Design reference for TEST. No UI code is changed by this document.
+Status: Visual and functional reference for TEST.
 
 ## Source of truth and precedence
 1. Explicit, most recent user-approved design and behavior.
@@ -17,12 +17,14 @@ Status: Design reference for TEST. No UI code is changed by this document.
 - Use existing typography, radii, spacing, button and result hierarchy. Keep mobile number fields at least 16px to prevent iOS Safari auto-zoom; ensure long numbers do not wrap awkwardly. Verify narrow and wide iPhones.
 - Reuse existing classes/components when safe; if scoped styles are needed, copy the reference's visual treatment and record why. Avoid stacking contradictory CSS overrides.
 - Text must follow the EN/ES preference through the existing translation mechanism. Do not claim a tool is translated unless tested.
+- Reuse the [approved Formula Settings translations](LINE_1_AUDIT.md#approved-formula-settings-translations) in the shared editor when working on future production lines. Keep dynamic values, units, crop names, and seed types intact.
+- Formula Settings Apply Changes and Restore Defaults reuse the approved Quick Seed Reset warning treatment. Keep the warning icon, red action, outlined Cancel, and centered card in both appearance modes across all accents. Use the existing bilingual action labels and messages. See the [Correction 08 implementation and reference audit](LINE_1_AUDIT.md#correction-08--formula-settings-confirmation-dialogs).
 
 ## Visual reference evidence
 
 Use the actual Quick Seed input and results panels as the implementation reference. [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status) records the Build 35 Quick Seed visual checkpoint and the Build 38 approval of the theme and accent combinations. These approvals cover their recorded scope.
 
-The repository has no dedicated approved-demo artifact or direct pointer to the exact approved screenshots. In particular, the PO Weight green-panel and breakdown approvals refer to screenshots, and Build 51 still needs visual evidence for the Line 1 layout and guide parity. Recover the applicable reference or ask the user to identify it when a change depends on an exact visual match. Record any recovered reference with its build, screen, theme, and approval scope.
+The working Quick Seed implementation is the approved reference for the section-by-section review. Use it for panel, field, result, disclosure, Reset, Saved Orders, Quick Calculator, and Pack All comparisons. The [confirmation audit](LINE_1_AUDIT.md#approval-and-reference-evidence) records the evidence and approval scope for each confirmation design. Check the components and behavior present in each section. For Line 1, use the [Build 53 audit](LINE_1_AUDIT.md) to track exceptions and open decisions. The PO Weight green-panel and breakdown approvals refer to screenshots. If a decision depends on a historical image, record the image, build, screen, theme, and approval scope.
 
 ## PO Weight Calculator — currently agreed design
 - Screen and Home title: PO Weight Calculator; field: PO Required (KG).
@@ -39,7 +41,7 @@ The repository has no dedicated approved-demo artifact or direct pointer to the 
 3. Confirm scope: one user-approved change at a time; TEST only.
 4. Check Home/header/nav, full input panel, inputs, results panel, nested result cards, numbers/units, actions, and expanded details against reference.
 5. Check Settings accent choices, light/dark, English/Spanish, iPhone responsive and input zoom; run available regression checks.
-6. Report what was actually tested and what still requires visual user approval. Never claim browser testing based on code inspection alone.
+6. Record the browser and device checks performed and the outstanding checks. Obtain explicit user visual and functional approval before developing the next section. [Approval process](PROJECT_MEMORY.md#development-sequence-and-approval)
 7. Update `CHANGELOG.md` and `PROJECT_MEMORY.md` for each accepted implementation.
 
 ## Settings appearance (approved 2026-11-21)
