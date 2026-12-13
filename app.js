@@ -9,12 +9,18 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const validPositive=x=>Number.isFinite(x)&&x>0;
 const icon=name=>window.ProdIcons.render(name);
 const persist=(key,obj)=>{try{localStorage.setItem(key,JSON.stringify(obj));return true}catch{alert(key===SAVED_KEY&&line==='1'&&prefs.language==='es'?'No se pudo guardar. Revisa el almacenamiento.':'Unable to save on this device. Check browser storage settings.');return false}};
+function scrollPageTop(){
+ const mobileDock=window.matchMedia?.('(max-width:860px)').matches&&document.body?.matches('body:has(#quickNotesLaunch:not([hidden]))');
+ (mobileDock?document.body:window).scrollTo({top:0,behavior:'smooth'});
+}
 function show(view){
  if(typeof quickFloatOrigin!=='undefined'&&quickFloatOrigin)closeQuickFloat();
  ['home','modeScreen','coming','bulkCalc','calc','settings','saved','quick','quickSeed','boxSplit','preferences','brain'].forEach(id=>$(id).hidden=id!==view);
  const header=document.querySelector('header');
  const isHome=view==='home';
  header.dataset.view=view;
+ globalThis.ProdDetails?.setVisible(view==='calc'&&line==='1');
+ globalThis.QuickNotes?.setContext(view,line);
  header.classList.toggle('insideView',!isHome);
  $('globalNav').hidden=view==='brain';
  $('back').hidden=isHome;
@@ -64,8 +70,9 @@ function layoutLine1(active){
 const draftKey='production-calculator-line1-draft';
 const draftIds=['seedType','packSize','packUnit','pc','ea','l1OverMode','l1OverCustom','l1Regular','availableKg','calcId'];
 let restoringDraft=false;
-function saveLineDraft(){if(line!=='1'||restoringDraft||!$('l1Regular'))return;try{localStorage.setItem(draftKey,JSON.stringify({fields:Object.fromEntries(draftIds.map(id=>[id,$(id).value])),samples:sampleRows()}));}catch{}}
-function restoreLineDraft(){const d=read(draftKey,null);if(!d)return;for(const id of draftIds)if(d.fields?.[id]!=null)$(id).value=d.fields[id];$('sampleRows').replaceChildren();(d.samples||[]).forEach(addSample);}
+function saveLineDraft(){if(line!=='1'||restoringDraft||!$('l1Regular'))return;try{localStorage.setItem(draftKey,JSON.stringify({fields:Object.fromEntries(draftIds.map(id=>[id,$(id).value])),samples:sampleRows(),production:globalThis.ProdDetails?.snapshot()}));}catch{}}
+globalThis.ProdDetails?.wire(saveLineDraft);
+function restoreLineDraft(){const d=read(draftKey,null);if(!d)return;globalThis.ProdDetails?.restore(d.production);for(const id of draftIds)if(d.fields?.[id]!=null)$(id).value=d.fields[id];$('sampleRows').replaceChildren();(d.samples||[]).forEach(addSample);}
 function confirmLineReset(){openResetConfirmation('line1');}
 function renderLine1OverpackStatus(seed,spanish){
  const status=$('l1DefaultOver');
@@ -89,7 +96,7 @@ function line1SampleToggleText(){
  const spanish=prefs.language==='es';
  return $('samplesBody').hidden?(spanish?'+ Agregar Muestra':'+ Add Custom Sample'):(spanish?'Ocultar Muestras':'Hide Samples');
 }
-function reset(){if(line==='1'){$('l1OverMode').value='custom';$('l1OverCustom').value='1';$('l1Regular').value='5';} $('availableKg').value=''; $('availableKg').value=''; $('crop').value=CROPS[line][0];$('seedType').value='commercial';$('condition').value='treated';$('packSize').value='';$('packUnit').value='KS';$('ea').value='';$('pc').value='';$('tare').value='0';$('tareUnit').value='KG';$('tareUnit').dataset.previous='KG';$('regular').value='auto';$('calcId').value='';$('sampleRows').innerHTML='';$('samplesBody').hidden=true;$('samplesToggle').textContent=line==='1'?line1SampleToggleText():'Edit ▾';extraManual=false;$('extra').value='0';calculate();}
+function reset(){if(line==='1'){globalThis.ProdDetails?.restore();$('l1OverMode').value='custom';$('l1OverCustom').value='1';$('l1Regular').value='5';} $('availableKg').value=''; $('availableKg').value=''; $('crop').value=CROPS[line][0];$('seedType').value='commercial';$('condition').value='treated';$('packSize').value='';$('packUnit').value='KS';$('ea').value='';$('pc').value='';$('tare').value='0';$('tareUnit').value='KG';$('tareUnit').dataset.previous='KG';$('regular').value='auto';$('calcId').value='';$('sampleRows').innerHTML='';$('samplesBody').hidden=true;$('samplesToggle').textContent=line==='1'?line1SampleToggleText():'Edit ▾';extraManual=false;$('extra').value='0';calculate();}
 function back(){if(line==='3'||line==='4'){show('modeScreen');title('Line '+line,'Choose a calculation mode.');}else home();}
 function unitKg(w,u,pc){if(u==='KG')return w;if(u==='G')return w/1000;if(u==='LB')return w/F;if(u==='KS')return w*1000/pc/F;if(u==='MS')return w*1000000/pc/F;return NaN;}
 
@@ -436,6 +443,7 @@ async function capture(){
  const record=structuredClone(lastResult);
  record.inputs=Object.fromEntries(calculationInputIds.filter(id=>$(id)).map(id=>[id,$(id).value]));
  record.extraManual=extraManual;
+ if(line==='1')record.production=globalThis.ProdDetails?.snapshot();
  const key=name=>String(name??'').trim().toLowerCase();
  const requested=$('calcId').value.trim();
  const fallback=line==='1'&&prefs.language==='es'?'Cálculo':'Calculation';
@@ -492,9 +500,10 @@ function load(r){
  $('calcId').value=r.label;
  $('sampleRows').innerHTML='';
  (r.customSamples||[]).forEach(sample=>addSample(sample,false));
+ if(r.line==='1')globalThis.ProdDetails?.restore(r.production);
  calculate();
  if(line==='1'&&typeof translateUI==='function')translateUI();
- window.scrollTo({top:0,behavior:'smooth'});
+ scrollPageTop();
 }
 
 const formulaSettingsCropsEs={
@@ -598,7 +607,7 @@ function quickT(v){return prefs.language==='es'?(translations[v]||v):v;}
 Object.assign(translations,{'Home':'Inicio','Reset':'Restablecer','Line 1 · Treat Only':'Línea 1 · Solo tratamiento','Saved on this browser/device. Not synchronized between devices.':'Guardado únicamente en este dispositivo.'});
 function translateReleaseShortcuts(spanish){
  for(const id of ['whatsNewPrefs','whatsNewOpen']){
-  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 55':" What's New · v2.5 TEST · Build 55";
+  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 56':" What's New · v2.5 TEST · Build 56";
  }
 }
 function translateLine1Inputs(spanish){
@@ -612,7 +621,7 @@ function translateLine1Inputs(spanish){
   button.setAttribute('aria-label',spanish?'Eliminar muestra':'Remove sample');
  });
 }
-function translateUI(){const spanish=prefs.language==='es';translateReleaseShortcuts(spanish);document.querySelector('#quick [data-key="⌫"]').setAttribute('aria-label',spanish?'Borrar último dígito':'Backspace');$('globalNav').setAttribute('aria-label',spanish?'Navegación':'Navigation');$('brainSecretTrigger').setAttribute('aria-label',spanish?'Versión de la calculadora de producción':'Production Calculator version');if(line==='1'&&$('l1Regular'))translateLine1Inputs(spanish);document.querySelectorAll('[data-l1-en]').forEach(e=>e.textContent=spanish?e.dataset.l1Es:e.dataset.l1En);document.querySelectorAll('button, label, h1, h2, strong, summary, .eyebrow, .pill, small, #preferences .prefVisualGroup h3, #preferences .prefVisualGroup p, #boxSplit .splitHead span, #boxSplit .boxSplitPanel > p, #boxSplit .splitColumns strong').forEach(el=>{if(el.closest('#quickHistory,#packAllOutput,#savedList,#breakdown,[data-l1-en]'))return;for(const node of el.childNodes){if(node.nodeType!==3)continue;if(!originalText.has(node))originalText.set(node,node.nodeValue);const base=originalText.get(node);const trimmed=base.trim();if(!trimmed)continue;const clean=trimmed.replace(/^[←▦⚙️💾]+\s*/u,'');const t=translations[clean];if(t)node.nodeValue=spanish?base.replace(clean,t):base;}});const qs=$('quickSeed');if(qs){qs.querySelectorAll('*').forEach(el=>{if(el.closest('#qsBreakdown,#qsGuide')||el.matches('#qsOperationHelp,#qsChemHelp,#qsTotalHeading,#qsPackAllStatus,#qsPackAllDifferenceMessage,#qsError,#qsPackAllError,#qsTotalCard .qsMeaning'))return;for(const node of el.childNodes){if(node.nodeType!==3)continue;if(!originalText.has(node))originalText.set(node,node.nodeValue);const base=originalText.get(node),trimmed=base.trim();const translated=translations[trimmed];if(translated)node.nodeValue=spanish?base.replace(trimmed,translated):base;}});}document.querySelectorAll('#quick .toolLabel,#quick .quickPanelTitle,#quick .quickActiveMark,#quick .quickFieldLabel,#quick .quickMiniUseLabel,#quick .quickOverlay p:not([id]),#quick .unitAnswer > span:not([id]),#quick button,#quick h2,#quick label,#quick summary,#quickSeed button,#quickSeed h2,#quickSeed h3,#quickSeed summary,#quickSeed .qsExamples,#quickSeed summary *').forEach(el=>{for(const n of el.childNodes){if(n.nodeType!==3)continue;const raw=n.nodeValue,trim=raw.trim();const en=Object.keys(translations).find(k=>k===trim)||Object.keys(translations).find(k=>translations[k]===trim);if(en){n.nodeValue=raw.replace(trim,spanish?translations[en]:en);continue;}const clean=trim.replace(/^[←⌂↶↻↺⟲⚖🌱💾▦]+\s*/u,'');if(translations[clean])n.nodeValue=spanish?raw.replace(clean,translations[clean]):raw;else if(!spanish){const k=Object.keys(translations).find(k=>translations[k]===clean);if(k)n.nodeValue=raw.replace(clean,k);}}});if($('qsOrderName')){$('qsOrderName').placeholder='PO 123456';$('qsSaveLabel').textContent=spanish?'Nombre o número de orden':'Order name or number';$('qsSaveOrder').innerHTML=icon('save')+(spanish?' Guardar':' Save');$('qsSaveLocal').textContent=spanish?'Guardadas únicamente en este dispositivo.':'Saved on this device only.';}const pageTitle=$('title'),pageSubtitle=$('subtitle');for(const el of [pageTitle,pageSubtitle]){if(!el)continue;const current=el.textContent;const english=Object.entries(translations).find(([en,sp])=>sp===current)?.[0]||current;const translated=translations[english];if(translated)el.textContent=spanish?translated:english;}const splitTarget=$('splitTarget');if(splitTarget)splitTarget.placeholder=spanish?'Ingresa el peso neto requerido':'Enter required NET';document.querySelectorAll('option').forEach(el=>{if(!el.dataset.originalLabel)el.dataset.originalLabel=el.textContent;const t=translations[el.dataset.originalLabel];el.textContent=spanish&&t?t:el.dataset.originalLabel;});translateFormulaSettings();}
+function translateUI(){globalThis.ProdDetails?.localize(prefs.language);globalThis.QuickNotes?.localize(prefs.language);const spanish=prefs.language==='es';translateReleaseShortcuts(spanish);document.querySelector('#quick [data-key="⌫"]').setAttribute('aria-label',spanish?'Borrar último dígito':'Backspace');$('globalNav').setAttribute('aria-label',spanish?'Navegación':'Navigation');$('brainSecretTrigger').setAttribute('aria-label',spanish?'Versión de la calculadora de producción':'Production Calculator version');if(line==='1'&&$('l1Regular'))translateLine1Inputs(spanish);document.querySelectorAll('[data-l1-en]').forEach(e=>e.textContent=spanish?e.dataset.l1Es:e.dataset.l1En);document.querySelectorAll('button, label, h1, h2, strong, summary, .eyebrow, .pill, small, #preferences .prefVisualGroup h3, #preferences .prefVisualGroup p, #boxSplit .splitHead span, #boxSplit .boxSplitPanel > p, #boxSplit .splitColumns strong').forEach(el=>{if(el.closest('#quickHistory,#packAllOutput,#savedList,#breakdown,[data-l1-en]'))return;for(const node of el.childNodes){if(node.nodeType!==3)continue;if(!originalText.has(node))originalText.set(node,node.nodeValue);const base=originalText.get(node);const trimmed=base.trim();if(!trimmed)continue;const clean=trimmed.replace(/^[←▦⚙️💾]+\s*/u,'');const t=translations[clean];if(t)node.nodeValue=spanish?base.replace(clean,t):base;}});const qs=$('quickSeed');if(qs){qs.querySelectorAll('*').forEach(el=>{if(el.closest('#qsBreakdown,#qsGuide')||el.matches('#qsOperationHelp,#qsChemHelp,#qsTotalHeading,#qsPackAllStatus,#qsPackAllDifferenceMessage,#qsError,#qsPackAllError,#qsTotalCard .qsMeaning'))return;for(const node of el.childNodes){if(node.nodeType!==3)continue;if(!originalText.has(node))originalText.set(node,node.nodeValue);const base=originalText.get(node),trimmed=base.trim();const translated=translations[trimmed];if(translated)node.nodeValue=spanish?base.replace(trimmed,translated):base;}});}document.querySelectorAll('#quick .toolLabel,#quick .quickPanelTitle,#quick .quickActiveMark,#quick .quickFieldLabel,#quick .quickMiniUseLabel,#quick .quickOverlay p:not([id]),#quick .unitAnswer > span:not([id]),#quick button,#quick h2,#quick label,#quick summary,#quickSeed button,#quickSeed h2,#quickSeed h3,#quickSeed summary,#quickSeed .qsExamples,#quickSeed summary *').forEach(el=>{for(const n of el.childNodes){if(n.nodeType!==3)continue;const raw=n.nodeValue,trim=raw.trim();const en=Object.keys(translations).find(k=>k===trim)||Object.keys(translations).find(k=>translations[k]===trim);if(en){n.nodeValue=raw.replace(trim,spanish?translations[en]:en);continue;}const clean=trim.replace(/^[←⌂↶↻↺⟲⚖🌱💾▦]+\s*/u,'');if(translations[clean])n.nodeValue=spanish?raw.replace(clean,translations[clean]):raw;else if(!spanish){const k=Object.keys(translations).find(k=>translations[k]===clean);if(k)n.nodeValue=raw.replace(clean,k);}}});if($('qsOrderName')){$('qsOrderName').placeholder='PO 123456';$('qsSaveLabel').textContent=spanish?'Nombre o número de orden':'Order name or number';$('qsSaveOrder').innerHTML=icon('save')+(spanish?' Guardar':' Save');$('qsSaveLocal').textContent=spanish?'Guardadas únicamente en este dispositivo.':'Saved on this device only.';}const pageTitle=$('title'),pageSubtitle=$('subtitle');for(const el of [pageTitle,pageSubtitle]){if(!el)continue;const current=el.textContent;const english=Object.entries(translations).find(([en,sp])=>sp===current)?.[0]||current;const translated=translations[english];if(translated)el.textContent=spanish?translated:english;}const splitTarget=$('splitTarget');if(splitTarget)splitTarget.placeholder=spanish?'Ingresa el peso neto requerido':'Enter required NET';document.querySelectorAll('option').forEach(el=>{if(!el.dataset.originalLabel)el.dataset.originalLabel=el.textContent;const t=translations[el.dataset.originalLabel];el.textContent=spanish&&t?t:el.dataset.originalLabel;});translateFormulaSettings();}
 function openPrefs(){prefReturn=document.querySelector('#quick:not([hidden])')?'quick':document.querySelector('#quickSeed:not([hidden])')?'quickSeed':document.querySelector('#boxSplit:not([hidden])')?'boxSplit':document.querySelector('#calc:not([hidden])')?'calc':document.querySelector('#settings:not([hidden])')?'settings':'home';show('preferences');title('Settings','Language, theme and button color');applyPrefs();}
 function closePrefs(){show(prefReturn==='settings'?'calc':prefReturn);if(prefReturn==='home')home();else if(prefReturn==='quick')title('Quick Calculator','Calculator + Unit Converter');else if(prefReturn==='quickSeed'){title('Quick Seed Calculator','Manual seed and bag weight calculation');renderQuickSeed();}else if(prefReturn==='boxSplit'){title(splitT('PO Weight Calculator','Calculadora de peso del PO'),splitT('Gross / Tare / Net','Bruto / Tara / Neto'));splitRender();}else if(line==='1'){title(lineName(line),'Treat Only');renderSaved();}
 else title(lineName(line),'Calculator');}
@@ -1145,7 +1154,7 @@ function qsRenderOrders(){
    qsDraftFields.forEach(id=>{$(id).value=typeof order.fields?.[id]==='string'?order.fields[id]:''});
    $('qsUnit').value=['KS','MS','KG','LB'].includes(order.unit)?order.unit:'KS';
    qsOperation=['treat','both','pack'].includes(order.operation)?order.operation:'both';
-   $('qsOrderName').value=order.name;renderQuickSeed();qsSavedMessage('Order loaded.','Orden cargada.');window.scrollTo({top:0,behavior:'smooth'});
+   $('qsOrderName').value=order.name;renderQuickSeed();qsSavedMessage('Order loaded.','Orden cargada.');scrollPageTop();
   };
   const del=document.createElement('button');del.type='button';del.className='qsDeleteOrder';del.setAttribute('aria-label',es?'Eliminar orden':'Delete order');del.title=es?'Eliminar orden':'Delete order';del.innerHTML=icon('trash-2');del.onclick=async()=>{
    if(!await qsConfirmSavedAction('delete',order.name))return;
@@ -1168,7 +1177,7 @@ $('qsQuickShortcut').onclick=()=>openQuick('quickSeed');
 restoreQuickSeedDraft();
 function openQuickSeed(){
  show('quickSeed');title('Quick Seed Calculator','Manual seed and bag weight calculation');
- renderQuickSeed();translateUI();qsRenderOrders();window.scrollTo({top:0,behavior:'smooth'});
+ renderQuickSeed();translateUI();qsRenderOrders();scrollPageTop();
 }
 // Use the validated decimal text for decisions at whole-KG and whole-bag boundaries.
 function qsDecimalFraction(value){
@@ -1476,21 +1485,21 @@ $('l1OverCustom').addEventListener('input',()=>{
  if(line==='1')$('l1OverMode').value='custom';
  calculate();
 });
-$('samplesToggle').onclick=()=>{$('samplesBody').hidden=!$('samplesBody').hidden;if(line==='1'&&!$('samplesBody').hidden&&!$('sampleRows').children.length)addSample({qty:'1',weight:'',unit:'KS'});$('samplesToggle').textContent=line==='1'?line1SampleToggleText():($('samplesBody').hidden?'Edit ▾':'Hide ▴');};$('addSample').onclick=()=>line==='1'?addSample({qty:'1',weight:'',unit:'KS'}):addSample();$('extraMinus').onclick=()=>{extraManual=true;$('extra').value=Math.max(0,Number($('extra').value)-1);calculate();};$('extraPlus').onclick=()=>{extraManual=true;$('extra').value=Number($('extra').value)+1;calculate();};$('extra').oninput=()=>{extraManual=true;calculate();};$('save').onclick=capture;$('reset').onclick=()=>line==='1'?confirmLineReset():reset();$('calcId').addEventListener('input',saveLineDraft);$('calc').addEventListener('beforeinput',e=>{if(line==='1'&&e.target.matches('input[type=number]')&&e.data&&/[eE+\-]/.test(e.data))e.preventDefault();});
+$('samplesToggle').onclick=()=>{$('samplesBody').hidden=!$('samplesBody').hidden;if(line==='1'&&!$('samplesBody').hidden&&!$('sampleRows').children.length)addSample({qty:'1',weight:'',unit:'KG'});$('samplesToggle').textContent=line==='1'?line1SampleToggleText():($('samplesBody').hidden?'Edit ▾':'Hide ▴');};$('addSample').onclick=()=>line==='1'?addSample({qty:'1',weight:'',unit:'KG'}):addSample();$('extraMinus').onclick=()=>{extraManual=true;$('extra').value=Math.max(0,Number($('extra').value)-1);calculate();};$('extraPlus').onclick=()=>{extraManual=true;$('extra').value=Number($('extra').value)+1;calculate();};$('extra').oninput=()=>{extraManual=true;calculate();};$('save').onclick=capture;$('reset').onclick=()=>line==='1'?confirmLineReset():reset();$('calcId').addEventListener('input',saveLineDraft);$('calc').addEventListener('beforeinput',e=>{if(line==='1'&&e.target.matches('input[type=number]')&&e.data&&/[eE+\-]/.test(e.data))e.preventDefault();});
 ['crop','seedType','condition','packSize','packUnit','pc','regular','tare'].forEach(id=>$(id).addEventListener('input',calculate));$('ea').addEventListener('input',()=>{extraManual=false;calculate();});$('tareUnit').addEventListener('change',changeTareUnit);$('tareUnit').dataset.previous='KG';home();
 // TEST release notes: each TEST build has its own seen key.
 // Increment the build and update the notes with every future TEST release.
-const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-55';
+const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-56';
 const releaseNotes={
- en:{title:"What's New · TEST Build 55",items:[
-  "Saved calculations restore the entered values, including Pack All and custom samples. Replacing a duplicate ID requires confirmation.",
-  "Line 1 sample fields are aligned, and the calculated weight stays on one line.",
-  "Home and calculator navigation now use matching line icons. Spanish labels consistently use Sobreempaque."
+ en:{title:"What's New · TEST Build 56",items:[
+  "Line 1 Production Details records work times, scheduled breaks, and downtime with the calculation.",
+  "New Line 1 custom samples default to KG and show weight in an outlined box.",
+  "Quick Notes lets you save and edit local notes from the calculator."
  ],note:"TEST VERSION — NOT FOR PRODUCTION. Verify calculations before use.",close:"Continue"},
- es:{title:"Novedades · TEST Build 55",items:[
-  "Los cálculos guardados recuperan los datos ingresados, incluidos Empaque total y Muestras adicionales. Se requiere confirmación para reemplazar un ID repetido.",
-  "Los campos de muestras de Línea 1 están alineados y el peso calculado se muestra en una sola línea.",
-  "Inicio y las calculadoras usan iconos de línea uniformes. Las etiquetas en español usan el término Sobreempaque."
+ es:{title:"Novedades · TEST Build 56",items:[
+  "Detalles de producción de Línea 1 guarda los tiempos de trabajo, los descansos programados y los paros con el cálculo.",
+  "Las nuevas muestras adicionales de Línea 1 usan KG de forma predeterminada y muestran el peso en un recuadro.",
+  "Notas rápidas permite guardar y editar notas locales desde la calculadora."
  ],note:"VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN. Verifica los cálculos antes de usar.",close:"Continuar"}
 };
 let whatsNewPreviouslyFocused=null;
@@ -1563,7 +1572,7 @@ try{if(localStorage.getItem(RELEASE_KEY)!=='seen')showWhatsNew()}catch{showWhats
 
 // TEST build update discovery: version.json is fetched from the network, not local storage.
 // A build is advertised only after the hosting server returns a different build id.
-const LOCAL_TEST_BUILD='v2.5-test-build-55';
+const LOCAL_TEST_BUILD='v2.5-test-build-56';
 const updateCopy={
  en:{title:'Update Available',description:'A newer TEST build is available.',button:'Update Now',working:'Installing update…',retry:'Could not finish updating. Check your connection and try again.'},
  es:{title:'Actualización disponible',description:'Hay una versión más reciente de TEST.',button:'Actualizar ahora',working:'Instalando actualización…',retry:'No se pudo completar la actualización. Revisa tu conexión e inténtalo de nuevo.'}

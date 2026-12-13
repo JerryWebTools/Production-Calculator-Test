@@ -209,6 +209,10 @@ The user reported 33 of 33 Build 54 manual reviews completed. The local Build 55
 
 The candidate passed 278 existing regression scenarios including all 16 Phase 2.3 corrections, two Pack All display checks, ten Overpack checks, nine syntax checks, and the expanded Saved Orders browser suite. Local HTTPS Chromium verified bilingual What’s New, offline icon loading, and the fixed Quick Calculator keypad at desktop and mobile widths. The user approved release to TEST. All seven accents passed in both appearances, and the Build 54-to-55 PWA upgrade passed in English and Spanish with existing orders, drafts, preferences, and Formula Settings preserved. Build 55 physical iPhone review remains pending.
 
+## Build 56 Phase 3.1 follow-up
+
+Production Details reuses the existing Line 1 collapsible section and Quick Seed result-card hierarchy. It sits immediately above Pack All and begins collapsed. The sample change is limited to the outlined weight and the KG default on new rows. Quick Notes is a shared calculator utility, independent of saved calculations. Later lines keep their existing layouts and calculation behavior. See the [Build 56 checkpoint](PROJECT_MEMORY.md#build-56-line-1-candidate) for timing rules, persistence, privacy, verification, and the release gate.
+
 ## Original confirmed defects
 
 | Priority | Component and evidence | Recommended correction for authorization |

@@ -2,6 +2,13 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## 2026-12-12 — v2.5 TEST Build 56 Line 1 candidate
+
+- Outlined the Line 1 sample weight and set KG for new custom sample rows. Existing saved units and seed formulas are preserved.
+- Added optional Line 1 Production Details with Prep, Run, Cleandown, Downtime, and Production Results. Scheduled break overlap uses unrounded timestamps, including a 30-minute lunch assumption. Added a reversible decimal-hour override and preserved Production Details with the existing draft and saved calculations.
+- Added shared Quick Notes with local date and calculator context, edit and delete actions, and a privacy reminder. Notes remain independent of calculations and no data leaves the device.
+- Synchronized Build 56 identifiers, offline assets, and bilingual release notes. The 278 existing calculations, 26 production timing tests, both browser suites, and the seven-accent matrix in both appearances passed locally. TEST merge and deployment require approval. See the [Build 56 checkpoint](PROJECT_MEMORY.md#build-56-line-1-candidate) and [automated checks](README.md#automated-checks).
+
 ## 2026-12-12 — v2.5 TEST Build 55 Line 1 candidate
 
 - Saved Calculations retains complete inputs and recalculates on open. Duplicate IDs use the approved Quick Seed Replace/Cancel confirmation. Existing saved records, long IDs, and automatic names remain supported.
