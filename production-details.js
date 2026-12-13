@@ -37,7 +37,72 @@
     return `${hour % 12 || 12}:${String(minute).padStart(2,'0')} ${hour < 12 ? 'AM' : 'PM'}`;
   }
 
+  const minuteOf = value => {
+    const date = new Date(value);
+    return date.getHours() * 60 + date.getMinutes();
+  };
+
+  function clockOptions(text) {
+    const explicit = clock(text);
+    if (explicit) return {minutes:[explicit[0]*60 + explicit[1]], exact:true};
+    const input = text.trim();
+    const parts = /^(\d{1,2}):(\d{2})$/.exec(input);
+    if (!parts && !/^\d{1,4}$/.test(input)) return {minutes:[]};
+    const [h,m] = parts ? parts.slice(1).map(Number) :
+      input.length < 3 ? [Number(input),0] : [Number(input.slice(0,-2)),Number(input.slice(-2))];
+    if (h > 23 || m > 59) return {minutes:[]};
+    const exact = h === 0 || h > 12 || !parts && input.length === 4;
+    return exact ? {minutes:[h*60+m],exact} : {minutes:[h%12*60+m,(h%12+12)*60+m]};
+  }
+
+  function overnight(reference, minutes) {
+    return reference >= 18*60 && minutes <= 6*60;
+  }
+
+  function resolveTime(text, { today, anchor, fixedDay, runIntervals = [], downtime = false, additionalRun = false }) {
+    const {minutes,exact} = clockOptions(text);
+    if (!minutes.length) return {error:'invalidTime'};
+    const seen = new Map();
+    const day = fixedDay || (Number.isFinite(anchor) ? localDay(anchor) : today);
+    const choose = (date,minute) => ({date,time:displayClock(Math.floor(minute/60),minute%60)});
+    if (downtime && runIntervals.length) {
+      const runDays = new Set();
+      for (const [from,to] of runIntervals) {
+        for (let date = localDay(from); date <= localDay(to); date = nextDay(date)) runDays.add(date);
+      }
+      for (const date of fixedDay ? [fixedDay] : runDays) {
+        for (const minute of minutes) {
+          const at = dateAt(date,Math.floor(minute/60),minute%60);
+          if (runIntervals.some(([from,to])=>from<=at && at<=to) &&
+              (!Number.isFinite(anchor) || at>=anchor)) seen.set(at,choose(date,minute));
+        }
+      }
+      if (seen.size===1) return seen.values().next().value;
+      if (seen.size>1) return {error:new Set([...seen.values()].map(item=>item.date)).size>1?'ambiguousDate':'ambiguousTime'};
+      if (!fixedDay && !Number.isFinite(anchor) && runDays.size>1) return {error:'ambiguousDate'};
+      if (!fixedDay && !Number.isFinite(anchor) && runDays.size===1) {
+        return resolveTime(text,{today:runDays.values().next().value});
+      }
+    }
+
+    const reference = Number.isFinite(anchor) && (!fixedDay || fixedDay===localDay(anchor)) ? minuteOf(anchor) : null;
+    const contextual = reference === null ? [] : minutes.filter(minute =>
+      minute>=reference && minute-reference<=8*60 ||
+      !fixedDay && overnight(reference,minute) && minute+1440-reference<=8*60
+    );
+    const shift = minutes.filter(minute=>minute>=6*60 && minute<=14*60+30);
+    const [minute] = exact ? minutes : contextual.length===1 ? contextual :
+      shift.length===1 && (reference===null || shift[0]>=reference) ? shift : [];
+    if (minute===undefined || additionalRun && !exact && !fixedDay &&
+        shift.length===1 && minute!==shift[0] && shift[0]<reference) return {error:'ambiguousTime'};
+    if (!fixedDay && reference!==null && minute<reference) {
+      return overnight(reference,minute) ? choose(nextDay(day),minute) : {error:'ambiguousDate'};
+    }
+    return choose(day,minute);
+  }
+
   function stamp(entry) {
+    if (entry.error) return NaN;
     const parsed = clock(entry.time);
     if (!parsed) return NaN;
     // A Now capture retains the original seconds and the exact offset on DST transitions.
@@ -46,32 +111,8 @@
     return dateAt(entry.date, ...parsed);
   }
 
-  function updateDate(row, side, anchor) {
-    const entry = row[side];
-    entry.captured = null;
-    entry.timestamp = null;
-    if (entry.time && !entry.date) entry.date = anchor;
-    const finish = row.finish;
-    if (!finish.fixed && finish.time && row.start.date) {
-      const previousDate = finish.date;
-      finish.date = row.start.date;
-      const startStamp = stamp(row.start);
-      const finishClock = clock(finish.time);
-      if (finishClock && Number.isFinite(startStamp)) {
-        const start = new Date(startStamp);
-        if (finishClock[0]*60 + finishClock[1] < start.getHours()*60 + start.getMinutes()) {
-          finish.date = nextDay(row.start.date);
-        }
-      }
-      if (previousDate !== finish.date) {
-        finish.timestamp = null;
-        if (Number.isFinite(stamp(finish))) finish.timestamp = stamp(finish);
-      }
-    }
-    if (Number.isFinite(stamp(entry))) entry.timestamp = stamp(entry);
-  }
-
   function range(row) {
+    if (row.start.error || row.finish.error) return {error:row.start.error || row.finish.error};
     const start = stamp(row.start), finish = stamp(row.finish);
     if (row.start.time && !Number.isFinite(start) || row.finish.time && !Number.isFinite(finish)) {
       return {error:'invalidTime'};
@@ -138,7 +179,7 @@
     };
   }
 
-  const model = {empty, period, hours, localDay, nextDay, dateAt, clock, displayClock, stamp, updateDate, range, deduction, scheduled, calculate};
+  const model = {empty, period, hours, localDay, nextDay, dateAt, clock, displayClock, stamp, range, deduction, scheduled, calculate, resolveTime};
   if (typeof module === 'object' && module.exports) module.exports = model;
   if (typeof document !== 'object') return;
 
@@ -178,7 +219,9 @@
     formula:['Calculation Formula','Fórmula de cálculo'],
     formulaLabels:['Prep + Run + Cleandown − Breaks & Lunch','Preparación + Producción + Limpieza − Descansos y comida'],
     rounded:['Totals use unrounded times.','Los totales usan tiempos sin redondear.'],
-    invalidTime:['Enter a valid time using AM or PM.','Ingresa una hora válida con AM o PM.'],
+    invalidTime:['Enter a valid time, for example 630 or 1430.','Ingresa una hora válida, por ejemplo, 630 o 1430.'],
+    ambiguousTime:['Enter four-digit 24-hour time (0500 or 1700), or include AM or PM.','Ingresa cuatro dígitos en formato de 24 horas (0500 o 1700), o incluye AM o PM.'],
+    ambiguousDate:['Choose the date for this time.','Selecciona la fecha de esta hora.'],
     invalidOrder:['Finish must be on or after Start.','La finalización debe ser posterior o igual al inicio.'],
     outsideRun:['This event falls outside the recorded run time and is excluded.','Este evento queda fuera del tiempo de producción registrado y se excluye.'],
     overlap:['Prep, run periods, and cleandown cannot overlap.','La preparación, los periodos de producción y la limpieza no pueden superponerse.'],
@@ -189,27 +232,33 @@
     restore:['Use automatic deduction','Usar deducción automática']
   };
   let lang = 'en', data = empty(), persist = () => {};
+  const visibleDates = new WeakSet();
   const t = key => strings[key][lang === 'es' ? 1 : 0];
   const icon = name => window.ProdIcons.render(name);
   const groups = () => ({prep:[data.prep], run:data.run, clean:[data.clean], down:data.down});
   const hoursLabel = value => hours(value) + ' HR';
 
+  const examples = {prep:['6:00 AM','6:30 AM'],run:['6:30 AM','9:00 AM'],clean:['9:00 AM','10:30 AM'],down:['7:00 AM','7:15 AM']};
+
   function rowTemplate(kind, index, multiple) {
     const identified = multiple && (kind === 'run' || kind === 'down');
     const name = t(kind==='run'?'period':'event');
     const remove = `<button type="button" class="qsReset prodRemove" aria-label="${t('remove')} ${name} ${index+1}">${icon('trash-2')}</button>`;
-    const headings = identified ? `<strong>${name} ${index+1}</strong>${remove}` : kind==='down' ? remove : '';
+    const headings = identified ? `<strong>${name} ${index+1}</strong>${kind==='run'?remove:''}` : '';
     return `<div class="productionPeriod" data-stage="${kind}" data-period="${index}">
       <div class="productionPeriodHead" ${identified?'':'hidden'}>${headings}</div>
       <div class="productionTimeGrid">
         ${['start','finish'].map(side => `<div class="productionTimeField">
           <label for="prod-${kind}-${index}-${side}">${t(side)}</label>
-          <div class="productionTimeControl"><input id="prod-${kind}-${index}-${side}" data-time="${side}" autocomplete="off" spellcheck="false" placeholder="h:mm AM" maxlength="12"><button type="button" class="qsReset prodNow" data-now="${side}" aria-label="${t(side)} · ${t('now')}">${t('now')}</button></div>
+          <div class="productionTimeControl"><input id="prod-${kind}-${index}-${side}" data-time="${side}" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="${examples[kind][side==='start'?0:1]}" maxlength="12"><button type="button" class="qsReset prodNow" data-now="${side}" aria-label="${t(side)} · ${t('now')}">${t('now')}</button></div>
         </div>`).join('')}
         <div class="productionElapsed"><span>${t('elapsed')}</span><output class="productionOutput" aria-label="${t('elapsed')}">0.00</output></div>
       </div>
       <input class="prodComment" aria-label="${t('comment')}" placeholder="${t('comment')}" autocomplete="off">
-      <button type="button" class="qsReset prodDatesToggle" aria-expanded="false" hidden>${t('dates')}</button>
+      <div class="productionPeriodActions">
+        <button type="button" class="qsReset prodDatesToggle" aria-expanded="false">${t('dates')}</button>
+        ${kind==='down'?remove:''}
+      </div>
       <div class="productionDates" hidden>
         <label>${t('startDate')}<input type="date" data-day="start"></label>
         <label>${t('finishDate')}<input type="date" data-day="finish"></label>
@@ -261,6 +310,7 @@
       const row = getRow(el);
       for (const side of ['start','finish']) el.querySelector(`[data-time="${side}"]`).value = row[side].time;
       el.querySelector('.prodComment').value = row.comments;
+      if (visibleDates.has(row)) el.querySelector('.prodDatesToggle').setAttribute('aria-expanded','true');
     }
     refresh();
   }
@@ -287,14 +337,18 @@
       message.hidden = !detail.error;
       message.textContent = detail.error ? t(detail.error) : '';
       const dateToggle = el.querySelector('.prodDatesToggle');
-      const needed = row.start.date && row.finish.date && row.start.date !== row.finish.date ||
-        (stage === 'run' || stage === 'down') && data[stage].length > 1;
-      const showDates = needed || dateToggle.getAttribute('aria-expanded') === 'true';
-      dateToggle.hidden = needed || !(row.start.time || row.finish.time || showDates);
-      if (stage === 'down' && data.down.length === 1) {
-        el.querySelector('.productionPeriodHead').hidden = !(row.start.time || row.finish.time || row.comments);
+      const dates = el.querySelector('.productionDates');
+      const split = Boolean(row.start.date && row.finish.date && row.start.date!==row.finish.date);
+      const needsDate = String(split || row.start.error==='ambiguousDate' || row.finish.error==='ambiguousDate');
+      if (el.dataset.needsDate !== needsDate && needsDate==='true') {
+        dateToggle.setAttribute('aria-expanded','true');
+        visibleDates.add(row);
       }
-      el.querySelector('.productionDates').hidden = !showDates;
+      el.dataset.needsDate = needsDate;
+      dates.hidden = dateToggle.getAttribute('aria-expanded') !== 'true';
+      if (stage === 'down' && data.down.length === 1) {
+        el.querySelector('.prodRemove').hidden = !(row.start.time || row.finish.time || row.comments);
+      }
       for (const side of ['start','finish']) el.querySelector(`[data-day="${side}"]`).value = row[side].date;
     }
     find('#productionNet').textContent = result.net === null ? '—' : hoursLabel(result.net);
@@ -311,20 +365,54 @@
     return result;
   }
 
-  function anchorFor(el, side) {
-    const today = localDay(Date.now());
-    const rows = groups()[el.dataset.stage];
-    const current = getRow(el);
-    const previous = rows[Number(el.dataset.period)-1];
-    return side==='finish' && current.start.date || previous?.finish.date ||
-      (el.dataset.stage==='clean' && data.run.at(-1).finish.date) ||
-      (el.dataset.stage==='run' && data.prep.finish.date) ||
-      (el.dataset.stage==='down' && data.run[0].start.date) || today;
+  function contextFor(el, side) {
+    const {stage,period:index} = el.dataset;
+    const row = getRow(el);
+    const previous = groups()[stage][Number(index)-1];
+    const endOf = item => {
+      const finish = stamp(item.finish);
+      return Number.isFinite(finish) ? finish : stamp(item.start);
+    };
+    const lastRun = data.run.findLast(item=>Number.isFinite(endOf(item)));
+    const anchor = side==='finish' && row.start.time ? stamp(row.start) :
+      previous && stage==='run' ? endOf(previous) :
+      stage==='clean' && lastRun ? endOf(lastRun) :
+      stage==='run' ? endOf(data.prep) : NaN;
+    const runIntervals = stage==='down' ? union(data.run.flatMap(item=>{
+      const {interval} = range(item);
+      return interval ? [interval] : [];
+    })) : [];
+    return {today:row[side].date || localDay(Date.now()), anchor, fixedDay:row[side].fixed ? row[side].date : '',
+      runIntervals, downtime:stage==='down', additionalRun:stage==='run' && side==='start' && Number(index)>0};
   }
 
   function changed() {
     refresh();
     persist();
+  }
+
+  function completeTime(el, side, field, preserveDate = false) {
+    const entry = getRow(el)[side];
+    delete entry.error;
+    entry.captured = null;
+    entry.timestamp = null;
+    if (!entry.time.trim()) {
+      entry.time = '';
+      if (!entry.fixed) entry.date = '';
+    } else {
+      const context = contextFor(el,side);
+      if (preserveDate && entry.date) context.fixedDay = entry.date;
+      const result = resolveTime(entry.time,context);
+      if (result.error) entry.error = result.error;
+      else {
+        entry.date = result.date;
+        entry.time = result.time;
+        const at = stamp(entry);
+        entry.timestamp = Number.isFinite(at) ? at : null;
+      }
+    }
+    field.value = entry.time;
+    changed();
   }
 
   content.addEventListener('input', event => {
@@ -333,24 +421,28 @@
     if (!el) return;
     const row = getRow(el);
     if (target.matches('.prodComment')) { row.comments = target.value; changed(); return; }
-    const {time,day} = target.dataset;
-    const side = time || day;
-    if (time) row[side].time = target.value;
-    if (day) {
-      row[side].date = target.value;
-      row[side].fixed = Boolean(target.value);
+    const side = target.dataset.time;
+    if (side) {
+      row[side].time = target.value;
+      row[side].captured = null;
+      row[side].timestamp = null;
+      delete row[side].error;
+      persist();
     }
-    updateDate(row,side,anchorFor(el,side));
-    changed();
   });
 
   content.addEventListener('change', event => {
-    const side = event.target.dataset.time;
-    if (!side) return;
-    const entry = getRow(event.target.closest('.productionPeriod'))[side];
-    const parsed = clock(entry.time);
-    if (parsed) event.target.value = entry.time = displayClock(...parsed);
-    persist();
+    const field = event.target;
+    const {time,day} = field.dataset;
+    if (!time && !day) return;
+    const el = field.closest('.productionPeriod');
+    if (time) completeTime(el,time,field);
+    else {
+      const entry = getRow(el)[day];
+      entry.date = field.value;
+      entry.fixed = Boolean(field.value);
+      completeTime(el,day,el.querySelector(`[data-time="${day}"]`),true);
+    }
   });
 
   function toggleEdit(open) {
@@ -409,6 +501,8 @@
     }
     if (button.matches('.prodDatesToggle')) {
       const open = el.querySelector('.productionDates').hidden;
+      if (open) visibleDates.add(getRow(el));
+      else visibleDates.delete(getRow(el));
       button.setAttribute('aria-expanded', String(open));
       refresh();
       return;
@@ -419,7 +513,6 @@
       const now = new Date();
       const time = displayClock(now.getHours(),now.getMinutes());
       row[side] = {time, date:localDay(now), fixed:true, captured:+now};
-      if (side==='start' && !row.finish.fixed) updateDate(row,'finish',localDay(now));
       el.querySelector(`[data-time="${side}"]`).value = time;
       changed();
     }

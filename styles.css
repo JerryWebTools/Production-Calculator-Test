@@ -891,7 +891,7 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
 #calc.line1Layout .l1SampleCard{border:1px solid var(--accent-edge);background:rgba(0,0,0,.10);border-radius:14px;padding:12px}
 #calc.line1Layout .l1SampleHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 #calc.line1Layout .sample-row{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.9fr) auto;align-items:end;margin-bottom:8px}
-#calc.line1Layout .sample-row label,#calc.line1Layout .l1RowTotal{font-size:12px;color:var(--accent-ink);min-width:0}
+#calc.line1Layout .sample-row label,#calc.line1Layout .l1RowTotal{font-size:12px;font-weight:650;color:var(--accent-ink);min-width:0}
 #calc.line1Layout .l1RowTotal strong{display:block;font-size:13px;padding:12px 0;overflow-wrap:anywhere}
 #calc.line1Layout .l1SampleTotals{border-top:1px solid var(--accent-edge);margin-top:10px;color:var(--accent-ink)}
 #calc.line1Layout .l1Done{width:100%;margin-top:10px}
@@ -976,11 +976,11 @@ header.compactHeader.appNavigation #globalNav>button::first-letter{font-size:inh
  display:inline-flex;align-items:center;flex:none;white-space:nowrap;padding-inline:8px
 }
 
-/* Build 56 uses the existing Line 1 disclosure and result cards. */
+/* Line 1 sample output shares the surrounding input treatment. */
 #calc.line1Layout .l1SampleCard .sample-row .l1RowTotal strong{
  display:block;align-self:stretch;width:100%;line-height:42px;text-align:center;
  background:#0b172a;border:1px solid #243b63;border-radius:10px;color:#f8fafc;
- font-size:16px;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:-.04em
+ font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.04em
 }
 
 #productionDetails .productionBody{padding:0 10px 12px}
@@ -1002,11 +1002,17 @@ header.compactHeader.appNavigation #globalNav>button::first-letter{font-size:inh
 #calc #productionDetails .qsReset{border-color:var(--accent-edge);color:var(--accent-ink)}
 #productionDetails .productionOutput{display:grid;place-items:center;font-variant-numeric:tabular-nums;padding-inline:2px}
 #productionDetails .prodComment{width:100%;margin-top:6px}
-#calc #productionDetails .prodDatesToggle,#calc #productionDetails .productionAdd{margin-top:6px;font-size:12px;min-height:34px;padding:4px 7px}
-#productionDetails .productionDates{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}
+.productionPeriodActions{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px}
+#calc #productionDetails .prodDatesToggle{font-size:12px;min-height:32px;padding:2px 8px}
+#calc #productionDetails .productionAdd{margin-top:6px;font-size:12px;min-height:34px;padding:4px 7px}
+#productionDetails .productionDates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:5px}
 #productionDetails .productionDates label{display:block;margin:0;min-width:0;font-size:11px}
-#productionDetails .productionDates input{display:block;width:100%;min-width:0;color-scheme:dark}
-#calc #productionDetails .prodRemove{min-width:40px;min-height:38px;background:#b91c1c;color:#fff;padding:4px}
+#productionDetails .productionDates input{
+ display:block;width:100%;min-width:0;min-inline-size:0;max-inline-size:100%;font-size:16px;
+ min-height:36px;padding:3px 4px;color-scheme:dark
+}
+#productionDetails .productionDates input::-webkit-date-and-time-value{text-align:start;min-width:0}
+#calc #productionDetails .prodRemove{min-width:38px;min-height:32px;background:#b91c1c;color:#fff;padding:4px}
 #productionDetails .productionAggregate{margin-top:6px;font-size:13px;color:var(--accent-ink)}
 #productionDetails .productionError{
  margin:6px 0 0;padding:5px 7px;border:1px solid var(--accent-edge);border-radius:6px;
@@ -1045,29 +1051,50 @@ header.compactHeader.appNavigation #globalNav>button::first-letter{font-size:inh
  border:1px solid var(--accent-edge);border-radius:14px;
  background:var(--accent);color:var(--accent-ink);box-shadow:0 3px 12px #0004
 }
+html:has(#quickNotesLaunch:not([hidden])){scroll-padding-block-end:calc(64px + env(safe-area-inset-bottom))}
 @media(max-width:860px){
- html:has(#quickNotesLaunch:not([hidden])){overflow:hidden}
- body:has(#quickNotesLaunch:not([hidden])){
-  height:calc(100dvh - 54px - env(safe-area-inset-bottom));
-  overflow-y:auto;scroll-padding:10px
- }
- body.quick-active:has(#quickNotesLaunch:not([hidden])) .app{min-height:100%}
- #quickNotesLaunch{bottom:calc(5px + env(safe-area-inset-bottom));width:44px;height:44px}
+ #quickNotesLaunch{bottom:max(8px,env(safe-area-inset-bottom));width:44px;height:44px}
 }
 #quickNotesLaunch .appIcon{width:23px;height:23px}
+html:has(#quickNotes[open]){overflow:hidden}
 #quickNotes{
- width:min(440px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);
- overflow:auto;margin:auto;background:var(--panel);color:var(--fg);border:1px solid var(--edge)
+ position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;
+ overflow:auto;overscroll-behavior:contain;border:0;border-radius:0;
+ background:var(--panel);color:var(--fg);
+ padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+   max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))
 }
-#quickNotes::backdrop{background:#000a}
-#quickNotes textarea{
- box-sizing:border-box;width:100%;border:1px solid var(--edge);border-radius:10px;background:var(--input);
- color:var(--fg);font:inherit;font-size:16px;padding:8px;resize:vertical
+#quickNotes > *{width:min(100%,760px);margin-inline:auto}
+#quickNotes .sectionhead{margin-bottom:6px}
+#quickNotes .sectionhead h2{margin:0}
+.quickNotesToolbar{
+ display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;
+ width:min(100%,430px);margin:8px 0
 }
-#quickNotes .actions{margin-top:5px;gap:6px;justify-content:flex-end}
-#quickNotes .quickNotesList article,#quickNotes .quickNotesConfirm{min-width:0}
-.quickNotesList article,.quickNotesConfirm{border:1px solid var(--edge);border-radius:10px;margin:8px 0;padding:8px}
-.quickNotesList time{font-size:12px;color:var(--muted)}
-.quickNotesList p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
-#quickNotes button{min-height:42px}
+#quickNotes .quickNotesToolbar button{width:100%;min-height:36px;padding:3px}
+@media(max-width:365px){.quickNotesToolbar{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#quickNotes .quickNotesToolbar .appIcon{width:17px;height:17px}
+#quickNoteEditor{
+ min-height:clamp(150px,34dvh,320px);border:1px solid var(--edge);border-radius:10px;
+ background:var(--input);color:var(--fg);font:inherit;font-size:16px;padding:10px
+}
+#quickNoteEditor:empty::before{content:attr(data-placeholder);color:var(--muted);pointer-events:none}
+#quickNotes .actions{margin-top:6px;gap:6px;justify-content:flex-end}
+#quickNotes button{min-height:40px}
 #quickNotes .quickNoteDelete{background:#b91c1c;color:#fff}
+#quickNotesSavedTitle{margin-block:12px 5px;font-size:16px}
+.quickNotesList{max-height:45dvh;overflow:auto;overscroll-behavior:contain}
+.quickNotesList article,.quickNotesConfirm{border:1px solid var(--edge);border-radius:10px;margin-block:8px;padding:8px}
+.quickNotesList time{font-size:12px;color:var(--muted)}
+.quickNoteContent{overflow-wrap:anywhere;white-space:pre-wrap}
+.quickNoteContent h3{font-size:1.15em;margin:4px 0}
+.quickNoteContent :is(ul,ol){padding-inline-start:24px;margin:4px 0}
+.quickNoteContent mark{background:#facc15;color:#151515}
+.quickNoteContent ul[data-checklist]{list-style:none;padding-inline-start:2px}
+.quickNoteContent ul[data-checklist]>li{min-height:30px;padding-inline-start:30px;position:relative}
+#quickNotes .quickNoteCheck{
+ position:absolute;inset:1px auto auto 0;width:23px;min-height:23px;padding:0;
+ border-color:var(--accent);background:var(--input);color:var(--fg);border-radius:5px
+}
+#quickNotes .quickNoteCheck[aria-checked="true"]{background:var(--accent);color:var(--accent-ink)}
+.quickNoteCheck[aria-checked="true"]::after{content:"✓"}

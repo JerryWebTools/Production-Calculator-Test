@@ -1,6 +1,6 @@
 # Production Calculator TEST
 
-This repository is the TEST workspace for the browser-based seed production calculators. This revision is the local **v2.5 TEST Build 56** candidate. GitHub Pages last deployed Build 55. The published version is identified by the TEST site’s version file. [Source version](version.json) · [Published version](https://jerrywebtools.github.io/Production-Calculator-Test/version.json) · [Build 56 checkpoint](PROJECT_MEMORY.md#build-56-line-1-candidate)
+This repository is the TEST workspace for the browser-based seed production calculators. This revision is the local **v2.5 TEST Build 57** candidate. GitHub Pages last deployed Build 56. The published version is identified by the TEST site’s version file. [Source version](version.json) · [Published version](https://jerrywebtools.github.io/Production-Calculator-Test/version.json) · [Build 57 checkpoint](PROJECT_MEMORY.md#build-57-line-1-candidate)
 
 ## Documentation index
 
@@ -39,7 +39,7 @@ Run these commands from the repository root with Node.js 22. GitHub Actions runs
 
 Run `python tests/saved-order-confirmation.py` for the local Saved Orders browser regression. It uses Python Playwright and Chromium, serves the checkout on loopback, and exercises both calculators in English and Spanish at desktop and mobile sizes. It also checks Line 1 input restoration, case-insensitive duplicate confirmation, legacy records, long identifiers, and automatic identifiers at 320 px. Use `--chromium` to supply a browser path and `--screenshots` to save optional review images. [Browser test](tests/saved-order-confirmation.py)
 
-Run `python tests/production-details-browser.py --chromium /usr/bin/chromium` to check the Build 56 layout matrix, persistent-profile offline reopen, existing saved records, and Quick Notes. This suite uses Playwright and OpenSSL for local HTTPS. Use `--screenshots PATH` for review captures.
+Run `python tests/production-details-browser.py --chromium /usr/bin/chromium` to check the Build 57 layout matrix, persistent-profile offline reopen, existing saved records, numeric time entry, rich Quick Notes, and the Build 56-to-57 upgrade. The upgrade check reads the published Build 56 revision from Git. This suite uses Playwright and OpenSSL for local HTTPS. Use `--screenshots PATH` for review captures.
 
 Phase 2.1 passed all three application syntax checks and all 29 reported regression scenarios locally with Node.js 22. GitHub Actions also passed the post-merge push run for PR #13 at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`. Scenario counts include overlapping Bulk cases. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)
 
