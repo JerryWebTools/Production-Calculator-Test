@@ -24,6 +24,8 @@ jobs:
           node --check app.js
           node --check brain.js
           node --check icons.js
+          node --check production-details.js
+          node --check quick-notes.js
           node --check sw.js
       - name: Check Bulk mathematical regression
         run: node tests/bulk-regression.js
@@ -35,3 +37,5 @@ jobs:
         run: node tests/quick-seed-calculations.js
       - name: Check production-line calculation regressions
         run: node tests/production-line-calculations.js
+      - name: Check Production Details time calculations
+        run: node tests/production-details.js

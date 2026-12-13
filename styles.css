@@ -975,3 +975,99 @@ header.compactHeader.appNavigation #globalNav>button::first-letter{font-size:inh
 #calc.line1Layout .l1SampleHead #addSample{
  display:inline-flex;align-items:center;flex:none;white-space:nowrap;padding-inline:8px
 }
+
+/* Build 56 uses the existing Line 1 disclosure and result cards. */
+#calc.line1Layout .l1SampleCard .sample-row .l1RowTotal strong{
+ display:block;align-self:stretch;width:100%;line-height:42px;text-align:center;
+ background:#0b172a;border:1px solid #243b63;border-radius:10px;color:#f8fafc;
+ font-size:16px;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:-.04em
+}
+
+#productionDetails .productionBody{padding:0 10px 12px}
+#productionDetails .productionStage{border-bottom:1px solid var(--accent-edge);padding:12px 0}
+#productionDetails :is(.productionStage,.productionResults)>h3{margin:0 0 4px;font-size:16px}
+#productionDetails .productionStage>p{margin:0 0 8px;font-size:13px;color:var(--accent-muted)}
+.productionPeriod+.productionPeriod{margin-top:8px;padding-top:8px;border-top:1px solid var(--accent-edge)}
+.productionPeriodHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:13px}
+.productionTimeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(52px,.56fr);gap:4px;align-items:end}
+.productionTimeGrid label,.productionElapsed>span{display:block;margin:0 0 4px;font-size:11px;font-weight:700;color:var(--accent-ink)}
+.productionTimeControl{display:flex;gap:3px}
+#productionDetails :is(input,.productionOutput){
+ margin:0;min-width:0;border:1px solid #364b69;border-radius:8px;background:#0b172a;color:#f8fafc;
+ min-height:42px;font-size:16px;padding:7px 6px;box-shadow:none
+}
+#productionDetails input::placeholder{color:#a5b4ca}
+#productionDetails .productionTimeControl input{flex:1;width:0;padding-inline:2px;font-family:Arial,sans-serif;letter-spacing:-.05em}
+#calc #productionDetails .prodNow{flex:none;min-height:42px;min-width:36px;padding:0 3px;font-size:11px}
+#calc #productionDetails .qsReset{border-color:var(--accent-edge);color:var(--accent-ink)}
+#productionDetails .productionOutput{display:grid;place-items:center;font-variant-numeric:tabular-nums;padding-inline:2px}
+#productionDetails .prodComment{width:100%;margin-top:6px}
+#calc #productionDetails .prodDatesToggle,#calc #productionDetails .productionAdd{margin-top:6px;font-size:12px;min-height:34px;padding:4px 7px}
+#productionDetails .productionDates{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}
+#productionDetails .productionDates label{display:block;margin:0;min-width:0;font-size:11px}
+#productionDetails .productionDates input{display:block;width:100%;min-width:0;color-scheme:dark}
+#calc #productionDetails .prodRemove{min-width:40px;min-height:38px;background:#b91c1c;color:#fff;padding:4px}
+#productionDetails .productionAggregate{margin-top:6px;font-size:13px;color:var(--accent-ink)}
+#productionDetails .productionError{
+ margin:6px 0 0;padding:5px 7px;border:1px solid var(--accent-edge);border-radius:6px;
+ color:var(--accent-ink);font-size:12px;font-weight:700
+}
+#productionDetails .productionResults{margin-top:12px}
+#productionDetails .productionResults .qsTotalCard{padding:11px}
+#productionDetails .productionResults .l1FormulaBox{white-space:normal}
+#productionDetails .productionResultPair{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left;font-size:13px}
+#productionDetails .productionResultPair>div{min-width:0}
+#productionDetails .productionResultPair .qsTotalNumber{margin:4px 0 0;white-space:nowrap;font-size:clamp(20px,6vw,38px)}
+#productionDetails .productionDeduction{text-align:right}
+#productionDetails .productionDeductionRow{display:flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap}
+#productionDetails #productionBreaks{font-size:16px}
+#calc #productionDetails #productionEdit{min-height:34px;font-size:12px;padding:3px 6px}
+#productionDetails #productionBreakStatus{display:block;line-height:1.25}
+#productionDetails .productionBreakForm{margin:8px 0}
+#productionDetails .productionBreakForm label{display:block;font-size:12px}
+#productionDetails .productionBreakForm .actions{gap:5px;margin-top:6px;flex-wrap:wrap}
+#calc #productionDetails .productionBreakForm .qsReset{font-size:12px;min-height:36px;padding:4px 7px}
+#productionDetails .qsSmallCards{gap:7px;margin-top:7px}
+#productionDetails .qsSmallCard{padding:8px}
+#productionDetails .qsSmallNumber{font-size:19px;margin:3px 0 0}
+@media(max-width:360px){
+ #productionDetails .productionBody{padding-inline:3px}
+ #productionDetails .productionTimeGrid{grid-template-columns:repeat(2,minmax(0,1fr)) 42px;gap:2px}
+ #productionDetails .productionTimeControl{gap:2px}
+ #productionDetails .productionTimeControl input{padding-inline:1px}
+ #calc #productionDetails .prodNow{min-width:34px;padding-inline:2px}
+ #calc.line1Layout .l1SampleCard .sample-row .l1RowTotal strong{letter-spacing:-.075em}
+}
+
+#quickNotesLaunch{
+ position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;
+ z-index:50;width:48px;height:48px;display:grid;place-items:center;padding:0;
+ border:1px solid var(--accent-edge);border-radius:14px;
+ background:var(--accent);color:var(--accent-ink);box-shadow:0 3px 12px #0004
+}
+@media(max-width:860px){
+ html:has(#quickNotesLaunch:not([hidden])){overflow:hidden}
+ body:has(#quickNotesLaunch:not([hidden])){
+  height:calc(100dvh - 54px - env(safe-area-inset-bottom));
+  overflow-y:auto;scroll-padding:10px
+ }
+ body.quick-active:has(#quickNotesLaunch:not([hidden])) .app{min-height:100%}
+ #quickNotesLaunch{bottom:calc(5px + env(safe-area-inset-bottom));width:44px;height:44px}
+}
+#quickNotesLaunch .appIcon{width:23px;height:23px}
+#quickNotes{
+ width:min(440px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);
+ overflow:auto;margin:auto;background:var(--panel);color:var(--fg);border:1px solid var(--edge)
+}
+#quickNotes::backdrop{background:#000a}
+#quickNotes textarea{
+ box-sizing:border-box;width:100%;border:1px solid var(--edge);border-radius:10px;background:var(--input);
+ color:var(--fg);font:inherit;font-size:16px;padding:8px;resize:vertical
+}
+#quickNotes .actions{margin-top:5px;gap:6px;justify-content:flex-end}
+#quickNotes .quickNotesList article,#quickNotes .quickNotesConfirm{min-width:0}
+.quickNotesList article,.quickNotesConfirm{border:1px solid var(--edge);border-radius:10px;margin:8px 0;padding:8px}
+.quickNotesList time{font-size:12px;color:var(--muted)}
+.quickNotesList p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+#quickNotes button{min-height:42px}
+#quickNotes .quickNoteDelete{background:#b91c1c;color:#fff}
