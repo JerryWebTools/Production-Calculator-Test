@@ -213,6 +213,10 @@ The candidate passed 278 existing regression scenarios including all 16 Phase 2.
 
 Production Details reuses the existing Line 1 collapsible section and Quick Seed result-card hierarchy. It sits immediately above Pack All and begins collapsed. The sample change is limited to the outlined weight and the KG default on new rows. Quick Notes is a shared calculator utility, independent of saved calculations. Later lines keep their existing layouts and calculation behavior. See the [Build 56 checkpoint](PROJECT_MEMORY.md#build-56-line-1-candidate) for timing rules, persistence, privacy, verification, and the release gate.
 
+## Build 57 iPhone follow-up
+
+The user reported 19 completed Build 56 manual checks. Build 57 addresses the reported typography, floating-button space, numeric time and editable date entry, compact downtime, and Quick Notes workflows. Production Details retains the approved placement and Results layout. The Line 1 timing changes cover entry and date resolution. The Quick Notes interface is shared wherever the existing button was available. [Build 57 checkpoint](PROJECT_MEMORY.md#build-57-line-1-candidate)
+
 ## Original confirmed defects
 
 | Priority | Component and evidence | Recommended correction for authorization |

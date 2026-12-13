@@ -2,6 +2,13 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## 2026-12-13 — v2.5 TEST Build 57 Line 1 candidate
+
+- Matched the Custom Samples weight label and outlined value to the other fields, retaining KG as the default for new rows.
+- Added compact, editable date controls and smart numeric time entry with stage placeholders, contextual AM/PM and date inference, and explicit handling for ambiguous entries. Existing elapsed-time, break, and downtime calculations are preserved.
+- Updated shared Quick Notes to a full-screen local editor with formatting and persistent checklists. Preserved existing plain-text notes, the floating accent button, and calculator position.
+- Updated offline cache and bilingual What's New markers. The 278 existing regression scenarios, 34 timing tests, both browser suites, and bilingual Build 56-to-57 upgrade passed locally. See the [Build 57 checkpoint](PROJECT_MEMORY.md#build-57-line-1-candidate).
+
 ## 2026-12-12 — v2.5 TEST Build 56 Line 1 candidate
 
 - Outlined the Line 1 sample weight and set KG for new custom sample rows. Existing saved units and seed formulas are preserved.

@@ -9,10 +9,6 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const validPositive=x=>Number.isFinite(x)&&x>0;
 const icon=name=>window.ProdIcons.render(name);
 const persist=(key,obj)=>{try{localStorage.setItem(key,JSON.stringify(obj));return true}catch{alert(key===SAVED_KEY&&line==='1'&&prefs.language==='es'?'No se pudo guardar. Revisa el almacenamiento.':'Unable to save on this device. Check browser storage settings.');return false}};
-function scrollPageTop(){
- const mobileDock=window.matchMedia?.('(max-width:860px)').matches&&document.body?.matches('body:has(#quickNotesLaunch:not([hidden]))');
- (mobileDock?document.body:window).scrollTo({top:0,behavior:'smooth'});
-}
 function show(view){
  if(typeof quickFloatOrigin!=='undefined'&&quickFloatOrigin)closeQuickFloat();
  ['home','modeScreen','coming','bulkCalc','calc','settings','saved','quick','quickSeed','boxSplit','preferences','brain'].forEach(id=>$(id).hidden=id!==view);
@@ -20,7 +16,12 @@ function show(view){
  const isHome=view==='home';
  header.dataset.view=view;
  globalThis.ProdDetails?.setVisible(view==='calc'&&line==='1');
- globalThis.QuickNotes?.setContext(view,line);
+ globalThis.QuickNotes?.setContext(view,line,()=>{
+  if(view==='quickSeed')return qsOperation;
+  if(view==='bulkCalc'||line==='leg'||line==='standalone')return 'pack';
+  if(view==='calc'||view==='settings'||view==='preferences')return mode==='pack'?'both':mode==='treat'?'treat':null;
+  return null;
+ });
  header.classList.toggle('insideView',!isHome);
  $('globalNav').hidden=view==='brain';
  $('back').hidden=isHome;
@@ -503,7 +504,7 @@ function load(r){
  if(r.line==='1')globalThis.ProdDetails?.restore(r.production);
  calculate();
  if(line==='1'&&typeof translateUI==='function')translateUI();
- scrollPageTop();
+ window.scrollTo({top:0,behavior:'smooth'});
 }
 
 const formulaSettingsCropsEs={
@@ -607,7 +608,7 @@ function quickT(v){return prefs.language==='es'?(translations[v]||v):v;}
 Object.assign(translations,{'Home':'Inicio','Reset':'Restablecer','Line 1 · Treat Only':'Línea 1 · Solo tratamiento','Saved on this browser/device. Not synchronized between devices.':'Guardado únicamente en este dispositivo.'});
 function translateReleaseShortcuts(spanish){
  for(const id of ['whatsNewPrefs','whatsNewOpen']){
-  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 56':" What's New · v2.5 TEST · Build 56";
+  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 57':" What's New · v2.5 TEST · Build 57";
  }
 }
 function translateLine1Inputs(spanish){
@@ -1154,7 +1155,7 @@ function qsRenderOrders(){
    qsDraftFields.forEach(id=>{$(id).value=typeof order.fields?.[id]==='string'?order.fields[id]:''});
    $('qsUnit').value=['KS','MS','KG','LB'].includes(order.unit)?order.unit:'KS';
    qsOperation=['treat','both','pack'].includes(order.operation)?order.operation:'both';
-   $('qsOrderName').value=order.name;renderQuickSeed();qsSavedMessage('Order loaded.','Orden cargada.');scrollPageTop();
+   $('qsOrderName').value=order.name;renderQuickSeed();qsSavedMessage('Order loaded.','Orden cargada.');window.scrollTo({top:0,behavior:'smooth'});
   };
   const del=document.createElement('button');del.type='button';del.className='qsDeleteOrder';del.setAttribute('aria-label',es?'Eliminar orden':'Delete order');del.title=es?'Eliminar orden':'Delete order';del.innerHTML=icon('trash-2');del.onclick=async()=>{
    if(!await qsConfirmSavedAction('delete',order.name))return;
@@ -1177,7 +1178,7 @@ $('qsQuickShortcut').onclick=()=>openQuick('quickSeed');
 restoreQuickSeedDraft();
 function openQuickSeed(){
  show('quickSeed');title('Quick Seed Calculator','Manual seed and bag weight calculation');
- renderQuickSeed();translateUI();qsRenderOrders();scrollPageTop();
+ renderQuickSeed();translateUI();qsRenderOrders();window.scrollTo({top:0,behavior:'smooth'});
 }
 // Use the validated decimal text for decisions at whole-KG and whole-bag boundaries.
 function qsDecimalFraction(value){
@@ -1489,17 +1490,17 @@ $('samplesToggle').onclick=()=>{$('samplesBody').hidden=!$('samplesBody').hidden
 ['crop','seedType','condition','packSize','packUnit','pc','regular','tare'].forEach(id=>$(id).addEventListener('input',calculate));$('ea').addEventListener('input',()=>{extraManual=false;calculate();});$('tareUnit').addEventListener('change',changeTareUnit);$('tareUnit').dataset.previous='KG';home();
 // TEST release notes: each TEST build has its own seen key.
 // Increment the build and update the notes with every future TEST release.
-const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-56';
+const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-57';
 const releaseNotes={
- en:{title:"What's New · TEST Build 56",items:[
-  "Line 1 Production Details records work times, scheduled breaks, and downtime with the calculation.",
-  "New Line 1 custom samples default to KG and show weight in an outlined box.",
-  "Quick Notes lets you save and edit local notes from the calculator."
+ en:{title:"What's New · TEST Build 57",items:[
+  "Line 1 Production Details accepts numeric time entry, suggests dates from the work sequence, and asks for clarification when needed.",
+  "Line 1 Custom Samples matches the weight box and label to the other sample fields.",
+  "Quick Notes opens full screen with formatting and interactive checklists. Existing notes stay on this device."
  ],note:"TEST VERSION — NOT FOR PRODUCTION. Verify calculations before use.",close:"Continue"},
- es:{title:"Novedades · TEST Build 56",items:[
-  "Detalles de producción de Línea 1 guarda los tiempos de trabajo, los descansos programados y los paros con el cálculo.",
-  "Las nuevas muestras adicionales de Línea 1 usan KG de forma predeterminada y muestran el peso en un recuadro.",
-  "Notas rápidas permite guardar y editar notas locales desde la calculadora."
+ es:{title:"Novedades · TEST Build 57",items:[
+  "Detalles de producción de Línea 1 acepta horas con el teclado numérico, sugiere fechas según la secuencia de trabajo y pide aclaraciones cuando es necesario.",
+  "En Muestras adicionales de Línea 1, el recuadro y la etiqueta del peso coinciden con los demás campos.",
+  "Notas rápidas se abre en pantalla completa con formato y listas de verificación interactivas. Las notas existentes se conservan en este dispositivo."
  ],note:"VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN. Verifica los cálculos antes de usar.",close:"Continuar"}
 };
 let whatsNewPreviouslyFocused=null;
@@ -1572,7 +1573,7 @@ try{if(localStorage.getItem(RELEASE_KEY)!=='seen')showWhatsNew()}catch{showWhats
 
 // TEST build update discovery: version.json is fetched from the network, not local storage.
 // A build is advertised only after the hosting server returns a different build id.
-const LOCAL_TEST_BUILD='v2.5-test-build-56';
+const LOCAL_TEST_BUILD='v2.5-test-build-57';
 const updateCopy={
  en:{title:'Update Available',description:'A newer TEST build is available.',button:'Update Now',working:'Installing update…',retry:'Could not finish updating. Check your connection and try again.'},
  es:{title:'Actualización disponible',description:'Hay una versión más reciente de TEST.',button:'Actualizar ahora',working:'Instalando actualización…',retry:'No se pudo completar la actualización. Revisa tu conexión e inténtalo de nuevo.'}
