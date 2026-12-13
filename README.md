@@ -1,6 +1,6 @@
 # Production Calculator TEST
 
-This repository is the TEST workspace for the browser-based seed production calculators. The deployed TEST release remains **v2.5 TEST Build 53**. The local version is the **Build 54 Line 1 release candidate**, approved for TEST deployment through the release pull request. [Version](version.json) · [Build 54 checkpoint](PROJECT_MEMORY.md#build-54-line-1-release-candidate)
+This repository is the TEST workspace for the browser-based seed production calculators. This revision is **v2.5 TEST Build 55**, approved for TEST publication through the release pull request. The published version is identified by the TEST site’s version file. [Source version](version.json) · [Published version](https://jerrywebtools.github.io/Production-Calculator-Test/version.json) · [Build 55 checkpoint](PROJECT_MEMORY.md#build-55-line-1-candidate)
 
 ## Documentation index
 
@@ -27,6 +27,7 @@ Run these commands from the repository root with Node.js 22. GitHub Actions runs
 | --- | --- | --- |
 | `node --check app.js` | Application JavaScript syntax | Yes |
 | `node --check brain.js` | Arcade JavaScript syntax | Yes |
+| `node --check icons.js` | Shared Lucide SVG registry syntax | Yes |
 | `node --check sw.js` | Service worker JavaScript syntax | Yes |
 | `node tests/bulk-regression.js` | Five representative Bulk math cases in a standalone formula implementation | Yes |
 | `node tests/bulk-app-integration.js` | Eleven Bulk scenarios using extracted app logic and mocked controls | Yes |
@@ -34,7 +35,7 @@ Run these commands from the repository root with Node.js 22. GitHub Actions runs
 | `node tests/quick-seed-calculations.js` | Fifty-one Quick Seed scenarios using actual app calculation and formatting code with mocked controls | Yes |
 | `node tests/production-line-calculations.js` | 198 production-line scenarios for Line 1, Line 3, Line 4, Legacy Line and Standalone using actual calculation and input handlers with mocked controls | Added for Phase 2.3 |
 
-Run `python tests/saved-order-confirmation.py` for the local Saved Orders browser regression. It uses Python Playwright and Chromium, serves the checkout on loopback, and exercises both calculators in English and Spanish at desktop and mobile sizes. Use `--chromium` to supply a browser path and `--screenshots` to save optional review images. [Browser test](tests/saved-order-confirmation.py)
+Run `python tests/saved-order-confirmation.py` for the local Saved Orders browser regression. It uses Python Playwright and Chromium, serves the checkout on loopback, and exercises both calculators in English and Spanish at desktop and mobile sizes. It also checks Line 1 input restoration, case-insensitive duplicate confirmation, legacy records, long identifiers, and automatic identifiers at 320 px. Use `--chromium` to supply a browser path and `--screenshots` to save optional review images. [Browser test](tests/saved-order-confirmation.py)
 
 Phase 2.1 passed all three application syntax checks and all 29 reported regression scenarios locally with Node.js 22. GitHub Actions also passed the post-merge push run for PR #13 at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`. Scenario counts include overlapping Bulk cases. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)
 

@@ -2,9 +2,9 @@
 
 ## Current decision and verification status
 
-The deployed TEST release remains v2.5 TEST Build 53 on `main` at `2e91af6e165c6fed32db50ee559af40aa296a9c6`. The user confirmed that update on a physical iPhone. The working tree contains the local [Build 54 Line 1 candidate](#build-54-line-1-release-candidate), approved for TEST deployment through the release pull request. Use the [changelog](CHANGELOG.md) for implementation evidence and [AGENTS.md](AGENTS.md) for approval and release controls.
+The deployed TEST release is v2.5 Build 54 at `f76811096e8767db13a4a73b27745e2dd50d5a26`. The user reported 33 of 33 Build 54 manual reviews complete. The user approved Build 55 for TEST release through a pull request. Use the [Build 55 checkpoint](#build-55-line-1-candidate) and [AGENTS.md](AGENTS.md) for verification and release approval.
 
-| Status | Current record |
+| Status | Build 54 decisions and longer-running items |
 | --- | --- |
 | Approved decisions | Quick Seed is the approved visual and functional reference. Build 35 records its visual checkpoint, and Build 38 records approval of seven accents in Light and Dark, including dark text on Yellow accent surfaces. Build 51 records approval of the shared Pack All formula for Line 1 and Quick Seed. The approval covers the formula. Line 1 visual and functional acceptance is pending. See the checkpoints below and the [design system](DESIGN_SYSTEM.md). |
 | Provisional | Line 1 Peas/Beans regular sample defaults to 5 KG in the candidate. User confirmation remains open. |
@@ -32,6 +32,15 @@ Quick Seed Calculator is the approved design reference. Complete one calculator 
 4. Obtain final user approval for the current calculator before advancing. Keep LIVE untouched.
 
 Phase 2.3 manual verification is suspended while the design-first workflow is in effect. The recorded regression and browser evidence remains available. [Design system](DESIGN_SYSTEM.md)
+
+### Build 55 Line 1 candidate
+
+- Saved Calculations restores the entered inputs and recalculates through the existing calculation path. Line 1 inherits Quick Seed’s approved case-insensitive Replace/Cancel pattern within each line. Auto-generated IDs skip occupied names. Existing records and storage keys remain compatible.
+- Custom Samples uses a balanced Line 1 row with a single-line weight and the approved Add Sample and Agregar muestra labels. The approved Spanish terms are **Sobreempaque** and **Sobreempaque personalizado**. Formula Settings retains Overpack for compatibility.
+- Shared navigation uses Refresh, Operations, and Settings on Home and Back, Home, and Settings in calculators. Operations is disabled. The shared SVG registry uses Lucide line icons, including Save and Trash 2. The active calculator remains Line 1.
+- All 278 existing scenarios passed locally, including all 16 Phase 2.3 corrections. The two Pack All display checks, ten Overpack checks, nine syntax checks, and expanded Saved Orders browser checks passed. Chromium covered English and Spanish at desktop and mobile widths, including the 320 px Saved Orders cases and targeted navigation and Custom Samples checks at 320, 390, and 440 px. A loopback HTTPS check verified bilingual release notes, offline SVG and navigation, and the fixed Quick Calculator keypad in English Dark and Spanish Light.
+- All seven accents passed in both appearances in Chromium. The checks covered navigation, SVGs, Settings, Saved Orders confirmation, and the custom Overpack label. A loopback HTTPS update from the deployed Build 54 commit to Build 55 passed at 390 px in English Dark and 440 px in Spanish Light. Both runs confirmed the update prompt, bilingual release notes, replacement of the Build 54 cache, offline launch and Pack All, and preservation of Line 1 and Quick Seed orders and drafts, formula settings, and preferences.
+- Build 55 metadata, cache, and What's New are synchronized in both languages. The user approved the commit, pull request, merge after passing checks, and deployment to TEST. Verify GitHub Pages and the hosted build as part of the release. Physical iPhone verification and final Line 1 acceptance remain pending. PC remains the official seed-count input.
 
 ### Pending verification
 
@@ -100,6 +109,8 @@ PR #15 merged into TEST `main` at `2e91af6e165c6fed32db50ee559af40aa296a9c6`. Th
 The local candidate contains Corrections 01–06 and 08–14. It uses build ID `v2.5-test-build-54`, release-notes key `production-calculator-whats-new-v2.5-test-build-54`, asset revision `79-test-line1-build54`, and service worker cache `production-calculator-v25-test-build-54-line1-v1`. The user approved Build 54 for TEST deployment through the release pull request. Line 1 remains the only active calculator.
 
 Local loopback HTTPS Chromium verified the Build 53-to-54 update, bilingual notes, replacement of the old cache, preservation of storage, and an offline Line 1 Pack All calculation. Prior visual and interaction evidence was reused. The 278 existing scenarios, two Pack All display checks, ten Overpack checks, eight syntax checks, and Saved Orders browser suite passed. The user authorized TEST deployment and kept physical iPhone verification and final Line 1 acceptance as separate gates. Physical iPhone design and manual functional verification, hosted update behavior, and final Line 1 approval remain open. [Release readiness](LINE_1_AUDIT.md#build-54-release-readiness)
+
+TEST release commit `cb5374a09e791d3cf6faf0aea0de067be1dacd26` passed pull request CI. After merging, TEST `main` passed CI and GitHub Pages reported a successful deployment of `f76811096e8767db13a4a73b27745e2dd50d5a26`. The deployed source revision matches the reviewed release tree. The cloud environment denied access to the TEST hostname, so direct hosted identifiers, cache replacement, bilingual What's New, and Line 1 browser checks remain unverified. [Release PR](https://github.com/JerryWebTools/Production-Calculator-Test/pull/16) · [Main CI](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48947979981) · [Pages deployment](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48947978342) · [TEST site](https://jerrywebtools.github.io/Production-Calculator-Test/)
 
 ### Pending operator formula and SAP label investigation
 

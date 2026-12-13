@@ -101,62 +101,6 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
   #calc .saveRow input {min-width:0}
 }
 
-/* v2.3 iPhone approved: two-row header only inside the app, not Home or desktop. */
-@media (max-width: 599px) {
-  .compactHeader.insideView .compactHeaderLine {
-    display:grid;
-    grid-template-columns:minmax(0,1fr) auto;
-    column-gap:10px;
-    row-gap:12px;
-    align-items:center;
-  }
-  .compactHeader.insideView .headerTitle {
-    grid-column:1 / -1;
-    grid-row:1;
-    order:unset;
-    width:100%;
-    text-align:center;
-    min-width:0;
-  }
-  .compactHeader.insideView .headerTitle h1 {
-    font-size:clamp(21px,5.8vw,27px);
-    font-weight:800;
-    letter-spacing:-.025em;
-    line-height:1.2;
-    margin:4px 0;
-    white-space:nowrap;
-    overflow:visible;
-  }
-  .compactHeader.insideView .globalNav {
-    grid-column:1;
-    grid-row:2;
-    order:unset;
-    display:flex;
-    justify-content:stretch;
-    gap:9px;
-    min-width:0;
-  }
-  .compactHeader.insideView .globalNav .navBack {
-    flex:1 1 0;
-    min-width:0;
-    min-height:52px;
-    padding:12px 14px!important;
-    font-size:16px!important;
-    border-radius:12px!important;
-  }
-  .compactHeader.insideView #settingsBtn {
-    grid-column:2;
-    grid-row:2;
-    order:unset;
-    min-width:54px;
-    min-height:52px;
-    padding:12px!important;
-    border-radius:12px;
-    font-size:0;
-  }
-  .compactHeader.insideView #settingsBtn::first-letter {font-size:20px}
-}
-
 /* Consolidated v2.3: independent, fixed-height mobile calculator. Desktop remains compact. */
 #quick {position:relative}
 #quick .quickMain{display:flex;flex-direction:column;gap:9px}
@@ -263,115 +207,8 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
 /* TEST-only appearance: never include in production builds */
 .testEnvironmentBanner{background:#f6b82e;color:#191508;text-align:center;font-size:clamp(12px,2.5vw,17px);font-weight:900;letter-spacing:.06em;padding:10px 8px;border-radius:12px;margin-bottom:12px;border:2px solid #ffdf75;box-shadow:0 2px 12px #0003}
 
-/* v2.5 TEST home screen cleanup; does not alter calculator/result layout. */
-.compactHeader .headerActions{display:flex;gap:7px;align-items:center;flex:0 0 auto;order:2}
-.compactHeader .headerActions #settingsBtn{order:initial}
-.compactHeader #homeRefreshBtn{min-height:42px;border:2px solid var(--accent);background:var(--panel);color:var(--fg);font-size:13px;font-weight:750;border-radius:10px;padding:8px 12px}
 #brainSecretTrigger{cursor:default;user-select:none;touch-action:manipulation}
 #brainSecretTrigger:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(max-width:520px){
- .compactHeader .headerActions{gap:4px}
- .compactHeader #homeRefreshBtn{min-height:40px;padding:7px 7px;font-size:11px}
- .compactHeader .headerTitle h1{font-size:clamp(12px,3.4vw,16px)}
-}
-
-/* v2.5 TEST: center the Home title relative to the entire page, not the buttons.
-   Keep the approved inside-calculator header unchanged. */
-@media (min-width: 700px) {
-  .compactHeader:not(.insideView) .compactHeaderLine {
-    display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;
-  }
-  .compactHeader:not(.insideView) .headerTitle {grid-column:2;grid-row:1;text-align:center;justify-self:center;}
-  .compactHeader:not(.insideView) .headerActions {grid-column:3;grid-row:1;justify-self:end;}
-}
-@media (max-width: 699px) {
-  .compactHeader:not(.insideView) .compactHeaderLine {
-    display:grid;grid-template-columns:minmax(0,1fr);row-gap:12px;
-  }
-  .compactHeader:not(.insideView) .headerTitle {grid-column:1;grid-row:1;text-align:center;width:100%;}
-  .compactHeader:not(.insideView) .headerTitle h1 {font-size:clamp(22px,5vw,29px);white-space:normal;}
-  .compactHeader:not(.insideView) .headerActions {grid-column:1;grid-row:2;justify-self:center;}
-}
-
-/* v2.5 TEST: Refresh on the left, centered title, Settings on the right.
-   Only the Home view is affected; calculator navigation stays unchanged. */
-.compactHeader:not(.insideView) .compactHeaderLine {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
-  align-items:center;
-  column-gap:12px;
-}
-.compactHeader:not(.insideView) .headerActions {display:contents;}
-.compactHeader:not(.insideView) #homeRefreshBtn {
-  grid-column:1;grid-row:1;justify-self:start;
-}
-.compactHeader:not(.insideView) .headerTitle {
-  grid-column:2;grid-row:1;justify-self:center;text-align:center;width:auto;
-}
-.compactHeader:not(.insideView) #settingsBtn {
-  grid-column:3;grid-row:1;justify-self:end;
-}
-@media(max-width:699px){
-  .compactHeader:not(.insideView) .compactHeaderLine {
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    row-gap:10px;
-  }
-  .compactHeader:not(.insideView) .headerTitle {
-    grid-column:1 / -1;grid-row:1;width:100%;
-  }
-  .compactHeader:not(.insideView) #homeRefreshBtn {
-    grid-column:1;grid-row:2;justify-self:start;
-  }
-  .compactHeader:not(.insideView) #settingsBtn {
-    grid-column:2;grid-row:2;justify-self:end;
-  }
-}
-
-/* v2.5 TEST: matching Home Refresh / Settings button dimensions. */
-.compactHeader:not(.insideView) #homeRefreshBtn,
-.compactHeader:not(.insideView) #settingsBtn {
-  box-sizing:border-box;
-  width:148px;
-  min-height:52px;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  font-size:14px;
-  font-weight:750;
-  padding:9px 10px;
-  white-space:nowrap;
-}
-@media(max-width:520px){
-  .compactHeader:not(.insideView) #homeRefreshBtn,
-  .compactHeader:not(.insideView) #settingsBtn {
-    width:124px;min-height:46px;font-size:12px;padding:7px 8px;
-  }
-}
-
-/* v2.5 TEST iPhone button-size fix: fixed, identical boxes and no iOS text autosizing. */
-.compactHeader:not(.insideView) .compactHeaderLine > .headerActions {display:contents;}
-.compactHeader:not(.insideView) #homeRefreshBtn,
-.compactHeader:not(.insideView) #settingsBtn {
-  -webkit-appearance:none;appearance:none;
-  box-sizing:border-box !important;
-  width:148px !important; min-width:148px !important; max-width:148px !important;
-  height:52px !important; min-height:52px !important; max-height:52px !important;
-  margin:0 !important; padding:0 8px !important;
-  flex:none !important; line-height:1.2 !important;
-  font-size:14px !important; -webkit-text-size-adjust:100%;
-  display:flex !important; align-items:center !important; justify-content:center !important;
-  border:2px solid var(--accent) !important; border-radius:10px !important;
-  white-space:nowrap !important;
-}
-@media(max-width:520px){
- .compactHeader:not(.insideView) #homeRefreshBtn,
- .compactHeader:not(.insideView) #settingsBtn {
-  width:124px !important;min-width:124px !important;max-width:124px !important;
-  height:46px !important;min-height:46px !important;max-height:46px !important;
-  font-size:12px !important;
- }
-}
 
 /* v2.5 TEST Build 2: visible only when a newer published build is confirmed. */
 .updateBanner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#14253a;border:2px solid #f3bb39;border-radius:12px;padding:12px 16px;margin:12px 0;color:#fff}
@@ -1074,4 +911,67 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
 @media(max-width:375px){
  #calc.line1Layout #calcId{padding-inline:8px}
  #calc.line1Layout #calcId::placeholder{font-size:14px}
+}
+
+/* Integrated navigation shared by Home and the calculator screens. */
+header.compactHeader.appNavigation .compactHeaderLine{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:8px
+}
+header.compactHeader.appNavigation .headerTitle{
+ grid-area:1/1;justify-self:stretch;text-align:center;width:auto
+}
+header.compactHeader.appNavigation .headerTitle h1{white-space:normal;font-size:clamp(21px,5vw,29px)}
+header.appNavigation #globalNav{
+ grid-area:2/1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
+ width:100%;background:var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:hidden
+}
+header.appNavigation #globalNav>button{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ grid-area:auto;order:0;width:100%;min-width:0;min-height:52px;padding:5px 3px;
+ color:var(--fg);background:transparent;border:0;border-radius:0;font-size:12px;font-weight:700
+}
+header.appNavigation #globalNav>button:not([hidden])~button:not([hidden]){border-inline-start:1px solid var(--edge)}
+header.appNavigation #globalNav>button:enabled:hover{background:var(--bg)}
+header.appNavigation #globalNav>button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+header.appNavigation #globalNav>button:disabled{opacity:.65}
+header.appNavigation #globalNav .appIcon{width:20px;height:20px}
+.appIcon{width:1.15em;height:1.15em;display:inline-block;flex:none;vertical-align:-.17em}
+button>.appIcon:not(:only-child){margin-inline-end:.3em}
+#calc.line1Layout .sample-row{
+ grid-template-columns:minmax(0,1fr) minmax(0,.78fr) minmax(0,.68fr) minmax(0,1.2fr) 40px;
+ grid-template-rows:auto 44px;gap:4px;align-items:stretch
+}
+#calc.line1Layout .sample-row>:is(label,.l1RowTotal){
+ display:grid;grid-row:span 2;grid-template-rows:subgrid;min-width:0
+}
+#calc.line1Layout .sample-row :is(input,select){min-height:0;margin:0;padding:4px}
+#calc.line1Layout .sample-row .l1RowTotal strong{
+ align-self:center;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ font-size:clamp(10px,2.9vw,13px)
+}
+#calc.line1Layout .sample-row .removeSample{grid-row:2;grid-column:5;min-height:44px;padding:0}
+body.quick-active #quick>.quickMain>.quickToolbar{display:none}
+@media(max-width:599px){
+ body.quick-active{overflow:auto}
+ body.quick-active .app{height:auto;min-height:100dvh}
+ body.quick-active header.appNavigation{display:block;padding:4px 8px 0}
+ body.quick-active header.appNavigation .brandFooter{display:none}
+}
+#saved .savedDelete,#calc.line1Layout .sample-row .removeSample{background:#b91c1c;color:#fff}
+#saved .qsDeleteOrder .appIcon,#quickSeed .qsDeleteOrder .appIcon{width:18px;height:18px}
+#quick .toolIcon .appIcon{width:20px;height:20px}
+.qsWarningIcon .appIcon,.qsSavedWarning .appIcon{width:22px;height:22px}
+#quick .quickToolbar .appIcon{width:18px;height:18px}
+#quick [data-key="⌫"] .appIcon{width:22px;height:22px}
+#calc .removeSample,#boxSplit .splitRemove{background:#b91c1c;color:#fff}
+.brainTile .appIcon{width:1.2em;height:1.2em}
+header.compactHeader.appNavigation #globalNav>button{font-size:12px}
+header.compactHeader.appNavigation #globalNav>button::first-letter{font-size:inherit}
+#calc.line1Layout .l1SampleCard .sample-row .sampleUnit{
+ appearance:none;padding-inline:4px 11px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f8fafc' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+ background-position:right 2px center;background-repeat:no-repeat;background-size:8px
+}
+#calc.line1Layout .l1SampleHead #addSample{
+ display:inline-flex;align-items:center;flex:none;white-space:nowrap;padding-inline:8px
 }

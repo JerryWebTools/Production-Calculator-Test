@@ -188,7 +188,7 @@ def exercise_line1_saved_layout(page, language):
     assert len(names[1]) == len(names[2]) == 50
     rows = page.locator("#savedList .qsSavedItem")
     for size, name in enumerate(names, start=10):
-        fill(page, {"#packSize": str(size), "#calcId": name})
+        fill(page, {"#packSize": str(size), "#calcId": name, "#availableKg": f"{size}.125", "#l1OverCustom": "0.75"})
         page.locator("#save").click()
         expect(rows.filter(has_text=name).locator("strong")).to_have_text(name)
 
@@ -198,6 +198,25 @@ def exercise_line1_saved_layout(page, language):
         row.locator(".load").click()
         expect(page.locator("#packSize")).to_have_value(str(size))
         expect(name_input).to_have_value(name)
+        expect(page.locator("#availableKg")).to_have_value(f"{size}.125")
+        expect(page.locator("#l1OverCustom")).to_have_value("0.75")
+
+    # Match IDs case-insensitively, but never replace without confirmation.
+    before_replace = snapshot(page)[LINE_ORDERS]
+    name_input.fill(names[-1].lower())
+    page.locator("#save").click()
+    replace = page.locator("#qsSavedConfirm")
+    expect(replace).to_have_attribute("data-action", "replace")
+    page.locator("#qsSavedConfirmCancel").click()
+    assert snapshot(page)[LINE_ORDERS] == before_replace
+    name_input.fill(names[-1])
+    page.locator("#availableKg").fill("55.125")
+    page.locator("#save").click()
+    page.locator("#qsSavedConfirmAccept").click()
+    expect(replace).to_be_hidden()
+    expect(rows).to_have_count(3)
+    rows.filter(has_text=names[-1]).locator(".load").click()
+    expect(page.locator("#availableKg")).to_have_value("55.125")
 
     row = rows.filter(has_text=names[-1])
     delete = row.locator(".delete")
@@ -222,6 +241,22 @@ def exercise_line1_saved_layout(page, language):
     home_button.click()
     expect(rows.locator("strong")).to_have_text([names[1], names[0]])
     assert_line1_saved_layout(page, rows)
+
+    # A pre-Build 55 record has no input snapshot. Loading it must clear
+    # inventory left in the active draft and retain the record's calculation.
+    page.evaluate("""([key, name]) => {
+        const orders = JSON.parse(localStorage.getItem(key));
+        delete orders.find(order => order.label === name).inputs;
+        localStorage.setItem(key, JSON.stringify(orders));
+    }""", [LINE_ORDERS, names[0]])
+    page.reload()
+    home_button.click()
+    rows.filter(has_text=names[0]).locator(".load").click()
+    expect(page.locator("#availableKg")).to_have_value("")
+    expect(page.locator("#packSize")).to_have_value("10")
+    name_input.fill("")
+    page.locator("#save").click()
+    expect(rows.locator("strong").first).to_have_text("Cálculo 3" if language == "es" else "Calculation 3")
 
 
 def run(browser, url, screenshots):
