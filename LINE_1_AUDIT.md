@@ -195,6 +195,20 @@ The Build 54 regression run passed all 278 existing scenarios, including the 16 
 
 At release approval, the last verified deployed TEST release was Build 53. The user authorized committing and deploying Build 54 through the TEST release pull request. Verify hosted update behavior and the design on the user's physical iPhone after an authorized TEST deployment, then perform manual functional verification one case at a time. Phase 2.3 manual tare and Extra EA verification remains separate. Line 1 remains the only active calculator.
 
+## Build 55 follow-up
+
+The user reported 33 of 33 Build 54 manual reviews completed. The local Build 55 candidate implements the authorized saved calculation, sample row, Spanish terminology, shared navigation, and icon updates.
+
+| Area | Implementation and evidence |
+| --- | --- |
+| Saved Calculations | Preserves the original entered inputs including Pack All availability, custom samples, custom overpack, and operation selections, then recalculates on open. A matching ID on the same line opens the Quick Seed confirmation with Replace and Cancel. Browser coverage checks case-insensitive matching, cancel and replacement, legacy saved records, long IDs, and available auto-generated IDs. |
+| Custom Samples | Uses aligned size, unit, quantity, weight, and remove controls. The sample row displays `2.000 KG` on one line. Targeted Chromium checks passed at 320, 390, and 440 CSS px. |
+| Spanish | Uses Sobreempaque and Sobreempaque personalizado while retaining the existing per-order rates, warning states, and reset behavior. |
+| Shared components | The app header integrates Home and calculator navigation. Operations appears as a disabled placeholder. Shared tools, Settings, confirmations, and saved records use the Lucide SVG registry. The Quick Calculator shortcut retains its floating toolbar. |
+| Deferred | Formula Settings Overpack remains available for older data. The separate Saved Orders panels, Pack Size and Select Unit offset, and compact total-formula proposal remain deferred. |
+
+The candidate passed 278 existing regression scenarios including all 16 Phase 2.3 corrections, two Pack All display checks, ten Overpack checks, nine syntax checks, and the expanded Saved Orders browser suite. Local HTTPS Chromium verified bilingual What’s New, offline icon loading, and the fixed Quick Calculator keypad at desktop and mobile widths. The user approved release to TEST. All seven accents passed in both appearances, and the Build 54-to-55 PWA upgrade passed in English and Spanish with existing orders, drafts, preferences, and Formula Settings preserved. Build 55 physical iPhone review remains pending.
+
 ## Original confirmed defects
 
 | Priority | Component and evidence | Recommended correction for authorization |
@@ -220,7 +234,7 @@ At release approval, the last verified deployed TEST release was Build 53. The u
 
 - The user accepted the shared Pack All boundary explanation in the local Line 1 candidate. Physical iPhone verification remains pending.
 - If aligned controls require a different narrow-screen arrangement, review an actual EN/ES mockup or candidate before adopting a stacked layout or changing labels. Confirm Pack Size and Select Unit alignment against Quick Seed before opting into a shared layout change.
-- Confirm whether Saved Orders should become one visual panel. If duplicate-name replacement or required order names are desired, approve those behaviors separately. Line 1 currently allows an optional ID and appends records. Quick Seed has a separate named-order workflow.
+- The optional Calculation ID and separate Saved Orders panels remain. Build 55 authorizes duplicate replacement with confirmation, following the existing Quick Seed pattern.
 - Keep the provisional 5 KG Peas/Beans regular sample default, existing calculation semantics, and both conversion factors. Treated-material input and sample basis, rounding and Pack All, historical operator formula and SAP label precision, and Bulk reference discrepancies are tracked separately. [Calculation investigations](SEED_CALCULATION_RULES.md#unresolved-calculation-baseline) · [Operator formula and SAP label investigation](SEED_CALCULATION_RULES.md#pending-operator-formula-and-sap-label-investigation)
 
 ## Prioritized implementation plan

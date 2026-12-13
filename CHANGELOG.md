@@ -2,6 +2,13 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## 2026-12-12 — v2.5 TEST Build 55 Line 1 candidate
+
+- Saved Calculations retains complete inputs and recalculates on open. Duplicate IDs use the approved Quick Seed Replace/Cancel confirmation. Existing saved records, long IDs, and automatic names remain supported.
+- Line 1 Custom Samples uses an aligned five-column row, single-line weights, and Add Sample and Agregar muestra. Spanish overpack copy uses Sobreempaque and Sobreempaque personalizado.
+- Home and calculator navigation uses equal-width icon-and-label buttons. Operations is a disabled placeholder. Shared functional icons use Lucide SVGs, including the save and delete actions.
+- Build markers, the offline cache, and bilingual What's New are synchronized. Local checks passed all 278 existing scenarios, two Pack All display checks, ten Overpack checks, nine syntax checks, and the expanded Saved Orders browser suite. All seven accents passed in Light and Dark, and the Build 54-to-55 PWA update preserved saved data in both languages. The user approved deployment to TEST. Build 55 physical iPhone verification remains pending.
+
 ## 2026-11-21 — Quick Seed breakdown heading visibility
 - TEST-only: increased `.qsBreakHeading` font size from 14px to 17px, retaining weight, color, spacing, and formula layout. What's New Build 20 bilingual; awaiting visual approval.
 

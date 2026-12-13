@@ -19,8 +19,8 @@ const calculator = new vm.Script([
   between('const $=id=>', 'function show('),
   between('function home()', 'const l1Moves='),
   between('const draftKey=', 'function renderLineSampleSummary('),
-  between('function renderLineSampleSummary(', 'function capture('),
-  between('function capture(', 'function row('),
+  between('function renderLineSampleSummary(', 'async function capture('),
+  between('async function capture(', 'function row('),
   between('function load(r)', 'function settingsFor('),
   between('function qsFormatRemainingKg(', '// Pack All works'),
   between('function changeTareUnit(', 'function updateRegular('),
@@ -84,6 +84,10 @@ function open(line, mode, overrides) {
   const alerts = [];
   const document = {
     getElementById: id => fields.get(id) ?? null,
+    querySelector: selector => {
+      assert.equal(selector, "header");
+      return {dataset: {view: "calc"}};
+    },
     querySelectorAll(selector) {
       if (selector === '.sample-row') return get('sampleRows').children;
       if (selector === '[data-line]') return [...buttons.line.values()];
@@ -102,7 +106,7 @@ function open(line, mode, overrides) {
     },
     prefs: { language: 'en' },
     layoutLine1() {}, show() {}, title() {}, renderSaved() {}, translateUI() {},
-    structuredClone, window: { scrollTo() {} }, alert: message => alerts.push(message),
+    structuredClone, window: { scrollTo() {}, ProdIcons: { render: () => "" } }, alert: message => alerts.push(message),
     openPrefs() {}, settingsFor() {}, saveSettings() {}, restoreSettings() {}
   });
   calculator.runInContext(context);
