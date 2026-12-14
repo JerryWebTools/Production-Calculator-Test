@@ -1,4 +1,4 @@
-"""Exercise Build 57 on loopback with Playwright and Chromium."""
+"""Exercise Build 58 on loopback with Playwright and Chromium."""
 import argparse
 import json
 import io
@@ -16,9 +16,9 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-57-line1-v1"
-BUILD56 = "45d57e81ab73fc56bfdeebecbbee94cbe3b6b129"
-CACHE56 = "production-calculator-v25-test-build-56-line1-v1"
+BASE = "production-calculator-v25-test-build-58-line1-v1"
+BUILD57 = "73043e764e7291a75f533e9f892f5f12e0624213"
+CACHE57 = "production-calculator-v25-test-build-57-line1-v1"
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -41,7 +41,7 @@ def start(page, url):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
-        expect(select(page, "whatsNewTitle")).to_contain_text("Build 57")
+        expect(select(page, "whatsNewTitle")).to_contain_text("Build 58")
         release.click()
 
 
@@ -494,9 +494,172 @@ def smart_and_rich(browser,url,out):
         print("PASS smart input, editable dates, legacy notes, rich formatting and checklist persistence",flush=True)
 
 
+def verify_checklist(browser,url):
+    with browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,
+                             ignore_https_errors=True) as context:
+        page = context.new_page()
+        page.set_default_timeout(5000)
+        start(page,url)
+        editor = select(page,"quickNoteEditor")
+        notes = select(page,"quickNotes")
+        key = "production-calculator-quick-notes-v1"
+        page.evaluate("""key=>localStorage.setItem(key,JSON.stringify([
+          {id:'fixture',timestamp:Date.now(),timeZone:'UTC',context:{line:'1',operation:'treat'},
+           text:'Before Keep this Also keep After',
+           html:'<p>Before</p><ul data-checklist><li data-done="true"><b>Keep this</b></li><li>Also keep</li></ul><p>After</p>'},
+          {id:'plain',timestamp:Date.now(),timeZone:'UTC',context:{view:'home'},text:'Older plain note'}
+        ]))""",key)
+        select(page,"quickNotesLaunch").click()
+        fixture = notes.locator('article[data-id="fixture"]')
+        rows = editor.locator("ul[data-checklist] > li")
+
+        def edit():
+            fixture.locator('[data-action="edit"]').click()
+
+        def toolbar(action):
+            notes.locator(f'[data-format="{action}"]').click()
+
+        def caret(selector,end=False):
+            editor.locator(selector).evaluate("""(el,end)=>{
+              document.getElementById('quickNoteEditor').focus();
+              const anchor=el.lastChild?.nodeType===Node.TEXT_NODE ? el.lastChild : el;
+              const offset=end ? (anchor.length ?? anchor.childNodes.length) :
+                (anchor===el && el.firstElementChild?.matches('.quickNoteCheck') ? 1 : 0);
+              getSelection().setBaseAndExtent(anchor,offset,anchor,offset);
+              document.dispatchEvent(new Event('selectionchange'));
+            }""",end)
+
+        edit()
+        select_editor_text(page,"Keep this")
+        page.evaluate("getSelection().collapseToEnd()")
+        page.keyboard.press("Enter")
+        expect(rows).to_have_count(3)
+        expect(rows.nth(0).get_by_role("checkbox")).to_have_attribute("aria-checked","true")
+        expect(rows.nth(1).get_by_role("checkbox")).to_have_attribute("aria-checked","false")
+        toolbar("undo")
+        expect(rows).to_have_count(2)
+        assert page.evaluate("getSelection().anchorOffset")==len("Keep this")
+        toolbar("redo")
+        expect(rows).to_have_count(3)
+        page.keyboard.press("Enter")
+        page.keyboard.press("Enter")
+        expect(rows).to_have_count(2)
+        page.keyboard.insert_text("Plain text after the exit")
+        expect(editor.locator("p,div").filter(has_text="Plain text after the exit")).to_be_visible()
+        expect(rows.nth(1)).to_contain_text("Also keep")
+
+        edit()
+        caret("ul[data-checklist] > li:last-child",True)
+        page.keyboard.press("Enter")
+        page.keyboard.press("Backspace")
+        page.keyboard.press("Backspace")
+        expect(rows).to_have_count(2)
+        expect(editor).to_contain_text("Before")
+        expect(editor).to_contain_text("After")
+        expect(rows.nth(0)).to_contain_text("Keep this")
+        expect(rows.nth(1)).to_contain_text("Also keep")
+
+        edit()
+        caret("ul[data-checklist] > li:first-child")
+        page.keyboard.press("Enter")
+        expect(rows).to_have_count(3)
+        caret("ul[data-checklist] > li:first-child")
+        for _ in range(3):
+            page.keyboard.press("Backspace")
+        expect(rows).to_have_count(2)
+        expect(editor.locator("p").first).to_have_text("Before")
+        expect(rows.first.get_by_role("checkbox")).to_have_attribute("aria-checked","true")
+
+        edit()
+        editor.locator("ul[data-checklist]").evaluate("""list=>{
+           const position=list.childNodes.length;
+           getSelection().setBaseAndExtent(list,position,list,position);
+           list.dispatchEvent(new InputEvent('beforeinput',{inputType:'insertParagraph',bubbles:true,cancelable:true}));
+        }""")
+        expect(rows).to_have_count(3)
+        expect(rows.nth(1)).to_contain_text("Also keep")
+        assert rows.nth(2).evaluate("el=>!el.textContent.trim()")
+
+        # A newly created empty list also exits after one Enter.
+        editor.fill("")
+        toolbar("checklist")
+        expect(rows).to_have_count(1)
+        page.keyboard.press("Enter")
+        page.keyboard.press("Enter")
+        expect(rows).to_have_count(0)
+
+        edit()
+        caret("ul[data-checklist] > li:last-child",True)
+        # Exercise the rollback path for noncancelable native editing notifications.
+        caret("ul[data-checklist] > li:last-child",True)
+        page.keyboard.press("Enter")
+        editor.evaluate("""el=>{
+          el.dispatchEvent(new InputEvent('beforeinput',{inputType:'deleteContentBackward',bubbles:true,cancelable:false}));
+          el.replaceChildren();
+          el.dispatchEvent(new InputEvent('input',{inputType:'deleteContentBackward',bubbles:true}));
+        }""")
+        expect(rows).to_have_count(2)
+        expect(editor).to_contain_text("Before")
+        expect(editor).to_contain_text("After")
+
+        edit()
+        select_editor_text(page,"Keep this")
+        toolbar("checklist")
+        expect(editor.locator("p b")).to_have_text("Keep this")
+        assert page.evaluate("getSelection().toString()")=="Keep this"
+        expect(rows).to_have_count(1)
+        toolbar("undo")
+        expect(rows.nth(0).get_by_role("checkbox")).to_have_attribute("aria-checked","true")
+        assert page.evaluate("getSelection().toString()")=="Keep this"
+        toolbar("redo")
+        assert page.evaluate("getSelection().toString()")=="Keep this"
+        toolbar("checklist")
+        expect(rows).to_have_count(2)
+        assert page.evaluate("getSelection().toString()")=="Keep this"
+        toolbar("numbers")
+        expect(editor.locator("ol li")).to_have_text("Keep this")
+        expect(rows).to_have_count(1)
+        toolbar("bullets")
+        expect(editor.locator("ul:not([data-checklist]) li")).to_have_text("Keep this")
+
+        for kind,element in (("bullets","ul"),("numbers","ol")):
+            editor.fill("Native list")
+            select_editor_text(page,"Native list")
+            toolbar(kind)
+            page.evaluate("getSelection().collapseToEnd()")
+            page.keyboard.press("Enter")
+            page.keyboard.press("Enter")
+            expect(editor.locator(f"{element} > li")).to_have_count(1)
+            page.keyboard.insert_text("Normal paragraph")
+            expect(editor.locator(f"{element} > li")).to_have_text("Native list")
+            expect(editor).to_contain_text("Normal paragraph")
+            editor.fill("Keep the native list")
+            select_editor_text(page,"Keep the native list")
+            toolbar(kind)
+            page.evaluate("getSelection().collapseToEnd()")
+            page.keyboard.press("Enter")
+            page.keyboard.press("Backspace")
+            expect(editor).to_contain_text("Keep the native list")
+
+        edit()
+        caret("ul[data-checklist] > li:last-child",True)
+        page.keyboard.press("Enter")
+        expect(rows).to_have_count(3)
+        notes.locator('button[type="submit"]').click()
+        expect(fixture.get_by_role("checkbox")).to_have_count(2)
+        expect(fixture.get_by_role("checkbox").first).to_have_attribute("aria-checked","true")
+        expect(notes.locator('article[data-id="plain"]')).to_contain_text("Older plain note")
+        assert page.evaluate("""key=>{
+          const n=JSON.parse(localStorage.getItem(key))[0];
+          return n.context.operation==='treat' && n.html.match(/<li(?:>| )/g).length===2 &&
+            n.html.includes('data-done="true"') && n.html.includes('<b>Keep this</b>');
+        }""",key)
+        print(f"PASS {browser.browser_type.name} checklist Enter, Backspace, rollback, formats, history and save",flush=True)
+
+
 def verify_upgrade(browser,url,state,temp):
-    baseline = Path(temp) / "build56"
-    payload = run(["git","archive",BUILD56],cwd=ROOT,check=True,capture_output=True).stdout
+    baseline = Path(temp) / "build57"
+    payload = run(["git","archive",BUILD57],cwd=ROOT,check=True,capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(payload)) as artifact:
         artifact.extractall(baseline,filter="data")
     for lang,width in (("en",390),("es",440)):
@@ -508,18 +671,21 @@ def verify_upgrade(browser,url,state,temp):
                 page = context.new_page()
                 page.set_default_timeout(8000)
                 page.goto(url)
-                expect(select(page,"whatsNewTitle")).to_contain_text("Build 56")
+                expect(select(page,"whatsNewTitle")).to_contain_text("Build 57")
                 select(page,"whatsNewClose").click()
-                page.wait_for_function("key=>navigator.serviceWorker.controller && caches.has(key)",arg=CACHE56)
+                page.wait_for_function("key=>navigator.serviceWorker.controller && caches.has(key)",arg=CACHE57)
                 open_line(page)
-                time_row(page,"run",0,"6:30 AM","9:00 AM","Build 56 time")
+                time_row(page,"run",0,"6:30 AM","9:00 AM","Build 57 time")
                 page.locator('[data-l1-unit="KG"]').click()
-                for ident,value in {"packSize":"1","ea":"2","availableKg":"8.5","calcId":"Build 56 order"}.items():
+                for ident,value in {"packSize":"1","ea":"2","availableKg":"8.5","calcId":"Build 57 order"}.items():
                     select(page,ident).fill(value)
                 select(page,"save").click()
-                expect(page.locator("#savedList strong")).to_have_text("Build 56 order")
+                expect(page.locator("#savedList strong")).to_have_text("Build 57 order")
                 select(page,"quickNotesLaunch").click()
-                select(page,"quickNotes").locator("textarea").fill("Build 56 plain note")
+                select(page,"quickNoteEditor").fill("Build 57 checklist")
+                select_editor_text(page,"Build 57 checklist")
+                page.locator('[data-format="checklist"]').click()
+                select(page,"quickNoteEditor").get_by_role("checkbox").click()
                 select(page,"quickNotes").locator('button[type="submit"]').click()
                 select(page,"quickNotesClose").click()
                 select(page,"homeShortcut").click()
@@ -531,11 +697,11 @@ def verify_upgrade(browser,url,state,temp):
                 page.evaluate("window.dispatchEvent(new Event('online'))")
                 select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 57" if lang=="es" else "What's New · TEST Build 57"
+                    "Novedades · TEST Build 58" if lang=="es" else "What's New · TEST Build 58"
                 )
                 select(page,"whatsNewClose").click()
                 page.wait_for_function("async ([old,key])=>navigator.serviceWorker.controller && (await caches.has(key)) && !(await caches.has(old))",
-                                       arg=[CACHE56,BASE])
+                                       arg=[CACHE57,BASE])
                 assert storage()==previous
                 context.set_offline(True)
                 page.reload(wait_until="domcontentloaded",timeout=20000)
@@ -548,9 +714,11 @@ def verify_upgrade(browser,url,state,temp):
                 select(page,"productionDetails").locator("summary").click()
                 expect(select(page,"productionNet")).to_have_text("2.25 HR")
                 select(page,"quickNotesLaunch").click()
-                expect(select(page,"quickNotes").locator("article")).to_contain_text("Build 56 plain note")
+                note = select(page,"quickNotes").locator("article")
+                expect(note).to_contain_text("Build 57 checklist")
+                expect(note.get_by_role("checkbox")).to_have_attribute("aria-checked","true")
                 assert storage()==previous
-                print(f"PASS Build 56 to 57 upgrade, storage and offline reopen ({lang})",flush=True)
+                print(f"PASS Build 57 to 58 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
 
@@ -559,8 +727,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium", default="/usr/bin/chromium")
     parser.add_argument("--screenshots", type=Path)
-    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade"))
+    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist"))
+    parser.add_argument("--webkit",action="store_true",help="Run the checklist regression on Playwright WebKit")
     args = parser.parse_args()
+    if args.webkit and args.only not in (None,"checklist"):
+        parser.error("--webkit supports --only checklist")
+    if args.webkit:
+        args.only = "checklist"
     if args.screenshots:
         args.screenshots.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as temp:
@@ -578,13 +751,17 @@ if __name__ == "__main__":
             url = f"https://127.0.0.1:{server.server_port}/"
             with sync_playwright() as pw:
                 if args.only != "persistence":
-                    with pw.chromium.launch(executable_path=args.chromium,args=["--ignore-certificate-errors"]) as browser:
+                    launch = pw.webkit.launch if args.webkit else lambda: pw.chromium.launch(
+                        executable_path=args.chromium,args=["--ignore-certificate-errors"])
+                    with launch() as browser:
                         if args.only in (None,"layout"):
                             matrix(browser, url, args.screenshots)
                         if args.only in (None,"smart"):
                             smart_and_rich(browser,url,args.screenshots)
                         if args.only in (None,"upgrade"):
                             verify_upgrade(browser,url,state,temp)
+                        if args.only in (None,"checklist"):
+                            verify_checklist(browser,url)
                 if args.only in (None,"persistence"):
                     lifecycle(pw, args.chromium, url, args.screenshots)
             server.shutdown()
