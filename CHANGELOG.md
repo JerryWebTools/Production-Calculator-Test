@@ -2,6 +2,12 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## 2026-12-13 — v2.5 TEST Build 58 Quick Notes candidate
+
+- Fixed checklist Enter, Backspace, and toolbar exit behavior. Managed checklist boundary edits and kept caret and selection positions in Undo and Redo.
+- Omitted unintended empty checklist items on save and preserved existing notes, formatting, checked states, and calculator data. Updated bilingual What’s New and cache markers.
+- Existing regressions, Chromium checklist and offline checks, and the bilingual Build 57-to-58 upgrade passed locally. See reported Build 57 iPhone findings and pending device verification in the [Build 58 checkpoint](PROJECT_MEMORY.md#build-58-quick-notes-candidate).
+
 ## 2026-12-13 — v2.5 TEST Build 57 Line 1 candidate
 
 - Matched the Custom Samples weight label and outlined value to the other fields, retaining KG as the default for new rows.

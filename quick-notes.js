@@ -35,6 +35,8 @@
   };
   let lang = 'en', context = {}, creation = {}, editing = null, deleting = null;
   let history = [], cursor = 0, selection = null, scroll = 0;
+  let pendingEdit = null, formatting = false;
+  const checklist = 'ul[data-checklist]';
   const permitted = new Set(['B','STRONG','I','EM','U','H2','H3','P','DIV','BR','UL','OL','LI','MARK']);
   const discarded = new Set(['SCRIPT','STYLE','TEMPLATE','IFRAME','OBJECT','EMBED','SVG','MATH','NOSCRIPT']);
   const t = phrase => language[phrase][lang === 'es' ? 1 : 0];
@@ -61,7 +63,7 @@
     return [label, operation && language[operation] ? t(operation) : ''].filter(Boolean).join(' · ');
   }
 
-  function cleanMarkup(html) {
+  function cleanMarkup(html, removeEmpty = false) {
     // A template is inert. Rebuild only known elements and two checklist flags.
     const source = document.createElement('template');
     const target = document.createElement('div');
@@ -96,11 +98,17 @@
       for (const child of node.childNodes) copy(child,container);
     }
     for (const child of source.content.childNodes) copy(child,target);
+    if (removeEmpty) {
+      for (const list of [...target.querySelectorAll(checklist)].reverse()) {
+        for (const row of [...list.children]) if (emptyRow(row)) row.remove();
+        if (!list.children.length) list.remove();
+      }
+    }
     return target;
   }
 
   function rawMarkup(note) {
-    if (typeof note.html === 'string') return cleanMarkup(note.html).innerHTML;
+    if (typeof note.html === 'string') return cleanMarkup(note.html,true).innerHTML;
     const plain = document.createElement('div');
     const lines = String(note.text ?? '').split(/\r?\n/);
     lines.forEach((line,index)=>{
@@ -182,49 +190,249 @@
     }
   }
 
-  function editorMarkup() {
-    return cleanMarkup(editor.innerHTML).innerHTML;
-  }
-
   function syncHistory() {
     toolbar.querySelector('[data-format="undo"]').disabled = cursor===0;
     toolbar.querySelector('[data-format="redo"]').disabled = cursor===history.length-1;
   }
 
+  function editingSelection() {
+    const current = window.getSelection();
+    return current.rangeCount && editor.contains(current.anchorNode) && editor.contains(current.focusNode) ? current : null;
+  }
+
+  function selectPoints(anchor, offset, focus = anchor, end = offset) {
+    editor.focus({preventScroll:true});
+    window.getSelection().setBaseAndExtent(anchor,offset,focus,end);
+  }
+
+  function bookmark(node, offset) {
+    const path = [];
+    for (let current=node; current!==editor; current=current.parentNode) {
+      path.unshift([...current.parentNode.childNodes].indexOf(current));
+    }
+    return {path,offset};
+  }
+
+  function snapshot() {
+    const current = editingSelection();
+    return {markup:editor.innerHTML, points:current ? [
+      bookmark(current.anchorNode,current.anchorOffset), bookmark(current.focusNode,current.focusOffset)
+    ] : null};
+  }
+
   function editorState(markup = '') {
     editor.innerHTML = markup;
     decorate(editor);
-    history = [markup];
+    history = [{markup:editor.innerHTML,points:null}];
     cursor = 0;
     selection = null;
+    pendingEdit = null;
+    toolbar.querySelector('[data-format="checklist"]').setAttribute('aria-pressed','false');
     syncHistory();
   }
 
+  function restore(state) {
+    editor.innerHTML = state.markup;
+    if (state.points) {
+      const points = state.points.flatMap(({path,offset})=>[
+        path.reduce((node,index)=>node.childNodes[index],editor),offset
+      ]);
+      selectPoints(...points);
+    } else placeCaret(editor,true);
+    syncToolbar();
+  }
+
   function remember() {
-    const markup = editorMarkup();
-    if (markup === history[cursor]) return;
+    const state = snapshot();
+    if (state.markup === history[cursor].markup) return;
     history.splice(cursor+1);
-    history.push(markup);
+    history.push(state);
     if (history.length > 100) history.shift();
     cursor = history.length-1;
     syncHistory();
   }
 
-  function setCaret() {
-    editor.focus({preventScroll:true});
-    const current = window.getSelection();
-    const range = document.createRange();
-    range.selectNodeContents(editor);
-    range.collapse(false);
-    current.removeAllRanges();
-    current.addRange(range);
+  function moveHistory(amount) {
+    const next = cursor+amount;
+    if (!history[next]) return;
+    cursor = next;
+    restore(history[cursor]);
+    syncHistory();
+  }
+
+  function placeCaret(block,end = false) {
+    const offset = end ? block.childNodes.length :
+      block.firstChild?.matches?.('.quickNoteCheck') ? 1 : 0;
+    selectPoints(block,offset);
+  }
+
+  function emptyRow(row) {
+    return !row.textContent.replace(/[\s\u200b\ufeff]/g,'');
+  }
+
+  function listRow(node, offset) {
+    // WebKit can place the caret on the list boundary beside a non-editable button.
+    const element = node.nodeType===Node.ELEMENT_NODE ? node : node.parentElement;
+    if (element.matches('ul,ol')) return node.childNodes[offset]?.closest?.('li') ||
+      node.childNodes[offset-1]?.closest?.('li') || null;
+    return element.closest('li');
+  }
+
+  function selectedRows() {
+    const range = editingSelection()?.getRangeAt(0);
+    if (!range) return [];
+    const first = listRow(range.startContainer,range.startOffset);
+    const last = listRow(range.endContainer,range.endOffset);
+    if (!first || !last || first.parentElement!==last.parentElement) return [];
+    const siblings = [...first.parentElement.children];
+    return siblings.slice(siblings.indexOf(first),siblings.indexOf(last)+1);
+  }
+
+  function syncToolbar() {
+    const current = editingSelection();
+    if (current) selection = [current.anchorNode,current.anchorOffset,current.focusNode,current.focusOffset];
+    toolbar.querySelector('[data-format="checklist"]').setAttribute('aria-pressed',
+      String(Boolean(current && listRow(current.anchorNode,current.anchorOffset)?.parentElement.matches(checklist))));
+  }
+
+  function splitList(rows, replacement) {
+    const source = rows[0].parentElement;
+    const tail = source.cloneNode(false);
+    while (rows.at(-1).nextElementSibling) tail.append(rows.at(-1).nextElementSibling);
+    source.after(replacement);
+    if (tail.children.length) replacement.after(tail);
+    for (const row of rows) row.remove();
+    if (!source.children.length) source.remove();
+  }
+
+  function changeList(rows, kind) {
+    const current = editingSelection();
+    const points = [[current.anchorNode,current.anchorOffset],[current.focusNode,current.focusOffset]];
+    const converted = new Map();
+    const container = kind==='text' ? null : document.createElement(kind==='numbers'?'ol':'ul');
+    if (kind==='checklist') container.dataset.checklist = '';
+    for (const row of rows) {
+      const button = row.querySelector(':scope > .quickNoteCheck');
+      const shift = button ? [...row.childNodes].indexOf(button) : -1;
+      button?.remove();
+      const block = document.createElement(container ? 'li' : 'p');
+      block.append(...row.childNodes);
+      if (!block.childNodes.length) block.append(document.createElement('br'));
+      converted.set(row,{block,shift});
+      container?.append(block);
+    }
+    if (container) splitList(rows,container);
+    else {
+      const blocks = [...converted.values()].map(({block})=>block);
+      splitList(rows,blocks[0]);
+      blocks[0].after(...blocks.slice(1));
+    }
+    decorate(editor);
+    const resolved = points.flatMap(([node,offset])=>{
+      const replacement = converted.get(node) ||
+        (node.matches?.('ul,ol') && converted.get(rows[0]));
+      if (!replacement && editor.contains(node)) return [node,offset];
+      const {block,shift} = replacement || converted.get(rows[0]);
+      const index = node.matches?.('ul,ol') ? 0 : offset-Number(shift>=0 && offset>shift);
+      const prefix = block.firstChild?.matches?.('.quickNoteCheck') ? 1 : 0;
+      return [block,Math.min(block.childNodes.length,index+prefix)];
+    });
+    selectPoints(...resolved);
+  }
+
+  function emptyParagraph() {
+    const paragraph = document.createElement('p');
+    paragraph.append(document.createElement('br'));
+    return paragraph;
+  }
+
+  function removeEmptyItem(row) {
+    const paragraph = emptyParagraph();
+    paragraph.dataset.checklistBoundary = '';
+    splitList([row],paragraph);
+    placeCaret(paragraph);
+  }
+
+  function insertChecklistItem(row, range) {
+    if (emptyRow(row)) {
+      removeEmptyItem(row);
+      return;
+    }
+    const split = range.cloneRange();
+    if (!split.collapsed) split.deleteContents();
+    if (!row.contains(split.startContainer)) {
+      const at = split.startContainer.childNodes[split.startOffset];
+      split.setStart(row,at===row ? 1 : row.childNodes.length);
+    } else if (split.startContainer===row && split.startOffset===0 ||
+        split.startContainer.closest?.('.quickNoteCheck')) split.setStart(row,1);
+    split.setEnd(row,row.childNodes.length);
+    const item = document.createElement('li');
+    item.append(split.extractContents());
+    if (emptyRow(item)) item.replaceChildren(document.createElement('br'));
+    if (emptyRow(row)) {
+      if (row.dataset.done==='true' && !emptyRow(item)) item.dataset.done = 'true';
+      delete row.dataset.done;
+      row.replaceChildren(document.createElement('br'));
+    }
+    row.after(item);
+    decorate(editor);
+    placeCaret(item);
+  }
+
+  function atStart(block, range) {
+    const before = range.cloneRange();
+    before.setStart(block,0);
+    return emptyRow(before.cloneContents());
+  }
+
+  function listEdit(type, target) {
+    const range = editingSelection()?.getRangeAt(0);
+    if (!range) return null;
+    const row = listRow(range.startContainer,range.startOffset);
+    const inChecklist = row?.parentElement.matches(checklist);
+    const backward = ['deleteContentBackward','deleteWordBackward','deleteSoftLineBackward','deleteHardLineBackward'].includes(type);
+    if (inChecklist && (range.collapsed || row===listRow(range.endContainer,range.endOffset))) {
+      if (type==='insertParagraph' || type==='insertLineBreak') return ()=>insertChecklistItem(row,range);
+      if (backward && range.collapsed) {
+        if (emptyRow(row)) return ()=>removeEmptyItem(row);
+        if (!row.contains(range.startContainer)) {
+          return ()=>placeCaret(row,range.startContainer.childNodes[range.startOffset]!==row);
+        }
+        if (atStart(row,range)) return ()=>placeCaret(row);
+        if (target && (!row.contains(target.startContainer) || !row.contains(target.endContainer))) {
+          // Reject a native deletion range that crosses the current item's boundary.
+          return ()=>{};
+        }
+      }
+    }
+    if (backward && range.collapsed) {
+      const {startContainer,startOffset} = range;
+      if (startContainer.childNodes[startOffset-1]?.matches?.(checklist)) return ()=>{};
+      const element = startContainer.parentElement;
+      const paragraph = range.startContainer.nodeName==='P' ? range.startContainer : element?.closest('p,div');
+      if (paragraph && editor.contains(paragraph) && paragraph!==editor &&
+          (paragraph.previousElementSibling?.matches(checklist) ||
+            paragraph.hasAttribute('data-checklist-boundary') && emptyRow(paragraph)) &&
+          atStart(paragraph,range)) {
+        // A repeated Backspace must not let the engine merge across a checkbox boundary.
+        return ()=>placeCaret(paragraph);
+      }
+    }
+    return null;
+  }
+
+  function handleEdit(type, action) {
+    if (type==='historyUndo' || type==='historyRedo') {
+      moveHistory(type==='historyUndo'?-1:1);
+      return;
+    }
+    action?.();
+    syncToolbar();
+    remember();
   }
 
   document.addEventListener('selectionchange',()=>{
-    const selected = window.getSelection();
-    if (dialog.open && selected.rangeCount && editor.contains(selected.anchorNode) && editor.contains(selected.focusNode)) {
-      selection = selected.getRangeAt(0).cloneRange();
-    }
+    if (dialog.open) syncToolbar();
   });
 
   toolbar.addEventListener('pointerdown',event=>{
@@ -234,53 +442,76 @@
     const action = event.target.closest('[data-format]')?.dataset.format;
     if (!action) return;
     if (action==='undo' || action==='redo') {
-      cursor += action==='undo'?-1:1;
-      editor.innerHTML = history[cursor];
-      decorate(editor);
-      selection = null;
-      setCaret();
-      syncHistory();
+      moveHistory(action==='undo'?-1:1);
       return;
     }
-    if (selection && editor.contains(selection.commonAncestorContainer)) {
-      editor.focus({preventScroll:true});
-      const current = window.getSelection();
-      current.removeAllRanges();
-      current.addRange(selection);
-    } else setCaret();
-    if (action==='checklist') {
-      const list = document.createElement('ul');
-      list.dataset.checklist = '';
-      const text = window.getSelection().toString();
-      const item = list.appendChild(document.createElement('li'));
-      if (text) item.textContent = text;
-      else item.append(document.createElement('br'));
-      document.execCommand('insertHTML',false,list.outerHTML);
-      const last = editor.querySelector('ul[data-checklist]:last-of-type > li:last-child');
-      if (last && !text) {
-        const range = document.createRange();
-        range.selectNodeContents(last);
-        range.collapse(false);
-        const current = window.getSelection();
-        current.removeAllRanges();
-        current.addRange(range);
+    if (selection && editor.contains(selection[0]) && editor.contains(selection[2])) selectPoints(...selection);
+    else placeCaret(editor,true);
+    history[cursor] = snapshot();
+    formatting = true;
+    try {
+      const rows = selectedRows();
+      if (action==='checklist') {
+        if (rows.length) changeList(rows,rows[0].parentElement.matches(checklist)?'text':'checklist');
+        else {
+          document.execCommand('insertUnorderedList');
+          const added = selectedRows();
+          if (added.length && !added[0].parentElement.matches(checklist)) changeList(added,'checklist');
+        }
+      } else if (rows.length && ['bullets','numbers'].includes(action)) {
+        const tag = action==='bullets'?'ul:not([data-checklist])':'ol';
+        changeList(rows,rows[0].parentElement.matches(tag)?'text':action);
+      } else {
+        if (rows[0]?.parentElement.matches(checklist) && action==='heading') changeList(rows,'text');
+        const commands = {heading:['formatBlock','h3'],bullets:['insertUnorderedList'],
+          numbers:['insertOrderedList'],highlight:['hiliteColor','#facc15']};
+        const [command,value] = commands[action] || [action];
+        document.execCommand(command,false,value);
+        if (action==='bullets') {
+          const added = selectedRows();
+          if (added[0]?.parentElement.matches(checklist)) changeList(added,'bullets');
+        }
       }
-    } else {
-      const commands = {heading:['formatBlock','h3'],bullets:['insertUnorderedList'],
-        numbers:['insertOrderedList'],highlight:['hiliteColor','#facc15']};
-      const [command,value] = commands[action] || [action];
-      document.execCommand(command,false,value);
+    } finally {
+      formatting = false;
     }
     decorate(editor);
+    syncToolbar();
     remember();
   });
-  editor.addEventListener('input',event=>{
-    if (event.inputType==='insertParagraph') {
-      const anchor = window.getSelection().anchorNode;
-      const row = (anchor?.parentElement?.closest('li') || (anchor instanceof Element && anchor.closest('li')));
-      if (row?.parentElement?.matches('ul[data-checklist]')) delete row.dataset.done;
+
+  editor.addEventListener('beforeinput',event=>{
+    if (formatting || event.isComposing) return;
+    const type = event.inputType;
+    const action = listEdit(type,event.getTargetRanges?.()[0]);
+    const undo = type==='historyUndo' || type==='historyRedo';
+    const state = snapshot();
+    history[cursor] = state;
+    if (!action && !undo) return;
+    if (event.cancelable) {
+      event.preventDefault();
+      handleEdit(type,action);
+    } else {
+      // Restore the pre-edit document if WebKit delivers a noncancelable edit.
+      pendingEdit = {state,type};
+    }
+  });
+  editor.addEventListener('keydown',event=>{
+    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase()!=='z') return;
+    event.preventDefault();
+    moveHistory(event.shiftKey?1:-1);
+  });
+  editor.addEventListener('input',()=>{
+    if (formatting) return;
+    if (pendingEdit) {
+      const {state,type} = pendingEdit;
+      pendingEdit = null;
+      restore(state);
+      handleEdit(type,listEdit(type));
+      return;
     }
     decorate(editor);
+    syncToolbar();
     remember();
   });
   editor.addEventListener('paste',event=>{
@@ -334,7 +565,7 @@
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const contents = cleanMarkup(editor.innerHTML);
+    const contents = cleanMarkup(editor.innerHTML,true);
     const text = editor.innerText.trim();
     if (!contents.textContent.trim()) return;
     const html = contents.innerHTML;
@@ -359,7 +590,7 @@
       const item = check.closest('article');
       if (item.dataset.id===editing) return;
       toggleCheck(check);
-      const html = cleanMarkup(item.querySelector('.quickNoteContent').innerHTML).innerHTML;
+      const html = cleanMarkup(item.querySelector('.quickNoteContent').innerHTML,true).innerHTML;
       if (!write(read().map(note=>note.id===item.dataset.id ? {...note,html} : note))) toggleCheck(check);
       return;
     }
