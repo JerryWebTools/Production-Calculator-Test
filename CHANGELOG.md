@@ -2,6 +2,12 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## 2026-12-13 — v2.5 TEST Build 59 iPhone follow-up candidate
+
+- Backspace from a blank paragraph returns to the preceding list. Quick Notes follows the actual selection for toolbar state, supports multi-line formatting and list conversion, and keeps selections through Undo and Redo.
+- Yellow highlighting uses dark text. An independent light/dark note appearance persists locally without changing the application theme or accent.
+- Expanded Line 1 date fields constrain native input sizing while retaining the date picker. Updated bilingual What's New and offline cache markers. [Build 59 checkpoint](PROJECT_MEMORY.md#build-59-iphone-follow-up-candidate)
+
 ## 2026-12-13 — v2.5 TEST Build 58 Quick Notes candidate
 
 - Fixed checklist Enter, Backspace, and toolbar exit behavior. Managed checklist boundary edits and kept caret and selection positions in Undo and Redo.

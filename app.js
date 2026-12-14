@@ -608,7 +608,7 @@ function quickT(v){return prefs.language==='es'?(translations[v]||v):v;}
 Object.assign(translations,{'Home':'Inicio','Reset':'Restablecer','Line 1 · Treat Only':'Línea 1 · Solo tratamiento','Saved on this browser/device. Not synchronized between devices.':'Guardado únicamente en este dispositivo.'});
 function translateReleaseShortcuts(spanish){
  for(const id of ['whatsNewPrefs','whatsNewOpen']){
-  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 58':" What's New · v2.5 TEST · Build 58";
+  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 59':" What's New · v2.5 TEST · Build 59";
  }
 }
 function translateLine1Inputs(spanish){
@@ -1490,15 +1490,17 @@ $('samplesToggle').onclick=()=>{$('samplesBody').hidden=!$('samplesBody').hidden
 ['crop','seedType','condition','packSize','packUnit','pc','regular','tare'].forEach(id=>$(id).addEventListener('input',calculate));$('ea').addEventListener('input',()=>{extraManual=false;calculate();});$('tareUnit').addEventListener('change',changeTareUnit);$('tareUnit').dataset.previous='KG';home();
 // TEST release notes: each TEST build has its own seen key.
 // Increment the build and update the notes with every future TEST release.
-const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-58';
+const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-59';
 const releaseNotes={
- en:{title:"What's New · TEST Build 58",items:[
-  "Quick Notes: press Enter on an empty checklist item to return to normal text, or tap Checklist again.",
-  "Backspace removes empty checklist items without deleting other note content. Empty checklist items are left out when saving."
+ en:{title:"What's New · TEST Build 59",items:[
+  "Quick Notes: Backspace on a blank line returns to the preceding list item. The toolbar follows the selected formatting, and yellow highlighting uses dark text.",
+  "Quick Notes can use its own light or dark writing background. Select multiple paragraphs to format them together.",
+  "Line 1 expanded date fields fit more reliably on narrow screens."
  ],note:"TEST VERSION — NOT FOR PRODUCTION. Verify calculations before use.",close:"Continue"},
- es:{title:"Novedades · TEST Build 58",items:[
-  "Notas rápidas: pulsa Intro en un elemento vacío para volver al texto normal, o toca de nuevo el botón de lista de verificación.",
-  "Retroceso elimina los elementos vacíos sin borrar el resto de la nota. Los elementos vacíos se omiten al guardar."
+ es:{title:"Novedades · TEST Build 59",items:[
+  "Notas rápidas: Retroceso en una línea vacía vuelve al elemento anterior de la lista. La barra refleja el formato seleccionado y el resaltado amarillo usa texto oscuro.",
+  "Notas rápidas puede usar su propio fondo claro u oscuro. Selecciona varios párrafos para aplicarles el mismo formato.",
+  "Los campos de fecha de Línea 1 se ajustan mejor a las pantallas estrechas."
  ],note:"VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN. Verifica los cálculos antes de usar.",close:"Continuar"}
 };
 let whatsNewPreviouslyFocused=null;
@@ -1571,7 +1573,7 @@ try{if(localStorage.getItem(RELEASE_KEY)!=='seen')showWhatsNew()}catch{showWhats
 
 // TEST build update discovery: version.json is fetched from the network, not local storage.
 // A build is advertised only after the hosting server returns a different build id.
-const LOCAL_TEST_BUILD='v2.5-test-build-58';
+const LOCAL_TEST_BUILD='v2.5-test-build-59';
 const updateCopy={
  en:{title:'Update Available',description:'A newer TEST build is available.',button:'Update Now',working:'Installing update…',retry:'Could not finish updating. Check your connection and try again.'},
  es:{title:'Actualización disponible',description:'Hay una versión más reciente de TEST.',button:'Actualizar ahora',working:'Instalando actualización…',retry:'No se pudo completar la actualización. Revisa tu conexión e inténtalo de nuevo.'}

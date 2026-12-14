@@ -1,4 +1,4 @@
-"""Exercise Build 58 on loopback with Playwright and Chromium."""
+"""Exercise Build 59 on loopback with Playwright and Chromium."""
 import argparse
 import json
 import io
@@ -16,9 +16,9 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-58-line1-v1"
-BUILD57 = "73043e764e7291a75f533e9f892f5f12e0624213"
-CACHE57 = "production-calculator-v25-test-build-57-line1-v1"
+BASE = "production-calculator-v25-test-build-59-line1-v1"
+BUILD58 = "132cd0b4b353ad5cc96450c9d25f5d360370bee9"
+CACHE58 = "production-calculator-v25-test-build-58-line1-v1"
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -41,7 +41,7 @@ def start(page, url):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
-        expect(select(page, "whatsNewTitle")).to_contain_text("Build 58")
+        expect(select(page, "whatsNewTitle")).to_contain_text("Build 59")
         release.click()
 
 
@@ -121,7 +121,7 @@ def populate(page):
 
 
 def matrix(browser, url, out):
-    widths = [320, 390, 440, 1280]
+    widths = [320, 375, 390, 414, 440, 1280]
     for mode in ("light", "dark"):
         for index, color in enumerate(("blue", "red", "green", "yellow", "pink", "gray", "black")):
             width = widths[index % len(widths)]
@@ -164,14 +164,37 @@ def matrix(browser, url, out):
                 assert run.locator(".productionDates").evaluate("""el=>{
                     const bounds=el.getBoundingClientRect();
                     const [a,b]=[...el.querySelectorAll('input')].map(input=>input.getBoundingClientRect());
-                    return a.left>=bounds.left && a.right<=b.left && b.right<=bounds.right;
+                    return a.left>=bounds.left && a.right+5<=b.left && b.right<=bounds.right &&
+                        Math.abs(a.width-b.width)<1 && document.documentElement.scrollWidth===document.documentElement.clientWidth;
                 }""")
+                if out and width in (320,390) and color in ("blue","green"):
+                    run.locator(".productionDates").screenshot(path=out/f"production-dates-{width}-{lang}-{mode}.png")
                 date_toggle.click()
                 select(page,"quickNotesLaunch").click()
                 notes=select(page,"quickNotes")
                 expect(notes.locator("#quickNotesSavedTitle")).to_have_text("Notas guardadas" if lang=="es" else "Saved Notes")
                 assert notes.evaluate("el=>el.scrollWidth===el.clientWidth")
                 expect(select(page,"quickNotesClose")).to_be_focused()
+                original = notes.evaluate("el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).color]")
+                appearance = select(page,"quickNotesAppearance")
+                expect(appearance).to_have_attribute("aria-label",
+                    ("Cambiar notas a apariencia oscura" if mode=="light" else "Cambiar notas a apariencia clara") if lang=="es" else
+                    ("Switch notes to dark appearance" if mode=="light" else "Switch notes to light appearance"))
+                appearance.click()
+                expect(notes).to_have_attribute("data-appearance","dark" if mode=="light" else "light")
+                assert notes.evaluate("el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).color]")==original
+                assert page.evaluate("document.documentElement.dataset.theme")==mode
+                if out and width==390:
+                    editor = select(page,"quickNoteEditor")
+                    editor.fill("Production notes" if lang=="en" else "Notas de producción")
+                    select_editor_text(page,"Production notes" if lang=="en" else "Notas de producción")
+                    notes.locator('[data-format="highlight"]').click()
+                    notes.locator('button[type="submit"]').click()
+                    editor.fill("Production notes" if lang=="en" else "Notas de producción")
+                    select_editor_text(page,"Production notes" if lang=="en" else "Notas de producción")
+                    notes.locator('[data-format="highlight"]').click()
+                    page.evaluate("getSelection().collapseToEnd()")
+                    page.screenshot(path=out/f"notes-{'dark' if mode=='light' else 'light'}-{lang}.png")
                 select(page,"quickNotesClose").click()
                 if out and width == 390:
                     populate(page)
@@ -657,9 +680,159 @@ def verify_checklist(browser,url):
         print(f"PASS {browser.browser_type.name} checklist Enter, Backspace, rollback, formats, history and save",flush=True)
 
 
+def verify_note_formatting(browser,url):
+    with browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,
+                             ignore_https_errors=True) as context:
+        seed_preferences(context,"en","dark","yellow")
+        page=context.new_page()
+        start(page,url)
+        editor=select(page,"quickNoteEditor")
+        notes=select(page,"quickNotes")
+        key="production-calculator-quick-notes-v1"
+        markup='<p>Plain <em>Italic</em></p><p><strong>Bold</strong> <u>Under</u> <mark>Golden</mark></p><h3>Heading</h3><ul data-checklist><li data-done="true"><i>Checked item</i></li><li>Next item</li></ul><p><br></p>'
+        page.evaluate("""([key,html])=>localStorage.setItem(key,JSON.stringify([{
+          id:'note59',timestamp:Date.now(),timeZone:'UTC',text:'Fixture',html
+        }]))""",[key,markup])
+        select(page,"quickNotesLaunch").click()
+        note=notes.locator('article[data-id="note59"]')
+        edit=note.locator('[data-action="edit"]')
+        edit.click()
+        def tool(name):
+            return notes.locator(f'[data-format="{name}"]')
+        def pressed(name,state=True):
+            expect(tool(name)).to_have_attribute("aria-pressed",str(state).lower())
+        def select_all():
+            editor.evaluate("""el=>{
+                const range=document.createRange();
+                range.selectNodeContents(el);
+                getSelection().removeAllRanges();
+                getSelection().addRange(range);
+                document.dispatchEvent(new Event('selectionchange'));
+            }""")
+        def collapse(text):
+            select_editor_text(page,text)
+            page.evaluate("getSelection().collapseToStart()")
+        def color_pair(locator):
+            return locator.evaluate("el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).color]")
+
+        for label,kind in (("Italic","italic"),("Bold","bold"),("Under","underline"),("Golden","highlight"),
+                           ("Heading","heading"),("Next item","checklist")):
+            collapse(label)
+            pressed(kind)
+        collapse("Plain")
+        for kind in ("italic","bold","underline","highlight","heading","checklist","bullets","numbers"):
+            pressed(kind,False)
+        for word,kind,selector in (("Bold","bold","strong"),("Under","underline","u")):
+            select_editor_text(page,word)
+            tool(kind).click()
+            expect(editor.locator(selector)).to_have_count(0)
+            pressed(kind,False)
+            tool(kind).click()
+            expect(editor.locator(selector)).to_have_text(word)
+            pressed(kind)
+
+        select_editor_text(page,"Italic")
+        tool("italic").click()
+        assert page.evaluate("getSelection().toString()")=="Italic"
+        expect(editor.locator("em")).to_have_count(0)
+        pressed("italic",False)
+        tool("undo").click()
+        expect(editor.locator("em")).to_have_text("Italic")
+        pressed("italic")
+        tool("redo").click()
+        pressed("italic",False)
+
+        select_editor_text(page,"Golden")
+        assert color_pair(editor.locator("mark"))==["rgb(250, 204, 21)","rgb(21, 21, 21)"]
+        tool("highlight").click()
+        expect(editor.locator("mark")).to_have_count(0)
+        pressed("highlight",False)
+        tool("highlight").click()
+        expect(editor.locator("mark")).to_have_text("Golden")
+        select_editor_text(page,"Heading")
+        tool("heading").click()
+        expect(editor.locator("h3")).to_have_count(0)
+        pressed("heading",False)
+        tool("undo").click()
+
+        # A whole-note selection may start and finish on the editor itself.
+        select_all()
+        tool("checklist").click()
+        items=editor.locator("ul[data-checklist] > li")
+        expect(items.filter(has_text="Plain")).to_have_count(1)
+        expect(items.filter(has_text="Bold")).to_have_count(1)
+        expect(items.filter(has_text="Checked item").get_by_role("checkbox")).to_have_attribute("aria-checked","true")
+        assert "Checked item" in page.evaluate("getSelection().toString()")
+        tool("numbers").click()
+        expect(editor.locator("ol > li").filter(has_text="Next item")).to_have_count(1)
+        expect(items).to_have_count(0)
+        pressed("numbers")
+        tool("bullets").click()
+        expect(editor.locator("ul:not([data-checklist]) > li").filter(has_text="Plain")).to_have_count(1)
+        pressed("bullets")
+        tool("bullets").click()
+        expect(editor.locator("ul > li,ol > li")).to_have_count(0)
+        expect(editor.locator("i")).to_have_text("Checked item")
+        pressed("bullets",False)
+        tool("undo").click()
+        pressed("bullets")
+
+        edit.click()
+        editor.locator("p").last.evaluate("""p=>{
+            p.closest('[contenteditable]').focus();
+            getSelection().setBaseAndExtent(p,0,p,0);
+        }""")
+        page.keyboard.press("Backspace")
+        expect(editor.locator("p")).to_have_count(2)
+        assert page.evaluate("getSelection().anchorNode.closest?.('li')?.textContent")=="Next item"
+        expect(editor.get_by_role("checkbox").first).to_have_attribute("aria-checked","true")
+        tool("undo").click()
+        expect(editor.locator("p")).to_have_count(3)
+        tool("redo").click()
+        expect(editor.locator("p")).to_have_count(2)
+
+        for kind,tag in (("bullets","ul"),("numbers","ol")):
+            editor.fill("Keep this list item")
+            select_editor_text(page,"Keep this list item")
+            tool(kind).click()
+            page.evaluate("getSelection().collapseToEnd()")
+            page.keyboard.press("Enter")
+            page.keyboard.press("Enter")
+            page.keyboard.press("Backspace")
+            expect(editor.locator(f"{tag} > li")).to_have_text("Keep this list item")
+            assert page.evaluate("""()=>{
+                const node=getSelection().anchorNode;
+                return (node.nodeType===1 ? node : node.parentElement).closest('li')?.textContent;
+            }""")=="Keep this list item"
+            pressed(kind)
+
+        editor.fill("Untouched")
+        collapse("Untouched")
+        tool("italic").click()
+        pressed("italic")
+        page.keyboard.insert_text("Typed ")
+        expect(editor.locator("i,em")).to_have_text("Typed ")
+        collapse("ntouched")
+        pressed("italic",False)
+        page.keyboard.insert_text("Normal ")
+        expect(editor.locator("i,em")).to_have_text("Typed ")
+
+        original = color_pair(notes)
+        select(page,"quickNotesAppearance").click()
+        assert color_pair(notes)==original
+        assert color_pair(editor)==["rgb(255, 255, 255)","rgb(21, 21, 21)"]
+        assert color_pair(note.locator("mark"))==["rgb(250, 204, 21)","rgb(21, 21, 21)"]
+        select(page,"quickNotesClose").click()
+        page.reload()
+        select(page,"quickNotesLaunch").click()
+        expect(notes).to_have_attribute("data-appearance","light")
+        assert page.evaluate("document.documentElement.dataset.theme==='dark' && document.documentElement.dataset.quickAccent==='yellow'")
+        print(f"PASS {browser.browser_type.name} toolbar states, selections, list conversion, boundary history, highlight and note appearance",flush=True)
+
+
 def verify_upgrade(browser,url,state,temp):
-    baseline = Path(temp) / "build57"
-    payload = run(["git","archive",BUILD57],cwd=ROOT,check=True,capture_output=True).stdout
+    baseline = Path(temp) / "build58"
+    payload = run(["git","archive",BUILD58],cwd=ROOT,check=True,capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(payload)) as artifact:
         artifact.extractall(baseline,filter="data")
     for lang,width in (("en",390),("es",440)):
@@ -671,25 +844,28 @@ def verify_upgrade(browser,url,state,temp):
                 page = context.new_page()
                 page.set_default_timeout(8000)
                 page.goto(url)
-                expect(select(page,"whatsNewTitle")).to_contain_text("Build 57")
+                expect(select(page,"whatsNewTitle")).to_contain_text("Build 58")
                 select(page,"whatsNewClose").click()
-                page.wait_for_function("key=>navigator.serviceWorker.controller && caches.has(key)",arg=CACHE57)
+                page.wait_for_function("key=>navigator.serviceWorker.controller && caches.has(key)",arg=CACHE58)
                 open_line(page)
-                time_row(page,"run",0,"6:30 AM","9:00 AM","Build 57 time")
+                time_row(page,"run",0,"6:30 AM","9:00 AM","Build 58 time")
                 page.locator('[data-l1-unit="KG"]').click()
-                for ident,value in {"packSize":"1","ea":"2","availableKg":"8.5","calcId":"Build 57 order"}.items():
+                for ident,value in {"packSize":"1","ea":"2","availableKg":"8.5","calcId":"Build 58 order"}.items():
                     select(page,ident).fill(value)
                 select(page,"save").click()
-                expect(page.locator("#savedList strong")).to_have_text("Build 57 order")
+                expect(page.locator("#savedList strong")).to_have_text("Build 58 order")
                 select(page,"quickNotesLaunch").click()
-                select(page,"quickNoteEditor").fill("Build 57 checklist")
-                select_editor_text(page,"Build 57 checklist")
+                select(page,"quickNoteEditor").fill("Build 58 checklist")
+                select_editor_text(page,"Build 58 checklist")
                 page.locator('[data-format="checklist"]').click()
                 select(page,"quickNoteEditor").get_by_role("checkbox").click()
                 select(page,"quickNotes").locator('button[type="submit"]').click()
                 select(page,"quickNotesClose").click()
                 select(page,"homeShortcut").click()
-                keys = [SAVED,PREF,"production-calculator-line1-draft","production-calculator-quick-notes-v1"]
+                appearance_key = "production-calculator-quick-notes-appearance-v1"
+                appearance = "light" if lang=="en" else "dark"
+                page.evaluate("([key,value])=>localStorage.setItem(key,value)",[appearance_key,appearance])
+                keys = [SAVED,PREF,"production-calculator-line1-draft","production-calculator-quick-notes-v1",appearance_key]
                 storage = lambda: page.evaluate("keys=>keys.map(key=>localStorage.getItem(key))",keys)
                 previous = storage()
                 assert all(previous)
@@ -697,11 +873,11 @@ def verify_upgrade(browser,url,state,temp):
                 page.evaluate("window.dispatchEvent(new Event('online'))")
                 select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 58" if lang=="es" else "What's New · TEST Build 58"
+                    "Novedades · TEST Build 59" if lang=="es" else "What's New · TEST Build 59"
                 )
                 select(page,"whatsNewClose").click()
                 page.wait_for_function("async ([old,key])=>navigator.serviceWorker.controller && (await caches.has(key)) && !(await caches.has(old))",
-                                       arg=[CACHE57,BASE])
+                                       arg=[CACHE58,BASE])
                 assert storage()==previous
                 context.set_offline(True)
                 page.reload(wait_until="domcontentloaded",timeout=20000)
@@ -715,10 +891,11 @@ def verify_upgrade(browser,url,state,temp):
                 expect(select(page,"productionNet")).to_have_text("2.25 HR")
                 select(page,"quickNotesLaunch").click()
                 note = select(page,"quickNotes").locator("article")
-                expect(note).to_contain_text("Build 57 checklist")
+                expect(note).to_contain_text("Build 58 checklist")
                 expect(note.get_by_role("checkbox")).to_have_attribute("aria-checked","true")
+                expect(select(page,"quickNotes")).to_have_attribute("data-appearance",appearance)
                 assert storage()==previous
-                print(f"PASS Build 57 to 58 upgrade, storage and offline reopen ({lang})",flush=True)
+                print(f"PASS Build 58 to 59 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
 
@@ -727,12 +904,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium", default="/usr/bin/chromium")
     parser.add_argument("--screenshots", type=Path)
-    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist"))
+    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting"))
     parser.add_argument("--webkit",action="store_true",help="Run the checklist regression on Playwright WebKit")
     args = parser.parse_args()
-    if args.webkit and args.only not in (None,"checklist"):
-        parser.error("--webkit supports --only checklist")
-    if args.webkit:
+    if args.webkit and args.only not in (None,"checklist","formatting"):
+        parser.error("--webkit supports --only checklist or formatting")
+    if args.webkit and args.only is None:
         args.only = "checklist"
     if args.screenshots:
         args.screenshots.mkdir(parents=True, exist_ok=True)
@@ -762,6 +939,8 @@ if __name__ == "__main__":
                             verify_upgrade(browser,url,state,temp)
                         if args.only in (None,"checklist"):
                             verify_checklist(browser,url)
+                        if args.only in (None,"formatting"):
+                            verify_note_formatting(browser,url)
                 if args.only in (None,"persistence"):
                     lifecycle(pw, args.chromium, url, args.screenshots)
             server.shutdown()

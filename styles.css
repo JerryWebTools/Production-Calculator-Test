@@ -1005,13 +1005,19 @@ header.compactHeader.appNavigation #globalNav>button::first-letter{font-size:inh
 .productionPeriodActions{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px}
 #calc #productionDetails .prodDatesToggle{font-size:12px;min-height:32px;padding:2px 8px}
 #calc #productionDetails .productionAdd{margin-top:6px;font-size:12px;min-height:34px;padding:4px 7px}
-#productionDetails .productionDates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:5px}
-#productionDetails .productionDates label{display:block;margin:0;min-width:0;font-size:11px}
-#productionDetails .productionDates input{
- display:block;width:100%;min-width:0;min-inline-size:0;max-inline-size:100%;font-size:16px;
- min-height:36px;padding:3px 4px;color-scheme:dark
+#productionDetails .productionDates{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+ min-inline-size:0;max-inline-size:100%;margin-top:5px
 }
-#productionDetails .productionDates input::-webkit-date-and-time-value{text-align:start;min-width:0}
+#productionDetails .productionDates label{
+ display:grid;grid-template-columns:minmax(0,1fr);margin:0;min-inline-size:0;font-size:11px
+}
+#productionDetails .productionDates input{
+ -webkit-appearance:none;appearance:none;box-sizing:border-box;display:block;
+ inline-size:100%;min-inline-size:0;max-inline-size:100%;contain:inline-size;
+ font-size:16px;min-height:36px;padding:3px 5px;color-scheme:dark
+}
+#productionDetails .productionDates input::-webkit-date-and-time-value{text-align:start;min-inline-size:0;margin:0}
 #calc #productionDetails .prodRemove{min-width:38px;min-height:32px;background:#b91c1c;color:#fff;padding:4px}
 #productionDetails .productionAggregate{margin-top:6px;font-size:13px;color:var(--accent-ink)}
 #productionDetails .productionError{
@@ -1067,18 +1073,25 @@ html:has(#quickNotes[open]){overflow:hidden}
 #quickNotes > *{width:min(100%,760px);margin-inline:auto}
 #quickNotes .sectionhead{margin-bottom:6px}
 #quickNotes .sectionhead h2{margin:0}
+.quickNotesHeaderActions{display:flex;align-items:center;gap:6px}
+#quickNotesAppearance{min-width:40px;padding:6px}
+#quickNotes[data-appearance="light"]{--note-bg:#fff;--note-ink:#151515;--note-muted:#526074}
+#quickNotes[data-appearance="dark"]{--note-bg:#0b1627;--note-ink:#f4f7ff;--note-muted:#a5b4c9}
+#quickNotes[data-appearance] .quickNoteContent{background:var(--note-bg);color:var(--note-ink)}
+#quickNotes[data-appearance] article .quickNoteContent{border-radius:8px;padding:6px 8px;margin:5px 0}
 .quickNotesToolbar{
  display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;
  width:min(100%,430px);margin:8px 0
 }
 #quickNotes .quickNotesToolbar button{width:100%;min-height:36px;padding:3px}
+#quickNotes .quickNotesToolbar button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 @media(max-width:365px){.quickNotesToolbar{grid-template-columns:repeat(5,minmax(0,1fr))}}
 #quickNotes .quickNotesToolbar .appIcon{width:17px;height:17px}
 #quickNoteEditor{
  min-height:clamp(150px,34dvh,320px);border:1px solid var(--edge);border-radius:10px;
  background:var(--input);color:var(--fg);font:inherit;font-size:16px;padding:10px
 }
-#quickNoteEditor:empty::before{content:attr(data-placeholder);color:var(--muted);pointer-events:none}
+#quickNoteEditor:empty::before{content:attr(data-placeholder);color:var(--note-muted,var(--muted));pointer-events:none}
 #quickNotes .actions{margin-top:6px;gap:6px;justify-content:flex-end}
 #quickNotes button{min-height:40px}
 #quickNotes .quickNoteDelete{background:#b91c1c;color:#fff}
@@ -1089,7 +1102,10 @@ html:has(#quickNotes[open]){overflow:hidden}
 .quickNoteContent{overflow-wrap:anywhere;white-space:pre-wrap}
 .quickNoteContent h3{font-size:1.15em;margin:4px 0}
 .quickNoteContent :is(ul,ol){padding-inline-start:24px;margin:4px 0}
-.quickNoteContent mark{background:#facc15;color:#151515}
+.quickNoteContent :is(mark,[style*="background-color: rgb(250, 204, 21)"]){background-color:#facc15;color:#151515}
+.quickNoteContent :is([data-note-no-highlight],[style*="background-color: transparent"],[style*="background-color: rgba(0, 0, 0, 0)"]){
+ background-color:var(--note-bg,var(--input));color:var(--note-ink,var(--fg))
+}
 .quickNoteContent ul[data-checklist]{list-style:none;padding-inline-start:2px}
 .quickNoteContent ul[data-checklist]>li{min-height:30px;padding-inline-start:30px;position:relative}
 #quickNotes .quickNoteCheck{
