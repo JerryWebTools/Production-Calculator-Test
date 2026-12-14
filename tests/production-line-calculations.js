@@ -28,6 +28,7 @@ const calculator = new vm.Script([
   between("// Navigation\n", '// TEST release notes:'),
   between("$('availableKg').addEventListener('input'", "$('settingsBtn').onclick=openPrefs;"),
   'globalThis.result = () => lastResult;',
+  'globalThis.confirmTestReset = () => reset();',
   'globalThis.loadSaved = () => load(saved[0]);',
   `if ($('l1Regular')) ${between("$('l1Regular').oninput=", ';')};`,
   "globalThis.bindLine1Seeds = seed => {" +
@@ -107,6 +108,10 @@ function open(line, mode, overrides) {
     prefs: { language: 'en' },
     layoutLine1() {}, show() {}, title() {}, renderSaved() {}, translateUI() {},
     structuredClone, window: { scrollTo() {}, ProdIcons: { render: () => "" } }, alert: message => alerts.push(message),
+    openResetConfirmation(origin) {
+      assert.equal(origin, 'line3');
+      context.confirmTestReset();
+    },
     openPrefs() {}, settingsFor() {}, saveSettings() {}, restoreSettings() {}
   });
   calculator.runInContext(context);
@@ -178,7 +183,7 @@ function readout(test, inputs) {
     eaSummary: get('eaSummary').textContent,
     tareEntry: get('tare').value,
     grossDisplay: get('secondKg').textContent,
-    fillDisplay: get('breakdown').innerHTML.match(/<span>Fill Weight \/ EA<\/span><strong>([^<]+)<\/strong>/)?.[1],
+    fillDisplay: get('breakdown').innerHTML.match(/<span>Fill (?:Target )?Weight \/ EA<\/span><strong>([^<]+)<\/strong>/)?.[1],
     error: get('error').hidden ? null : get('error').textContent,
     suggested: get('extraSuggested').textContent,
     packPrompt: get('packAllOutput').textContent,
@@ -425,6 +430,10 @@ for (const line of Object.keys(lines)) {
     actions(test) {
       test.get('homeShortcut').dispatch('click');
       test.navigate(line, mode);
+      if (line === '3') {
+        assert.equal(test.get('tareUnit').value, 'LB');
+        test.set({ tareUnit: 'KG' });
+      }
       test.set(kg(10, 2, { tare: 1, tareUnit: 'LB' }));
       assert.equal(test.get('tare').value, '2.205');
       test.set({ tareUnit: 'KG' });
@@ -443,6 +452,10 @@ for (const line of Object.keys(lines)) {
       assert.equal(test.get('tareField').hidden, true);
       test.get('back').dispatch('click');
       test.navigate(line, 'pack');
+      if (line === '3') {
+        assert.equal(test.get('tareUnit').value, 'LB');
+        test.set({ tareUnit: 'KG' });
+      }
       test.set(kg(10, 2, { tare: 1, tareUnit: 'LB' }));
     }
   }, { tareEntry: '2.205', tareKg: 1.0001814388097614 });

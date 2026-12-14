@@ -203,6 +203,8 @@
     addDown:['Add Downtime Event','Agregar evento de paro'],
     prepHelp:['Time spent preparing the line for production.','Tiempo dedicado a preparar la línea para la producción.'],
     runHelp:['From production start until treating is complete, including operational downtime.','Desde el inicio de la producción hasta que termina el tratamiento, incluido el tiempo de paro.'],
+    treatHelp:['From the start of treating until all seed has been treated, including operational downtime.','Desde el inicio del tratamiento hasta que se haya tratado toda la semilla, incluido el tiempo de paro.'],
+    packHelp:['From the start of production until the final bag is packed, including operational downtime.','Desde el inicio de la producción hasta que se empaca la última bolsa, incluido el tiempo de paro.'],
     cleanHelp:['Time spent cleaning the line after production.','Tiempo dedicado a limpiar la línea después de la producción.'],
     downHelp:['Record operational stops during production. Exclude scheduled breaks and lunch.','Registra los paros operativos durante la producción. Excluye los descansos y la comida programados.'],
     comment:['Comments (optional)','Comentarios (opcional)'],
@@ -231,7 +233,7 @@
     cancel:['Cancel','Cancelar'],
     restore:['Use automatic deduction','Usar deducción automática']
   };
-  let lang = 'en', data = empty(), persist = () => {};
+  let lang = 'en', operation = null, data = empty(), persist = () => {};
   const visibleDates = new WeakSet();
   const t = key => strings[key][lang === 'es' ? 1 : 0];
   const icon = name => window.ProdIcons.render(name);
@@ -241,12 +243,16 @@
   const examples = {prep:['6:00 AM','6:30 AM'],run:['6:30 AM','9:00 AM'],clean:['9:00 AM','10:30 AM'],down:['7:00 AM','7:15 AM']};
 
   function rowTemplate(kind, index, multiple) {
-    const identified = multiple && (kind === 'run' || kind === 'down');
     const name = t(kind==='run'?'period':'event');
-    const remove = `<button type="button" class="qsReset prodRemove" aria-label="${t('remove')} ${name} ${index+1}">${icon('trash-2')}</button>`;
-    const headings = identified ? `<strong>${name} ${index+1}</strong>${kind==='run'?remove:''}` : '';
+    const removable = kind==='down'||(kind==='run'&&multiple);
+    const remove = removable ? `<button type="button" class="qsReset prodRemove" aria-label="${t('remove')} ${name} ${index+1}">${icon('trash-2')}</button>` : '';
+    const heading = index===0?`<h3>${t(kind)}</h3>`:`<strong>${name} ${index+1}</strong>`;
+    const help = kind==='run'&&operation ? operation+'Help' : kind+'Help';
     return `<div class="productionPeriod" data-stage="${kind}" data-period="${index}">
-      <div class="productionPeriodHead" ${identified?'':'hidden'}>${headings}</div>
+      <div class="productionPeriodHead">${heading}
+        <div class="productionHeadingActions"><button type="button" class="qsReset prodDatesToggle" aria-expanded="false" aria-controls="prod-dates-${kind}-${index}">${t('dates')}</button>${remove}</div>
+      </div>
+      ${index===0?`<p class="productionStageHelp">${t(help)}</p>${multiple?`<strong class="productionPeriodName">${name} 1</strong>`:''}`:''}
       <div class="productionTimeGrid">
         ${['start','finish'].map(side => `<div class="productionTimeField">
           <label for="prod-${kind}-${index}-${side}">${t(side)}</label>
@@ -254,15 +260,11 @@
         </div>`).join('')}
         <div class="productionElapsed"><span>${t('elapsed')}</span><output class="productionOutput" aria-label="${t('elapsed')}">0.00</output></div>
       </div>
-      <input class="prodComment" aria-label="${t('comment')}" placeholder="${t('comment')}" autocomplete="off">
-      <div class="productionPeriodActions">
-        <button type="button" class="qsReset prodDatesToggle" aria-expanded="false">${t('dates')}</button>
-        ${kind==='down'?remove:''}
-      </div>
-      <div class="productionDates" hidden>
+      <div class="productionDates" id="prod-dates-${kind}-${index}" hidden>
         <label>${t('startDate')}<input type="date" data-day="start"></label>
         <label>${t('finishDate')}<input type="date" data-day="finish"></label>
       </div>
+      <input class="prodComment" aria-label="${t('comment')}" placeholder="${t('comment')}" autocomplete="off">
       <p class="productionError" aria-live="polite" hidden></p>
     </div>`;
   }
@@ -301,7 +303,6 @@
   function render() {
     panel.querySelector('.qsInfoHeading strong').textContent = t('details');
     content.innerHTML = Object.entries(groups()).map(([kind,rows])=>`<section class="productionStage">
-      <h3>${t(kind)}</h3><p>${t(kind+'Help')}</p>
       ${rows.map((row,index)=>rowTemplate(kind,index,rows.length>1)).join('')}
       ${kind==='run'||kind==='down'?`<button class="qsReset productionAdd" type="button" data-add="${kind}">${icon('plus')} ${t(kind==='run'?'addRun':'addDown')}</button>`:''}
       ${kind==='run'&&rows.length>1||kind==='down'?`<div class="productionAggregate"><strong>${t(kind==='run'?'cumulative':'downTotal')}</strong> <span data-aggregate="${kind}"></span></div>`:''}
@@ -520,6 +521,7 @@
 
   window.ProdDetails = {
     wire(save) { persist = save; },
+    setOperation(next) { if (operation !== next) { operation = next; render(); } },
     setVisible(visible) { panel.hidden = !visible; },
     localize(language) { if (lang !== language) { lang = language; render(); } },
     snapshot() { return structuredClone(data); },
