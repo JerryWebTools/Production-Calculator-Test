@@ -2,6 +2,12 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## 2026-12-13 — v2.5 TEST Build 60 Line 3 candidate
+
+- Aligned Line 3 Treat Only and Treat & Pack with the approved design. Added separate drafts, operation-scoped duplicate IDs with confirmation, historical saved rates, clear weight labels and tare validation, and bilingual saved calculations and explanations. Calculation formulas, defaults, and PC basis were preserved.
+- Added collapsed Production Details to both Line 3 operations using the existing timing engine. Shared Dates now expand beneath the corresponding times, and unchecked Quick Notes boxes follow the note background.
+- Synchronized TEST metadata, cache markers and bilingual What's New. Local candidate pending TEST deployment approval and physical iPhone verification. [Build 60 checkpoint](PROJECT_MEMORY.md#build-60-line-3-candidate)
+
 ## 2026-12-13 — v2.5 TEST Build 59 iPhone follow-up candidate
 
 - Backspace from a blank paragraph returns to the preceding list. Quick Notes follows the actual selection for toolbar state, supports multi-line formatting and list conversion, and keeps selections through Undo and Redo.

@@ -1,4 +1,4 @@
-"""Exercise Build 59 on loopback with Playwright and Chromium."""
+"""Exercise Build 60 on loopback with Playwright and Chromium."""
 import argparse
 import json
 import io
@@ -6,6 +6,7 @@ import tarfile
 from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socket import SHUT_RDWR
 from ssl import PROTOCOL_TLS_SERVER, SSLContext
 from subprocess import run
 from tempfile import TemporaryDirectory
@@ -16,14 +17,28 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-59-line1-v1"
-BUILD58 = "132cd0b4b353ad5cc96450c9d25f5d360370bee9"
-CACHE58 = "production-calculator-v25-test-build-58-line1-v1"
+BASE = "production-calculator-v25-test-build-60-line3-v1"
+BUILD59 = "a3f3843a3afb8d45465eadad60e77295aadb900c"
+CACHE59 = "production-calculator-v25-test-build-59-line1-v1"
 
 
 class Quiet(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs):
         super().__init__(*args,directory=self.state["root"],**kwargs)
+
+    def do_GET(self):
+        if self.state.get("offline"):
+            self.connection.shutdown(SHUT_RDWR)
+            self.close_connection = True
+            return
+        super().do_GET()
+
+    def copyfile(self, source, output):
+        try:
+            super().copyfile(source, output)
+        except (BrokenPipeError, ConnectionResetError):
+            # Update discovery and navigation may cancel an in-flight response.
+            pass
 
     def log_message(self, *args):
         pass
@@ -41,7 +56,7 @@ def start(page, url):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
-        expect(select(page, "whatsNewTitle")).to_contain_text("Build 59")
+        expect(select(page, "whatsNewTitle")).to_contain_text("Build 60")
         release.click()
 
 
@@ -830,9 +845,254 @@ def verify_note_formatting(browser,url):
         print(f"PASS {browser.browser_type.name} toolbar states, selections, list conversion, boundary history, highlight and note appearance",flush=True)
 
 
+def open_line3(page, operation):
+    page.locator('[data-line="3"]').click()
+    page.locator(f'[data-mode="{operation}"]').click()
+
+
+def enter_line3_order(page, operation):
+    select(page, "packUnit").select_option("KG")
+    select(page, "packSize").fill("10")
+    select(page, "ea").fill("2")
+    if operation == "pack":
+        select(page, "extra").fill("1")
+        select(page, "tare").fill("0.250")
+        select(page, "availableKg").fill("36")
+    expect(select(page, "totalKg")).to_have_text("36 KG" if operation == "pack" else "26 KG")
+
+
+def assert_line3_dates(page):
+    for period in page.locator(".productionPeriod").all():
+        toggle = period.locator(".productionPeriodHead .prodDatesToggle")
+        if toggle.get_attribute("aria-expanded") == "false":
+            toggle.click()
+        assert period.evaluate("""period=>{
+          const box = selector => period.querySelector(selector).getBoundingClientRect();
+          const [a, b] = ['start','finish'].map(side => {
+            const time = box('[data-time="'+side+'"]');
+            const date = box('[data-day="'+side+'"]');
+            return Math.abs(time.left-date.left)<1 && time.bottom<date.top &&
+              date.bottom<box('.prodComment').top;
+          });
+          return a && b;
+        }""")
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+
+
+def verify_line3(browser, url, out):
+    for theme in ("light", "dark"):
+        for accent in ("blue", "red", "green", "yellow", "pink", "gray", "black"):
+            for language in ("en", "es"):
+                widths = (320, 375, 390, 414, 440, 844, 1280)
+                width = widths[("blue", "red", "green", "yellow", "pink", "gray", "black").index(accent)]
+                if accent=="blue" and language=="es":
+                    width=390
+                with browser.new_context(viewport={"width":width,"height":390 if width==844 else 844},
+                                         is_mobile=width<=844,has_touch=width<=844,ignore_https_errors=True) as context:
+                    seed_preferences(context,language,theme,accent)
+                    page=context.new_page()
+                    start(page,url)
+                    es=language=="es"
+                    assert page.evaluate("document.documentElement.dataset.quickAccent") == accent
+                    assert page.evaluate("document.documentElement.dataset.theme") == theme
+                    for operation in ("treat","pack"):
+                        open_line3(page,operation)
+                        enter_line3_order(page,operation)
+                        expect(select(page,"title")).to_have_text(
+                            ("Línea 3" if es else "Line 3") + " · " +
+                            (("Solo tratamiento" if es else "Treat Only") if operation=="treat" else
+                             ("Tratar y empacar" if es else "Treat & Pack")))
+                        panel=select(page,"productionDetails")
+                        expect(panel).to_be_visible()
+                        assert not panel.evaluate("el=>el.open")
+                        assert panel.evaluate("el=>el.nextElementSibling.id==='packAll'")
+                        select(page,"samplesToggle").click()
+                        select(page,"addSample").click()
+                        row=page.locator("#sampleRows .sample-row")
+                        row.locator(".sampleUnit").select_option("G")
+                        row.locator(".sampleWeight").fill("100")
+                        expect(row.locator(".l1RowTotal strong")).to_have_text("0.100 KG")
+                        assert row.locator(".l1RowTotal strong").evaluate("el=>getComputedStyle(el).whiteSpace==='nowrap' && el.scrollWidth<=el.clientWidth")
+                        expect(select(page,"addSample")).to_contain_text("Agregar muestra" if es else "Add Sample")
+                        row.locator(".removeSample").click()
+                        if operation=="pack":
+                            expect(select(page,"bagHeading")).to_have_text("Peso base de semilla / EA" if es else "Base Seed Weight / EA")
+                            expect(select(page,"fillKg")).to_have_text("10.201 KG")
+                            expect(select(page,"secondKg")).to_have_text("10.451 KG")
+                            expect(select(page,"packAllOutput")).to_contain_text("0.700 KG")
+                            expect(select(page,"packAllOutput").locator(".packFormula")).to_be_visible()
+                            select(page,"tare").fill("")
+                            expect(select(page,"error")).to_contain_text("tara" if es else "bag tare")
+                            expect(select(page,"totalKg")).to_have_text("—")
+                            expect(select(page,"fillKg")).to_have_text("—")
+                            select(page,"tare").fill("0.250")
+                            expect(select(page,"totalKg")).to_have_text("36 KG")
+                        else:
+                            expect(select(page,"packAll")).to_be_hidden()
+                            expect(select(page,"tare")).to_be_hidden()
+                        select(page,"guideSummary").click()
+                        expect(select(page,"guideContent")).to_contain_text("Línea 3" if es else "Line 3")
+                        select(page,"guideSummary").click()
+                        panel.locator("summary").click()
+                        expect(panel.locator('[data-stage="run"] .productionStageHelp').first).to_contain_text(
+                            ("última bolsa" if es else "final bag") if operation=="pack" else
+                            ("toda la semilla" if es else "all seed"))
+                        time_row(page,"run",0,"0600","0800","Build 60")
+                        assert_line3_dates(page)
+                        expect(select(page,"productionNet")).to_have_text("2.00 HR")
+                        if out and accent=="blue" and ((language,theme)==("en","light") or (language,theme)==("es","dark")):
+                            if language=="en":
+                                page.set_viewport_size({"width":390,"height":844})
+                            page.screenshot(path=out/f"line3-{operation}-{language}-{theme}.png",full_page=True)
+                            if language=="en":
+                                page.set_viewport_size({"width":width,"height":844})
+                        select(page,"homeShortcut").click()
+                    print(f"PASS Line 3 both modes · {width}px {language} {theme} {accent}",flush=True)
+
+
+def verify_line3_lifecycle(browser,url):
+    with browser.new_context(viewport={"width":320,"height":844},is_mobile=True,has_touch=True,ignore_https_errors=True) as context:
+        seed_preferences(context,"en","dark","yellow")
+        page=context.new_page()
+        start(page,url)
+        page.wait_for_function("navigator.serviceWorker.controller")
+        label="Ab23456789"*5
+        open_line3(page,"treat")
+        enter_line3_order(page,"treat")
+        select(page,"productionDetails").locator("summary").click()
+        time_row(page,"run",0,"0600","0800","Treat draft")
+        select(page,"calcId").fill(label)
+        select(page,"save").click()
+        expect(select(page,"saved")).to_be_visible()
+
+        select(page,"back").click()
+        page.locator('[data-mode="pack"]').click()
+        expect(select(page,"prod-run-0-start")).to_have_value("")
+        enter_line3_order(page,"pack")
+        select(page,"productionDetails").locator("summary").click()
+        time_row(page,"run",0,"0900","1200","Pack saved timing")
+        page.locator('[data-add="run"]').click()
+        time_row(page,"run",1,"1300","1400","Second period")
+        page.locator('[data-add="down"]').click()
+        assert_line3_dates(page)
+        select(page,"calcId").fill(label)
+        select(page,"save").click()
+        expect(page.locator("#savedList article")).to_have_count(2)
+        assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
+        actions=page.locator("#savedList article").first.locator(".qsSavedActions")
+        assert actions.evaluate("el=>[...el.children].every(b=>b.getBoundingClientRect().right<=innerWidth)")
+        page.locator("#savedList article").first.locator("summary").click()
+        expect(page.locator("#savedList article").first.locator("details")).to_contain_text("Fill Target Weight / EA")
+
+        select(page,"calcId").fill(label.lower())
+        select(page,"save").click()
+        expect(select(page,"qsSavedConfirm")).to_be_visible()
+        select(page,"qsSavedConfirmCancel").click()
+        expect(page.locator("#savedList article")).to_have_count(2)
+        select(page,"save").click()
+        select(page,"qsSavedConfirmAccept").click()
+        expect(page.locator("#savedList article")).to_have_count(2)
+
+        select(page,"settingsBtn").click()
+        select(page,"formulaSettings").click()
+        select(page,"settingOver").fill("10")
+        select(page,"settingChem").fill("2")
+        select(page,"applySettings").click()
+        select(page,"formulaSettingsConfirmAccept").click()
+        expect(select(page,"saved")).to_be_visible()
+        expect(select(page,"totalKg")).to_have_text("38 KG")
+        expect(select(page,"fillKg")).to_have_text("11.220 KG")
+        page.locator("#savedList article").filter(has_text="Treat & Pack").locator(".load").click()
+        expect(select(page,"rates")).to_contain_text("Saved rates")
+        expect(select(page,"totalKg")).to_have_text("36 KG")
+        expect(select(page,"fillKg")).to_have_text("10.201 KG")
+        expect(select(page,"prod-run-0-start")).to_have_value("9:00 AM")
+        expect(select(page,"prod-run-1-finish")).to_have_value("2:00 PM")
+        expect(select(page,"prod-down-1-start")).to_have_value("")
+
+        select(page,"back").click()
+        page.locator('[data-mode="treat"]').click()
+        expect(select(page,"rates")).to_contain_text("Overpack: 1%")
+        expect(select(page,"prod-run-0-start")).to_have_value("6:00 AM")
+        expect(select(page,"totalKg")).to_have_text("26 KG")
+        select(page,"line3Reset").click()
+        select(page,"qsCancelReset").click()
+        expect(select(page,"packSize")).to_have_value("10")
+        select(page,"line3Reset").click()
+        select(page,"qsConfirmReset").click()
+        expect(select(page,"packSize")).to_have_value("")
+        expect(select(page,"prod-run-0-start")).to_have_value("")
+        expect(page.locator("#savedList article")).to_have_count(2)
+
+        context.set_offline(True)
+        page.reload(wait_until="domcontentloaded")
+        open_line3(page,"pack")
+        expect(select(page,"rates")).to_contain_text("Saved rates")
+        expect(select(page,"availableKg")).to_have_value("36")
+        expect(select(page,"totalKg")).to_have_text("36 KG")
+        pack=page.locator("#savedList article").filter(has_text="Treat & Pack")
+        pack.locator(".delete").click()
+        select(page,"qsSavedConfirmCancel").click()
+        expect(pack).to_have_count(1)
+        pack.locator(".delete").click()
+        select(page,"qsSavedConfirmAccept").click()
+        expect(pack).to_have_count(0)
+        expect(page.locator("#savedList article")).to_have_count(1)
+
+        select(page,"settingsBtn").click()
+        select(page,"prefLanguage").select_option("es",force=True)
+        select(page,"prefsBack").click()
+        expect(select(page,"title")).to_have_text("Línea 3 · Tratar y empacar")
+        expect(select(page,"packSize")).to_have_value("10")
+        expect(select(page,"rates")).to_contain_text("Tasas guardadas")
+        select(page,"quickNotesLaunch").click()
+        notes=select(page,"quickNotes")
+        if notes.get_attribute("data-appearance")!="light":
+            select(page,"quickNotesAppearance").click()
+        editor=select(page,"quickNoteEditor")
+        editor.fill("Build 60 unchecked")
+        select_editor_text(page,"Build 60 unchecked")
+        page.locator('[data-format="checklist"]').click()
+        unchecked=editor.get_by_role("checkbox")
+        expect(unchecked).to_have_css("background-color","rgb(255, 255, 255)")
+        select(page,"quickNotes").locator('button[type="submit"]').click()
+        saved_check=notes.locator("article").get_by_role("checkbox")
+        expect(saved_check).to_have_css("background-color","rgb(255, 255, 255)")
+        select(page,"quickNotesAppearance").click()
+        expect(saved_check).to_have_css("background-color","rgb(11, 22, 39)")
+        select(page,"quickNotesClose").click()
+        page.evaluate("""key=>{
+          const records=JSON.parse(localStorage.getItem(key));
+          const legacy={...records[0],id:'line3-legacy',label:'Legacy Line 3',mode:'pack'};
+          for(const field of ['inputs','over','chem','production'])delete legacy[field];
+          localStorage.setItem(key,JSON.stringify([...records,legacy]));
+        }""",SAVED)
+        page.reload(wait_until="domcontentloaded")
+        open_line3(page,"pack")
+        page.locator("#savedList article").filter(has_text="Legacy Line 3").locator(".load").click()
+        expect(select(page,"rates")).to_contain_text("tasas guardadas faltantes")
+        expect(select(page,"totalKg")).to_have_text("27 KG")
+        expect(select(page,"prod-run-0-start")).to_have_value("")
+        select(page,"homeShortcut").click()
+        open_line(page)
+        expect(select(page,"l1Reset")).to_be_visible()
+        expect(select(page,"line3OrderHeading")).to_be_hidden()
+        assert page.locator("#calc").evaluate("el=>!el.classList.contains('line3Layout')")
+        assert_line3_dates(page)
+        select(page,"homeShortcut").click()
+        page.locator('[data-line="4"]').click()
+        page.locator('[data-mode="pack"]').click()
+        expect(select(page,"fillBag")).to_be_hidden()
+        expect(select(page,"productionDetails")).to_be_hidden()
+        expect(select(page,"reset")).to_be_visible()
+        enter_line3_order(page,"pack")
+        expect(select(page,"bagHeading")).to_have_text("Net Seed Weight / EA")
+        print("PASS Line 3 drafts, historical and legacy rates, isolated settings and layouts, timing, confirmations, offline and note contrast",flush=True)
+
+
 def verify_upgrade(browser,url,state,temp):
-    baseline = Path(temp) / "build58"
-    payload = run(["git","archive",BUILD58],cwd=ROOT,check=True,capture_output=True).stdout
+    baseline = Path(temp) / "build59"
+    payload = run(["git","archive",BUILD59],cwd=ROOT,check=True,capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(payload)) as artifact:
         artifact.extractall(baseline,filter="data")
     for lang,width in (("en",390),("es",440)):
@@ -844,28 +1104,36 @@ def verify_upgrade(browser,url,state,temp):
                 page = context.new_page()
                 page.set_default_timeout(8000)
                 page.goto(url)
-                expect(select(page,"whatsNewTitle")).to_contain_text("Build 58")
+                expect(select(page,"whatsNewTitle")).to_contain_text("Build 59")
                 select(page,"whatsNewClose").click()
-                page.wait_for_function("key=>navigator.serviceWorker.controller && caches.has(key)",arg=CACHE58)
+                page.wait_for_function("key=>navigator.serviceWorker.controller && caches.has(key)",arg=CACHE59)
                 open_line(page)
-                time_row(page,"run",0,"6:30 AM","9:00 AM","Build 58 time")
+                time_row(page,"run",0,"6:30 AM","9:00 AM","Build 59 time")
                 page.locator('[data-l1-unit="KG"]').click()
-                for ident,value in {"packSize":"1","ea":"2","availableKg":"8.5","calcId":"Build 58 order"}.items():
+                for ident,value in {"packSize":"1","ea":"2","availableKg":"8.5","calcId":"Build 59 order"}.items():
                     select(page,ident).fill(value)
                 select(page,"save").click()
-                expect(page.locator("#savedList strong")).to_have_text("Build 58 order")
+                expect(page.locator("#savedList strong")).to_have_text("Build 59 order")
                 select(page,"quickNotesLaunch").click()
-                select(page,"quickNoteEditor").fill("Build 58 checklist")
-                select_editor_text(page,"Build 58 checklist")
+                select(page,"quickNoteEditor").fill("Build 59 checklist")
+                select_editor_text(page,"Build 59 checklist")
                 page.locator('[data-format="checklist"]').click()
                 select(page,"quickNoteEditor").get_by_role("checkbox").click()
                 select(page,"quickNotes").locator('button[type="submit"]').click()
                 select(page,"quickNotesClose").click()
                 select(page,"homeShortcut").click()
+                open_line3(page,"pack")
+                enter_line3_order(page,"pack")
+                select(page,"calcId").fill("Build 59 Line 3")
+                select(page,"save").click()
+                expect(select(page,"savedList")).to_contain_text("Build 59 Line 3")
+                select(page,"homeShortcut").click()
                 appearance_key = "production-calculator-quick-notes-appearance-v1"
                 appearance = "light" if lang=="en" else "dark"
                 page.evaluate("([key,value])=>localStorage.setItem(key,value)",[appearance_key,appearance])
-                keys = [SAVED,PREF,"production-calculator-line1-draft","production-calculator-quick-notes-v1",appearance_key]
+                settings_key = "production-calculator-v22-settings"
+                page.evaluate("key=>localStorage.setItem(key,JSON.stringify({'3|spinach|commercial':{over:1.5,chem:0}}))",settings_key)
+                keys = [SAVED,PREF,"production-calculator-line1-draft","production-calculator-quick-notes-v1",appearance_key,settings_key]
                 storage = lambda: page.evaluate("keys=>keys.map(key=>localStorage.getItem(key))",keys)
                 previous = storage()
                 assert all(previous)
@@ -873,14 +1141,19 @@ def verify_upgrade(browser,url,state,temp):
                 page.evaluate("window.dispatchEvent(new Event('online'))")
                 select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 59" if lang=="es" else "What's New · TEST Build 59"
+                    "Novedades · TEST Build 60" if lang=="es" else "What's New · TEST Build 60"
                 )
                 select(page,"whatsNewClose").click()
                 page.wait_for_function("async ([old,key])=>navigator.serviceWorker.controller && (await caches.has(key)) && !(await caches.has(old))",
-                                       arg=[CACHE58,BASE])
+                                       arg=[CACHE59,BASE])
                 assert storage()==previous
-                context.set_offline(True)
-                page.reload(wait_until="domcontentloaded",timeout=20000)
+                # Disconnect the origin while keeping the installed worker and
+                # browser profile. The cache must serve the new navigation.
+                state["offline"]=True
+                release_page=page
+                page=context.new_page()
+                page.goto(url,wait_until="domcontentloaded",timeout=20000)
+                release_page.close()
                 open_line(page)
                 expect(select(page,"prod-run-0-start")).to_have_value("6:30 AM")
                 expect(select(page,"productionNet")).to_have_text("2.25 HR")
@@ -891,20 +1164,29 @@ def verify_upgrade(browser,url,state,temp):
                 expect(select(page,"productionNet")).to_have_text("2.25 HR")
                 select(page,"quickNotesLaunch").click()
                 note = select(page,"quickNotes").locator("article")
-                expect(note).to_contain_text("Build 58 checklist")
+                expect(note).to_contain_text("Build 59 checklist")
                 expect(note.get_by_role("checkbox")).to_have_attribute("aria-checked","true")
                 expect(select(page,"quickNotes")).to_have_attribute("data-appearance",appearance)
                 assert storage()==previous
-                print(f"PASS Build 58 to 59 upgrade, storage and offline reopen ({lang})",flush=True)
+                select(page,"quickNotesClose").click()
+                select(page,"homeShortcut").click()
+                open_line3(page,"pack")
+                page.locator("#savedList .load").click()
+                expect(select(page,"totalKg")).to_have_text("36 KG")
+                expect(select(page,"fillKg")).to_have_text("10.201 KG")
+                expect(select(page,"availableKg")).to_have_value("36")
+                assert storage()==previous
+                print(f"PASS Build 59 to 60 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
+            state["offline"] = False
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium", default="/usr/bin/chromium")
     parser.add_argument("--screenshots", type=Path)
-    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting"))
+    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting","line3","line3-lifecycle"))
     parser.add_argument("--webkit",action="store_true",help="Run the checklist regression on Playwright WebKit")
     args = parser.parse_args()
     if args.webkit and args.only not in (None,"checklist","formatting"):
@@ -937,6 +1219,10 @@ if __name__ == "__main__":
                             smart_and_rich(browser,url,args.screenshots)
                         if args.only in (None,"upgrade"):
                             verify_upgrade(browser,url,state,temp)
+                        if args.only in (None,"line3"):
+                            verify_line3(browser,url,args.screenshots)
+                        if args.only in (None,"line3","line3-lifecycle"):
+                            verify_line3_lifecycle(browser,url)
                         if args.only in (None,"checklist"):
                             verify_checklist(browser,url)
                         if args.only in (None,"formatting"):
