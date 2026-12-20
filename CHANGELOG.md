@@ -2,6 +2,12 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## 2026-12-19 — v2.5 TEST Build 62 Leg candidate
+
+- Integrated Leg Pack Only with the shared order, result, sample, confirmation, Pack All and saved-calculation panels. Preserved its treated and untreated packing basis, existing defaults and precision.
+- Added per-order Custom Overpack, a Pack Only draft, historic input/rate restoration, and optional Production Details using the shared timing engine.
+- Updated TEST version, offline cache and bilingual What’s New. [Leg audit and verification](PROJECT_MEMORY.md#build-62-leg-candidate)
+
 ## 2026-12-19 — v2.5 TEST Build 61 Line 4 candidate
 
 - Added approved USC Treat Only and Treat & Pack controls, per-order Custom Overpack, independent drafts, historical rates and timing restoration, and duplicate confirmations scoped to each operation.

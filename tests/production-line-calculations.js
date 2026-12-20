@@ -144,7 +144,7 @@ function open(line, mode, overrides) {
   };
 }
 
-const lines = { '1': 'Line 1', '3': 'Line 3', '4': 'Line 4', leg: 'Legacy Line', standalone: 'Standalone' };
+const lines = { '1': 'Line 1', '3': 'Line 3', '4': 'Line 4', leg: 'Leg', standalone: 'Standalone' };
 const scenarios = [];
 const add = (line, group, name, inputs, expected) => scenarios.push({ line, group, name, inputs, expected });
 // Keep the original defect inputs and Build 52 observations for review.
@@ -353,6 +353,21 @@ for (const line of Object.keys(lines)) {
 }
 
 const coverage = 'coverage';
+add('leg', coverage, 'Custom overpack preserves treated fill, sample reserve and exact bag boundary', {
+  fields: kg(10, 2, { crop: 'shrunkenCorn', productionOverpack: 2.75, tare: 0.25, availableKg: 25.7966 })
+}, { over: 2.75, chem: 1.2, netBag: 10.3983, rawTotalKg: 25.7966, total: '26 KG',
+  full: '2 EA', remaining: '0.000 KG', grossDisplay: '10.648 KG' });
+
+add('leg', coverage, 'Custom zero on untreated parent seed preserves the sample preset', {
+  fields: kg(10, 2, { seedType: 'parent', condition: 'untreated', productionOverpack: 0, availableKg: 21.5 })
+}, { over: 0, chem: 0, regular: 1.5, netBag: 10, total: '22 KG',
+  full: '2 EA', remaining: '0.000 KG' });
+
+add('leg', coverage, 'Reject out of range custom overpack and clear prior packing results', {
+  fields: kg(10, 2, { availableKg: 30 }), edit: { productionOverpack: -0.1 }
+}, { hasResult: false, total: '—', packShown: false, error: 'Enter an overpack percentage from 0 to 100.' });
+
+
 for (const line of Object.keys(lines)) {
   const mode = packMode(line);
   const overrides = noRates(line);
@@ -430,7 +445,7 @@ for (const line of Object.keys(lines)) {
     actions(test) {
       test.get('homeShortcut').dispatch('click');
       test.navigate(line, mode);
-      if (line === '3' || line === '4') {
+      if (line === '3' || line === '4' || line === 'leg') {
         assert.equal(test.get('tareUnit').value, 'LB');
         test.set({ tareUnit: 'KG' });
       }
@@ -452,7 +467,7 @@ for (const line of Object.keys(lines)) {
       assert.equal(test.get('tareField').hidden, true);
       test.get('back').dispatch('click');
       test.navigate(line, 'pack');
-      if (line === '3' || line === '4') {
+      if (line === '3' || line === '4' || line === 'leg') {
         assert.equal(test.get('tareUnit').value, 'LB');
         test.set({ tareUnit: 'KG' });
       }

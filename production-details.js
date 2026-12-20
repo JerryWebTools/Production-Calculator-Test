@@ -204,6 +204,7 @@
     prepHelp:['Time spent preparing the line for production.','Tiempo dedicado a preparar la línea para la producción.'],
     runHelp:['From production start until treating is complete, including operational downtime.','Desde el inicio de la producción hasta que termina el tratamiento, incluido el tiempo de paro.'],
     treatHelp:['From the start of treating until all seed has been treated, including operational downtime.','Desde el inicio del tratamiento hasta que se haya tratado toda la semilla, incluido el tiempo de paro.'],
+    packingHelp:['Record the packing run, including operational downtime.','Registra el tiempo de empaque, incluidos los paros operativos.'],
     packHelp:['From the start of production until the final bag is packed, including operational downtime.','Desde el inicio de la producción hasta que se empaca la última bolsa, incluido el tiempo de paro.'],
     cleanHelp:['Time spent cleaning the line after production.','Tiempo dedicado a limpiar la línea después de la producción.'],
     downHelp:['Record operational stops during production. Exclude scheduled breaks and lunch.','Registra los paros operativos durante la producción. Excluye los descansos y la comida programados.'],
