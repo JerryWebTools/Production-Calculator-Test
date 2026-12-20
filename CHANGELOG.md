@@ -2,6 +2,12 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## 2026-12-19 — v2.5 TEST Build 61 Line 4 candidate
+
+- Added approved USC Treat Only and Treat & Pack controls, per-order Custom Overpack, independent drafts, historical rates and timing restoration, and duplicate confirmations scoped to each operation.
+- Reused the Production Details layout and timing model for both USC operations. Restored the compact secondary timing grid, corrected Spanish copy and counts, aligned the order controls, and made the shared Quick Notes launcher avoid visible controls.
+- Synchronized TEST metadata, cache identifiers and bilingual What's New. [Build 61 checkpoint](PROJECT_MEMORY.md#build-61-line-4-candidate)
+
 ## 2026-12-13 — v2.5 TEST Build 60 Line 3 candidate
 
 - Aligned Line 3 Treat Only and Treat & Pack with the approved design. Added separate drafts, operation-scoped duplicate IDs with confirmation, historical saved rates, clear weight labels and tare validation, and bilingual saved calculations and explanations. Calculation formulas, defaults, and PC basis were preserved.

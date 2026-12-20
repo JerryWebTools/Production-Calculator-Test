@@ -430,7 +430,7 @@ for (const line of Object.keys(lines)) {
     actions(test) {
       test.get('homeShortcut').dispatch('click');
       test.navigate(line, mode);
-      if (line === '3') {
+      if (line === '3' || line === '4') {
         assert.equal(test.get('tareUnit').value, 'LB');
         test.set({ tareUnit: 'KG' });
       }
@@ -452,7 +452,7 @@ for (const line of Object.keys(lines)) {
       assert.equal(test.get('tareField').hidden, true);
       test.get('back').dispatch('click');
       test.navigate(line, 'pack');
-      if (line === '3') {
+      if (line === '3' || line === '4') {
         assert.equal(test.get('tareUnit').value, 'LB');
         test.set({ tareUnit: 'KG' });
       }

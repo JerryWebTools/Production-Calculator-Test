@@ -1,30 +1,35 @@
 # Production Calculator — Design System
-Updated: 2026-11-20
-Status: Visual and functional reference for TEST.
+Updated December 19, 2026. Mandatory for all remaining calculator work in TEST.
 
 ## Source of truth and precedence
-1. Explicit, most recent user-approved design and behavior.
-2. Working reference implementation in TEST: Quick Seed Calculator (`#quickSeed` in `index.html`, `#quickSeed .qsPanel`, `.qsField`, `.qsTotalCard`, `.qsSmallCard` in `styles.css`).
-3. Shared theme variables and Settings logic in `styles.css` and `app.js`.
-4. This document; if a conflict exists, stop and ask rather than invent a variant.
 
-## Mandatory visual rules
-- **CONSISTENCY IS A REQUIREMENT, not a preference.** New tools must match Quick Seed Calculator's *whole input and results panels*, not merely the buttons or a small result tile.
-- Use `background:var(--accent)`, the shared foreground (near-black on Yellow, white on other accents), and a subtle accent-tinted border for primary input/results panels, matching `#quickSeed .qsPanel`. Keep dark, legible editable inputs inside the accent panel.
-- Nested results follow `#quickSeed .qsTotalCard` / `.qsSmallCard`: slightly darker accent-derived surfaces, subtle contrast border, and the same accent-dependent foreground. Avoid inventing new gradients, bright headers, borders, and unrelated palettes.
-- Use `--accent`, `--bg`, `--fg`, `--panel`, `--edge`, `--input`, `--muted` as appropriate. Settings updates `--accent` from `prefs.color` in `applyPrefs()` (`app.js`); `data-theme` controls light/dark. Do not hardcode a new tool's theme color.
-- Compare actual Quick Seed Calculator screen with the new screen in the *same* Settings color and theme before declaring visual consistency. Do not judge solely by CSS variable usage.
-- Use existing typography, radii, spacing, button and result hierarchy. Keep mobile number fields at least 16px to prevent iOS Safari auto-zoom; ensure long numbers do not wrap awkwardly. Verify narrow and wide iPhones.
-- Reuse existing classes/components when safe; if scoped styles are needed, copy the reference's visual treatment and record why. Avoid stacking contradictory CSS overrides.
-- Text must follow the EN/ES preference through the existing translation mechanism. Do not claim a tool is translated unless tested.
-- Reuse the [approved Formula Settings translations](LINE_1_AUDIT.md#approved-formula-settings-translations) in the shared editor when working on future production lines. Keep dynamic values, units, crop names, and seed types intact.
-- Formula Settings Apply Changes and Restore Defaults reuse the approved Quick Seed Reset warning treatment. Keep the warning icon, red action, outlined Cancel, and centered card in both appearance modes across all accents. Use the existing bilingual action labels and messages. See the [Correction 08 implementation and reference audit](LINE_1_AUDIT.md#correction-08--formula-settings-confirmation-dialogs).
+1. The latest explicit user approval governs the component and operation it names. This document consolidates those approvals. [Project Memory](PROJECT_MEMORY.md) · [Line 1 approval and correction history](LINE_1_AUDIT.md)
+2. Use the approved Quick Seed checkpoints (Build 35 visual reference and Build 38 theme approval) and later approved component checkpoints listed below. Use current code and screenshots to locate reusable components and detect drift. A current calculator screen alone does not establish an approval.
+3. Preserve line-specific behavior in the calculation reference and verified source. A shared visual control can have different inputs, units, defaults, storage and outputs. Resolve conflicts from recorded approvals before requesting a decision. [Calculation rules](SEED_CALCULATION_RULES.md)
+
+## Mandatory component standards
+
+| Component | Required treatment | Reference |
+| --- | --- | --- |
+| Navigation and icons | Home uses Refresh, Operations and Settings. Operations remains a disabled placeholder. In calculators use Back, Home and Settings. Preserve the mode selector and correct return route. Use the shared Lucide SVG registry, including Save and Trash 2. Keep icon and text alignment, named icon-only actions, and the Quick Calculator shortcut with its existing floating, fixed keypad behavior. | Build 55 navigation, Line 1 corrections 13–14, shared header and `icons.js` |
+| Buttons, fields, typography and spacing | Use the full Quick Seed accent input and results panels, with a subtle accent border and rounded nested cards. Keep readable field labels, a consistent dark editable-field treatment inside accent panels, visible focus, matching heights for paired controls, and clear alignment. Use the approved hierarchy for headings, helper copy and results. Keep destructive actions visually distinct. | Quick Seed `.qsPanel`, `.qsField`, `.qsTotalCard`, `.qsSmallCard`; Line 1 corrections 02 and 11 |
+| Pack Size, units, tare and quantity | Use a labeled, aligned Pack Size and unit group. Reuse accessible unit selectors with an obvious current selection. Adjacent number and unit fields share the same visual height and baseline. Preserve accepted units, conditional PC, and calculator-specific requirements. Pair tare value and tare unit where applicable. Keep steppers consistent and distinguish informational suggestions from entered values. | Quick Seed Pack Size and unit group; Build 54 recorded the proposed 4 px offset as deferred, so it is not an approved pixel target |
+| Results cards | Lead with the primary result and prominent KG, with smaller secondary LB. Name base seed, fill target and gross bag weight according to the value each card represents. Display a compact calculation formula where already approved or applicable to the adopted result pattern. Preserve the line’s precision and rounding. | Quick Seed result hierarchy and Build 60 Line 3 weight labels |
+| Custom Samples | Align Size, Unit, Quantity, Weight and remove. Use dark fields and the outlined, single-line calculated weight. Use Add Sample / Agregar muestra, and retain existing defaults, supported units and validation per calculator. | Builds 55–57 and Line 1 correction 11 |
+| Custom Overpack | Where a per-order control is approved, show the preset or a high-contrast Custom Overpack / Sobreempaque personalizado status for a valid different value, including zero when applicable. Preserve the current order, save and reset behavior. This control does not grant approval to add direct overrides or change defaults on another line. Show the applicable rate and identify modified or saved rates in settings-based flows. | Line 1 correction 10; Build 60 historical rates and Formula Settings behavior |
+| Pack All Calculator | Use the approved collapsed/expanded presentation as applicable, a localized availability label and example, and clear complete bags, remaining seed and order difference results. Distinguish sample reserve and use the existing precision-aware explanation near integer boundaries. Preserve each calculator’s actual inventory basis, accepted units and comparison quantity. | Quick Seed and Line 1 correction 06; Build 60 Pack All explanation |
+| Calculation Breakdown and guide | Reuse consistent icon, descriptive header, chevron and expandable panel. Group details into meaningful sections. Present exact operational labels and explain rounding without silently changing the calculation. | Quick Seed `.qsDisclosure` and `.qsInfoCard`; Line 1 correction 03 and Build 60 |
+| Saved Calculations | Use the approved compact saved-item pattern with a readable ID, operation or context, summary and clearly accessible Open and Delete actions. Long IDs and expanded details wrap without pushing actions outside the viewport. Localize counts and empty states. Preserve per-calculator identity and storage rules, including operation-scoped duplicates where approved. | Line 1 correction 09, Build 55 and Build 60. A single combined Saved Orders panel remains deferred. |
+| Confirmation dialogs | Reuse the centered warning card, icon, visible Cancel and explicit action. Reuse the approved destructive red action, outlined Cancel, focus behavior and localized copy for reset, deletion, replacement and Formula Settings where applicable. | Quick Seed confirmations and Line 1 corrections 01 and 08 |
+| Production Details | Start collapsed and place above Pack All where present, otherwise after the main results. Keep compact time/duration rows, Now, Start Date and Finish Date under matching times, Dates at the right of the applicable stage/period/event heading, and Comments below the date fields. Keep the total and deduction pair above the four secondary metrics in a 2 × 2 grid. Reuse the timing engine and confirm the operation’s run semantics before adopting policy. | Builds 56–60 and `production-details.js` |
+| Quick Notes | Keep shared full-screen editing, existing formatting, local notes and independent light/dark paper preference. Keep the floating launcher without a permanent footer and ensure it does not cover actions at reachable scroll positions. Unchecked boxes follow note paper in editing and saved views. Preserve checked accent and states. | Builds 56–60; `quick-notes.js` |
+| Bilingual terminology | Cover labels, aria names, dynamic results, examples, validation, notices, dialogs and singular/plural. Use Sobreempaque and Sobreempaque personalizado, Chícharos and Frijoles for supported crops, and Básica / Parental where that seed type applies. Retain KG, LB, EA, KS, MS and PC as unit or domain abbreviations. Distinguish those symbols from translated headings such as Kilogramos and Libras. | [Approved settings copy](LINE_1_AUDIT.md#approved-formula-settings-translations) and Builds 55–60 |
+| Appearance and accents | Use shared background, foreground, edge and input variables for Light and Dark. Verify Blue, Red, Green, Yellow, Pink, Gray and Black in both. Yellow (#FACC15) uses dark foreground on the accent. True Black (#000000) remains a separate accent. Other accent panels use the approved light foreground. Check text, borders, icons and selectable states on actual panels. | Build 38 accent approval and shared theme tokens |
+| Responsive behavior | Validate 320–440 CSS px portrait, landscape and desktop, with special attention to safe areas, overlays, long IDs, localization, dates, no horizontal scrolling and keyboard entry. Use legible mobile input text at 16 px or greater and touch targets appropriate to the approved control hierarchy. Compare the full reference and target panels in matching theme and language. | Build 38 and Builds 54–60 browser evidence |
 
 ## Visual reference evidence
 
-Use the actual Quick Seed input and results panels as the implementation reference. [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status) records the Build 35 Quick Seed visual checkpoint and the Build 38 approval of the theme and accent combinations. These approvals cover their recorded scope.
-
-The working Quick Seed implementation is the approved reference for the section-by-section review. Use it for panel, field, result, disclosure, Reset, Saved Orders, Quick Calculator, and Pack All comparisons. The [confirmation audit](LINE_1_AUDIT.md#approval-and-reference-evidence) records the evidence and approval scope for each confirmation design. Check the components and behavior present in each section. For Line 1, use the [Build 53 audit](LINE_1_AUDIT.md) to track exceptions and open decisions. The PO Weight green-panel and breakdown approvals refer to screenshots. If a decision depends on a historical image, record the image, build, screen, theme, and approval scope.
+Quick Seed is the approved reference for whole-panel hierarchy, input/results treatment, Reset, Saved Orders, disclosures and Pack All. Use the later approved components for navigation, custom sample rows, Production Details and Quick Notes. The [confirmation audit](LINE_1_AUDIT.md#approval-and-reference-evidence) preserves the scope of dialog approvals. Locate assets by their recorded build, screen, theme and approval scope. Treat historical screenshot-based proposals and unresolved operational decisions as pending until approved.
 
 ## PO Weight Calculator — currently agreed design
 - Screen and Home title: PO Weight Calculator; field: PO Required (KG).
@@ -38,10 +43,10 @@ The working Quick Seed implementation is the approved reference for the section-
 ## Design acceptance checklist
 1. Inspect `PROJECT_MEMORY.md`, this file, `AGENTS.md`, and relevant existing source before editing.
 2. Identify and name the exact existing reference component.
-3. Confirm scope: one user-approved change at a time; TEST only.
+3. Confirm authorized scope and group related corrections into one TEST build where possible.
 4. Check Home/header/nav, full input panel, inputs, results panel, nested result cards, numbers/units, actions, and expanded details against reference.
 5. Check Settings accent choices, light/dark, English/Spanish, iPhone responsive and input zoom; run available regression checks.
-6. Record the browser and device checks performed and the outstanding checks. Obtain explicit user visual and functional approval before developing the next section. [Approval process](PROJECT_MEMORY.md#development-sequence-and-approval)
+6. Record Codex’s automated functional and visual checks separately from the user’s device-specific usability, appearance and behavior checks. Carry previous approvals forward. [Approval process](PROJECT_MEMORY.md#development-sequence-and-approval)
 7. Update `CHANGELOG.md` and `PROJECT_MEMORY.md` for each accepted implementation.
 
 ## Settings appearance (approved 2026-11-21)
