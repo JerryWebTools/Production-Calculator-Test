@@ -476,7 +476,7 @@ for (const line of Object.keys(lines)) {
   }, { tareEntry: '2.205', tareKg: 1.0001814388097614 });
 
   for (const extra of [-1, 0.5]) {
-    add(line, coverage, 'Invalid Extra EA clears all prior outputs and blocks saving: ' + extra, {
+    add(line, coverage, 'Invalid Extra EA clears prior results, shows a disclosure notice and blocks saving: ' + extra, {
       mode, overrides, fields: kg(10, 2, { regular: 'none', tare: 1, availableKg: 25 }),
       actions(test) {
         test.get('standaloneGuide').open = true;
@@ -491,7 +491,8 @@ for (const line of Object.keys(lines)) {
         test.set({ packSize: 10 });
       }
     }, { hasResult: false, total: '—', pounds: '—', baseDisplay: '—', grossDisplay: '—',
-      guide: '', breakdown: '', packOutput: '', packShown: false, eaSummary: 'Calculated EA: —',
+      guide: '<p>Enter order details to calculate.</p>', breakdown: '<p>Enter order details to calculate.</p>',
+      packOutput: '', packShown: false, eaSummary: 'Calculated EA: —',
       packContext: 'Enter order details to calculate.', error: 'Extra EA must be a whole number of zero or greater.' });
   }
   add(line, coverage, 'Blank Extra EA recovers as zero, then a whole extra bag recalculates', {
