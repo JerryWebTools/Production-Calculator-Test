@@ -1,4 +1,4 @@
-"""Exercise Build 62 on loopback with Playwright and Chromium."""
+"""Exercise Build 63 on loopback with Playwright and Chromium."""
 import argparse
 import json
 import io
@@ -6,6 +6,7 @@ import tarfile
 from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from shutil import which
 from socket import SHUT_RDWR
 from ssl import PROTOCOL_TLS_SERVER, SSLContext
 from subprocess import run
@@ -17,9 +18,11 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-62-leg-v1"
-BUILD61 = "307d95110c22c7662b1cf203cf2623313cbb0bd8"
-CACHE61 = "production-calculator-v25-test-build-61-line4-v1"
+BASE = "production-calculator-v25-test-build-63-disclosures-v1"
+UPGRADE_BASELINES = (
+    (61, "307d95110c22c7662b1cf203cf2623313cbb0bd8", "production-calculator-v25-test-build-61-line4-v1"),
+    (62, "d98520653b72b52ad8f2f9f57cc2ca5091956dbc", "production-calculator-v25-test-build-62-leg-v1"),
+)
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -56,7 +59,7 @@ def start(page, url):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
-        expect(select(page, "whatsNewTitle")).to_contain_text("Build 62")
+        expect(select(page, "whatsNewTitle")).to_contain_text("Build 63")
         release.click()
 
 
@@ -1441,9 +1444,9 @@ def verify_leg_lifecycle(browser,url):
         print("PASS Leg draft, custom overpack, historical and fallback rates, duplicate IDs, timing, saved records, Quick Notes and offline",flush=True)
 
 
-def verify_upgrade(browser,url,state,temp):
-    baseline = Path(temp) / "build61"
-    payload = run(["git","archive",BUILD61],cwd=ROOT,check=True,capture_output=True).stdout
+def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_cache):
+    baseline = Path(temp) / f"build{source_build}"
+    payload = run(["git","archive",source_sha],cwd=ROOT,check=True,capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(payload)) as artifact:
         artifact.extractall(baseline,filter="data")
     for lang,width in (("en",390),("es",440)):
@@ -1455,19 +1458,19 @@ def verify_upgrade(browser,url,state,temp):
                 page = context.new_page()
                 page.set_default_timeout(8000)
                 page.goto(url)
-                expect(select(page,"whatsNewTitle")).to_contain_text("Build 61")
+                expect(select(page,"whatsNewTitle")).to_contain_text(f"Build {source_build}")
                 select(page,"whatsNewClose").click()
-                page.wait_for_function("key=>navigator.serviceWorker.controller && caches.has(key)",arg=CACHE61)
+                page.wait_for_function("key=>navigator.serviceWorker.controller && caches.has(key)",arg=source_cache)
                 open_line(page)
-                time_row(page,"run",0,"6:30 AM","9:00 AM","Build 61 time")
+                time_row(page,"run",0,"6:30 AM","9:00 AM",f"Build {source_build} time")
                 page.locator('[data-l1-unit="KG"]').click()
-                for ident,value in {"packSize":"1","ea":"2","availableKg":"8.5","calcId":"Build 61 order"}.items():
+                for ident,value in {"packSize":"1","ea":"2","availableKg":"8.5","calcId":f"Build {source_build} order"}.items():
                     select(page,ident).fill(value)
                 select(page,"save").click()
-                expect(page.locator("#savedList strong")).to_have_text("Build 61 order")
+                expect(page.locator("#savedList strong")).to_have_text(f"Build {source_build} order")
                 select(page,"quickNotesLaunch").click()
-                select(page,"quickNoteEditor").fill("Build 61 checklist")
-                select_editor_text(page,"Build 61 checklist")
+                select(page,"quickNoteEditor").fill(f"Build {source_build} checklist")
+                select_editor_text(page,f"Build {source_build} checklist")
                 page.locator('[data-format="checklist"]').click()
                 select(page,"quickNoteEditor").get_by_role("checkbox").click()
                 select(page,"quickNotes").locator('button[type="submit"]').click()
@@ -1475,22 +1478,22 @@ def verify_upgrade(browser,url,state,temp):
                 select(page,"homeShortcut").click()
                 open_production_operation(page,"pack")
                 enter_production_order(page,"pack")
-                select(page,"calcId").fill("Build 61 Line 3")
+                select(page,"calcId").fill(f"Build {source_build} Line 3")
                 select(page,"save").click()
-                expect(select(page,"savedList")).to_contain_text("Build 61 Line 3")
+                expect(select(page,"savedList")).to_contain_text(f"Build {source_build} Line 3")
                 select(page,"homeShortcut").click()
                 open_production_operation(page,"pack","4")
                 enter_production_order(page,"pack","4")
-                select(page,"uscOverpack").fill("2")
-                select(page,"calcId").fill("Build 61 USC")
+                select(page,"uscOverpack" if source_build == 61 else "productionOverpack").fill("2")
+                select(page,"calcId").fill(f"Build {source_build} USC")
                 select(page,"save").click()
-                expect(select(page,"savedList")).to_contain_text("Build 61 USC")
+                expect(select(page,"savedList")).to_contain_text(f"Build {source_build} USC")
                 select(page,"homeShortcut").click()
                 open_leg(page)
                 enter_leg_order(page,"treated")
-                select(page,"calcId").fill("Build 61 Leg")
+                select(page,"calcId").fill(f"Build {source_build} Leg")
                 select(page,"save").click()
-                expect(select(page,"savedList")).to_contain_text("Build 61 Leg")
+                expect(select(page,"savedList")).to_contain_text(f"Build {source_build} Leg")
                 select(page,"homeShortcut").click()
                 appearance_key = "production-calculator-quick-notes-appearance-v1"
                 appearance = "light" if lang=="en" else "dark"
@@ -1499,23 +1502,29 @@ def verify_upgrade(browser,url,state,temp):
                 page.evaluate("key=>localStorage.setItem(key,JSON.stringify({'3|spinach|commercial':{over:1.5,chem:0}}))",settings_key)
                 keys = [SAVED,PREF,"production-calculator-line1-draft","production-calculator-quick-notes-v1",appearance_key,settings_key]
                 storage = lambda: page.evaluate("keys=>keys.map(key=>localStorage.getItem(key))",keys)
+                keys.append("production-calculator-whats-new-v2.5-test-build-" + str(source_build))
                 previous = storage()
                 assert all(previous)
-                line3_draft_key = "production-calculator-line3-draft-v1-pack"
-                draft = lambda: page.evaluate("key=>localStorage.getItem(key)",line3_draft_key)
-                previous_line3_draft = draft()
-                assert previous_line3_draft
+                draft_keys = ["production-calculator-line3-draft-v1-pack"]
+                if source_build == 62:
+                    draft_keys.extend(("production-calculator-line4-draft-v1-pack", "production-calculator-leg-draft-v1-pack"))
+                drafts = lambda: page.evaluate("keys=>keys.map(key=>localStorage.getItem(key))", draft_keys)
+                previous_drafts = drafts()
+                assert all(previous_drafts)
                 state["root"] = ROOT
                 page.evaluate("window.dispatchEvent(new Event('online'))")
                 select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 62" if lang=="es" else "What's New · TEST Build 62"
+                    "Novedades · TEST Build 63" if lang=="es" else "What's New · TEST Build 63"
+                )
+                expect(select(page,"whatsNewItems")).to_contain_text(
+                    "¿Cómo se calculó?" if lang=="es" else "How Was This Calculated?"
                 )
                 select(page,"whatsNewClose").click()
                 page.wait_for_function("async ([old,key])=>navigator.serviceWorker.controller && (await caches.has(key)) && !(await caches.has(old))",
-                                       arg=[CACHE61,BASE])
+                                       arg=[source_cache,BASE])
                 assert storage()==previous
-                assert draft()==previous_line3_draft
+                assert drafts()==previous_drafts
                 # Disconnect the origin while keeping the installed worker and
                 # browser profile. The cache must serve the new navigation.
                 state["offline"]=True
@@ -1533,13 +1542,13 @@ def verify_upgrade(browser,url,state,temp):
                 expect(select(page,"productionNet")).to_have_text("2.25 HR")
                 select(page,"quickNotesLaunch").click()
                 note = select(page,"quickNotes").locator("article")
-                expect(note).to_contain_text("Build 61 checklist")
+                expect(note).to_contain_text(f"Build {source_build} checklist")
                 expect(note.get_by_role("checkbox")).to_have_attribute("aria-checked","true")
                 expect(select(page,"quickNotes")).to_have_attribute("data-appearance",appearance)
                 assert storage()==previous
                 select(page,"quickNotesClose").click()
                 select(page,"homeShortcut").click()
-                assert draft()==previous_line3_draft
+                assert drafts()==previous_drafts
                 open_production_operation(page,"pack")
                 expect(select(page,"packSize")).to_have_value("10")
                 expect(select(page,"availableKg")).to_have_value("36")
@@ -1562,17 +1571,187 @@ def verify_upgrade(browser,url,state,temp):
                 expect(select(page,"condition")).to_have_value("treated")
                 expect(select(page,"prod-run-0-start")).to_have_value("")
                 assert storage()==previous
-                print(f"PASS Build 61 to 62 upgrade, storage and offline reopen ({lang})",flush=True)
+                print(f"PASS Build {source_build} to 63 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
             state["offline"] = False
 
 
+
+def verify_calculation_disclosures(browser, url):
+    flows = (
+        ("1", "treat", 5),
+        ("3", "treat", 6), ("3", "pack", 8),
+        ("4", "treat", 6), ("4", "pack", 8),
+        ("leg", "treated", 7), ("leg", "untreated", 7),
+    )
+    profiles = (
+        (390, 844, "en", "dark", "blue"),
+        (440, 880, "es", "light", "yellow"),
+        (1280, 900, "en", "light", "black"),
+        (1280, 900, "es", "dark", "red"),
+    )
+    for width, height, language, theme, accent in profiles:
+        es = language == "es"
+        notice = (
+            "Ingresa los datos de la orden para calcular."
+            if es else "Enter order details to calculate."
+        )
+        headings = (
+            ("Desglose del cálculo", "¿Cómo se calculó?")
+            if es else ("Calculation Breakdown", "How Was This Calculated?")
+        )
+        for line, operation, steps in flows:
+            label = f"{line}/{operation} {width}px {language} {theme} {accent}"
+            with browser.new_context(
+                viewport={"width": width, "height": height},
+                is_mobile=width < 1000, has_touch=width < 1000,
+                ignore_https_errors=True,
+            ) as context:
+                seed_preferences(context, language, theme, accent)
+                page = context.new_page()
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                try:
+                    exercise_calculation_disclosures(
+                        page, url, line, operation, steps, notice, headings, es
+                    )
+                    assert not errors, errors
+                except Exception as error:
+                    raise AssertionError(f"Disclosure regression failed: {label}") from error
+            print(f"PASS disclosure lifecycle · {label}", flush=True)
+
+
+def exercise_calculation_disclosures(page, url, line, operation, steps, notice, headings, es):
+    def open_order():
+        if line in ("3", "4"):
+            open_production_operation(page, operation, line)
+        else:
+            page.locator(f'[data-line="{line}"]').click()
+        if line == "leg":
+            select(page, "condition").select_option(operation)
+
+    breakdown = select(page, "breakdown")
+    guide = select(page, "guideContent")
+    panels = (page.locator("details:has(> #breakdown)"), select(page, "standaloneGuide"))
+    bodies = (breakdown, guide)
+    total = select(page, "totalKg")
+    size = select(page, "packSize")
+    quantity = select(page, "ea")
+    tare = select(page, "tare")
+    pack_path = line == "leg" or operation == "pack"
+
+    def open_disclosures():
+        for panel, heading in zip(panels, headings):
+            summary = panel.locator("summary")
+            expect(summary).to_be_visible()
+            expect(summary.locator("strong")).to_have_text(heading)
+            # Match approved shared icons and placement before saving.
+            expect(summary.locator("svg")).to_be_visible()
+            assert panel.evaluate("""el =>
+                (el.compareDocumentPosition(document.querySelector('#save')) &
+                    Node.DOCUMENT_POSITION_FOLLOWING) !== 0""")
+            if not panel.evaluate("el => el.open"):
+                summary.click()
+            expect(panel).to_have_js_property("open", True)
+
+    def expect_notice():
+        open_disclosures()
+        for body in bodies:
+            expect(body).to_be_visible()
+            expect(body).to_have_text(notice)
+        expect(breakdown.locator(".detailrow")).to_have_count(0)
+        expect(guide.locator(".guideStep")).to_have_count(0)
+
+    def expect_details():
+        open_disclosures()
+        expect(breakdown.locator(".detailrow").first).to_be_visible()
+        expect(breakdown).to_contain_text(total.inner_text())
+        expect(guide.locator(".guideStep")).to_have_count(steps)
+        expect(guide.locator(".guideStep").first).to_be_visible()
+        expect(guide).to_contain_text("10 KG × 2 EA")
+        if line == "leg":
+            condition = {
+                ("treated", False): "Treated", ("untreated", False): "Untreated",
+                ("treated", True): "Tratada", ("untreated", True): "Sin tratar",
+            }[operation, es]
+            for body in bodies:
+                expect(body).to_contain_text(condition)
+
+    start(page, url)
+    open_order()
+    expect(total).to_have_text("—")
+    expect_notice()  # Fresh order, with the default saved-draft-free fields.
+
+    # Keyboard toggling should also work in the empty state.
+    summary = select(page, "guideSummary")
+    summary.focus()
+    summary.press("Enter")
+    expect(panels[1]).to_have_js_property("open", False)
+    expect(guide).to_be_hidden()
+    summary.press("Enter")
+    expect_notice()
+
+    unit = '[data-l1-unit="KG"]' if line == "1" else '#productionPackUnits [data-unit="KG"]'
+    page.locator(unit).click()
+    size.fill("10")
+    expect_notice()  # Quantity is still missing.
+    if pack_path:
+        tare.fill("0.250")
+    quantity.fill("2")
+    expect(total).to_have_text("26 KG")
+    expect_details()
+
+    # Invalidate a previously valid result with both disclosures still open.
+    invalid = select(page, "extra") if operation == "pack" else tare if line == "leg" else size
+    previous = invalid.input_value()
+    invalid.fill("" if line == "leg" else "0.5" if operation == "pack" else "0")
+    expect(total).to_have_text("—")
+    expect_notice()
+    invalid.fill(previous)
+    expect(total).to_have_text("26 KG")
+    expect_details()
+
+    if line == "1":
+        # An incomplete sample still permits a preliminary Line 1 total.
+        select(page, "samplesToggle").click()
+        sample = page.locator("#sampleRows .sampleWeight").first
+        page.locator("#sampleRows .sampleQty").first.fill("2")
+        sample.fill("0.5")
+        expect_details()
+        sample.fill("")
+        expect(total).to_have_text("26 KG")
+        expect_notice()
+        page.locator("#sampleRows .removeSample").first.click()
+        expect_details()
+
+    select(page, "calcId").fill("Disclosure regression")
+    select(page, "save").click()
+    saved = page.locator("#savedList .load")
+    expect(saved).to_be_visible()
+    select(page, "l1Reset" if line == "1" else "productionReset").click()
+    select(page, "qsConfirmReset").click()
+    expect(total).to_have_text("—")
+    expect_notice()
+
+    # Reopen from persistent storage after navigating away and reloading.
+    select(page, "homeShortcut").click()
+    page.reload()
+    open_order()
+    expect_notice()
+    saved.click()
+    if line == "leg":
+        expect(select(page, "condition")).to_have_value(operation)
+    expect(total).to_have_text("26 KG")
+    expect_details()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--chromium", default="/usr/bin/chromium")
+    parser.add_argument("--chromium", default=which("chromium"),
+                        help="Chromium executable (defaults to system Chromium or Playwright Chromium)")
     parser.add_argument("--screenshots", type=Path)
-    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting","line3","line3-lifecycle","line4","line4-lifecycle","leg","leg-lifecycle"))
+    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting","line3","line3-lifecycle","line4","line4-lifecycle","leg","leg-lifecycle","disclosures"))
     parser.add_argument("--webkit",action="store_true",help="Run the checklist regression on Playwright WebKit")
     args = parser.parse_args()
     if args.webkit and args.only not in (None,"checklist","formatting"):
@@ -1599,12 +1778,15 @@ if __name__ == "__main__":
                     launch = pw.webkit.launch if args.webkit else lambda: pw.chromium.launch(
                         executable_path=args.chromium,args=["--ignore-certificate-errors"])
                     with launch() as browser:
+                        if args.only in (None,"disclosures"):
+                            verify_calculation_disclosures(browser,url)
                         if args.only in (None,"layout"):
                             matrix(browser, url, args.screenshots)
                         if args.only in (None,"smart"):
                             smart_and_rich(browser,url,args.screenshots)
                         if args.only in (None,"upgrade"):
-                            verify_upgrade(browser,url,state,temp)
+                            for baseline in UPGRADE_BASELINES:
+                                verify_upgrade(browser, url, state, temp, *baseline)
                         if args.only in (None,"line3"):
                             verify_production_layout(browser,url,args.screenshots,"3")
                         if args.only in (None,"line3","line3-lifecycle"):

@@ -39,3 +39,13 @@ jobs:
         run: node tests/production-line-calculations.js
       - name: Check Production Details time calculations
         run: node tests/production-details.js
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Check rendered calculation disclosures
+        run: python tests/production-details-browser.py --only disclosures

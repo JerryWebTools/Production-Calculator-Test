@@ -205,7 +205,17 @@ if(hasOperationDrafts(line)&&$('sampleRows').children.length)renderLineSampleSum
 const extra=$('extraPanel').hidden?0:Number($('extra').value);
 const invalidExtra=!Number.isInteger(extra)||extra<0;
 if(invalidExtra)$('eaSummary').textContent=(hasOperationDrafts(line)?productionLabel('Calculated EA'):'Calculated EA')+': —';
-const valid=!invalidOver&&(line!=='1'||($('l1Regular').value!==''&&Number.isFinite(reg)&&reg>=0&&Number.isFinite(over)&&over>=0&&over<=100&&($('l1OverMode').value!=='custom'||$('l1OverCustom').value!=='')))&&validPositive(size)&&Number.isInteger(order)&&order>0&&(!countPack||validPositive(pc))&&(!sampleUsesPC||validPositive(pc)||line==='1')&&(!invalidSample||line==='1')&&(!(isPackOnly()||mode==='pack')||(Number.isFinite(Number($('tare').value))&&Number($('tare').value)>=0&&$('tare').value!==''));if(!valid||invalidExtra){if(['standalone','leg','1','3','4'].includes(line)){$('standaloneGuide').hidden=line!=='1';$('guideContent').replaceChildren();}$('packAll').hidden=line!=='1';$('packAllOutput').replaceChildren();if(line==='1'){$('availableKg').placeholder=prefs.language==='es'?'Ejemplo: 1,838 KG':'Example: 1,838 KG';$('packAllOutput').textContent=prefs.language==='es'?'Ingresa los datos de la orden.':'Enter order details first.';}$('totalKg').textContent='—';$('totalLb').textContent='—';$('bagKg').textContent='—';$('bagLb').textContent='—';$('secondKg').classList.remove('tare-prompt');$('secondKg').textContent='—';$('secondLb').textContent='—';$('breakdown').innerHTML='';$('resultContext').textContent='Enter order details to calculate.';if(invalidSample){$('error').textContent='Complete or remove invalid custom sample rows.';$('error').hidden=false;}else if(valid&&invalidExtra){$('error').textContent='Extra EA must be a whole number of zero or greater.';$('error').hidden=false;}if(hasOperationDrafts(line)){
+const useSharedDisclosures=line==='1'||hasOperationDrafts(line);
+const valid=!invalidOver&&(line!=='1'||($('l1Regular').value!==''&&Number.isFinite(reg)&&reg>=0&&Number.isFinite(over)&&over>=0&&over<=100&&($('l1OverMode').value!=='custom'||$('l1OverCustom').value!=='')))&&validPositive(size)&&Number.isInteger(order)&&order>0&&(!countPack||validPositive(pc))&&(!sampleUsesPC||validPositive(pc)||line==='1')&&(!invalidSample||line==='1')&&(!(isPackOnly()||mode==='pack')||(Number.isFinite(Number($('tare').value))&&Number($('tare').value)>=0&&$('tare').value!==''));if(!valid||invalidExtra){
+ if(useSharedDisclosures)renderCalculationDisclosureNotice();
+ else{
+  $('breakdown').innerHTML='';
+  if(line==='standalone'){
+   $('standaloneGuide').hidden=true;
+   $('guideContent').replaceChildren();
+  }
+ }
+ $('packAll').hidden=line!=='1';$('packAllOutput').replaceChildren();if(line==='1'){$('availableKg').placeholder=prefs.language==='es'?'Ejemplo: 1,838 KG':'Example: 1,838 KG';$('packAllOutput').textContent=prefs.language==='es'?'Ingresa los datos de la orden.':'Enter order details first.';}$('totalKg').textContent='—';$('totalLb').textContent='—';$('bagKg').textContent='—';$('bagLb').textContent='—';$('secondKg').classList.remove('tare-prompt');$('secondKg').textContent='—';$('secondLb').textContent='—';$('resultContext').textContent='Enter order details to calculate.';if(invalidSample){$('error').textContent='Complete or remove invalid custom sample rows.';$('error').hidden=false;}else if(valid&&invalidExtra){$('error').textContent='Extra EA must be a whole number of zero or greater.';$('error').hidden=false;}if(hasOperationDrafts(line)){
  const tare=$('tare'), badTare=(isPackOnly()||mode==='pack')&&(tare.value===''||!Number.isFinite(Number(tare.value))||Number(tare.value)<0);
  tare.setAttribute('aria-invalid',String(badTare));
  if(invalidOver){
@@ -257,7 +267,17 @@ const breakdown=[['Base KG / EA',fmt(base,3)+' KG / '+fmt(base*F,2)+' LB'],['Ord
  const weights=packing?['Base KG / EA','Fill Weight / EA','Bag Tare','Gross Bag Weight / EA']:['Base KG / EA','Base requirement','Overpack weight'];
  const sections=[['Order Details',details],['Weights',weights],['Samples and totals',['Regular Sample','Custom Samples','Final rounded total']]];
  $('breakdown').innerHTML=sections.map(([title,keys])=>`<h3>${productionLabel(title)}</h3>`+keys.map(k=>`<div class="detailrow"><span>${esc(productionWeightLabel(k))}</span><strong>${esc(productionLabel(lookup.get(k)))}</strong></div>`).join('')).join('');
- }lastResult={invalidSample,line,mode,crop,seed,overMode:line==='1'?$('l1OverMode').value:undefined,condition,packSize:size,packUnit:unit,pc:countPack||sampleUsesPC?pc:null,orderEa:order,extraEa:extra,calculatedEa:calcEa,over,chem,regular:reg,customSampleKg:custom,rawTotalKg:raw,regularSelection:$('regular').value,customSamples:sampleRows(),tareKg,netBag,scaleBag,base,seedBase,overKg,totalKg,totalLb,samples,bagKg:netBag,bagLb:netBag*F};if(['standalone','leg','1','3','4'].includes(line)){$('standaloneGuide').hidden=false;if($('standaloneGuide').open)renderCalculationGuide();}renderLinePackAll();renderLine1Extras();}
+ }lastResult={invalidSample,line,mode,crop,seed,overMode:line==='1'?$('l1OverMode').value:undefined,condition,packSize:size,packUnit:unit,pc:countPack||sampleUsesPC?pc:null,orderEa:order,extraEa:extra,calculatedEa:calcEa,over,chem,regular:reg,customSampleKg:custom,rawTotalKg:raw,regularSelection:$('regular').value,customSamples:sampleRows(),tareKg,netBag,scaleBag,base,seedBase,overKg,totalKg,totalLb,samples,bagKg:netBag,bagLb:netBag*F};if(line==='1'&&invalidSample){
+  // Keep Line 1's preliminary result, but wait for complete inputs before explaining it.
+  renderCalculationDisclosureNotice();
+ }else if(useSharedDisclosures||line==='standalone'){
+  $('standaloneGuide').hidden=false;
+  if($('standaloneGuide').open)renderCalculationGuide();
+  else if(useSharedDisclosures)$('guideContent').replaceChildren();
+ }
+ renderLinePackAll();
+ renderLine1Extras();
+}
 function updateProductionRegularLabel(){
  const option=$('regular').options?.[0];
  if(option)option.textContent=`Auto · ${$('seedType').value==='commercial'?'5':'1.5'} KG`;
@@ -313,9 +333,18 @@ function productionLabel(label){
 function productionWeightLabel(label){
  return productionLabel(label==='Base KG / EA'?'Base Seed Weight / EA':label==='Fill Weight / EA'?'Fill Target Weight / EA':label);
 }
+function renderCalculationDisclosureNotice(){
+ const message=prefs.language==='es'?'Ingresa los datos de la orden para calcular.':'Enter order details to calculate.';
+ const content=`<p>${message}</p>`;
+ $('standaloneGuide').hidden=false;
+ $('breakdown').innerHTML=content;
+ $('guideContent').innerHTML=content;
+}
+
 // Operator-facing explanation uses the same already-computed values as calculate().
 // It never changes any production formulas or stored results.
 function renderCalculationGuide(){
+ if((line==='1'||hasOperationDrafts(line))&&(!lastResult||lastResult.invalidSample))return;
  if(lastResult?.line==='leg'){renderLegGuide();return;}
  if(lastResult?.line==='1'){renderLine1Guide();return;}
  if(hasOperationDrafts(lastResult?.line)){renderProductionGuide();return;}
@@ -871,7 +900,7 @@ Object.assign(translations,{
 Object.assign(translations,{'Home':'Inicio','Reset':'Restablecer','Line 1 · Treat Only':'Línea 1 · Solo tratamiento','Saved on this browser/device. Not synchronized between devices.':'Guardado únicamente en este dispositivo.'});
 function translateReleaseShortcuts(spanish){
  for(const id of ['whatsNewPrefs','whatsNewOpen']){
-  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 62':" What's New · v2.5 TEST · Build 62";
+  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 63':" What's New · v2.5 TEST · Build 63";
  }
 }
 function translateLine1Inputs(spanish){
@@ -1765,17 +1794,15 @@ $('samplesToggle').onclick=()=>{$('samplesBody').hidden=!$('samplesBody').hidden
 ['crop','seedType','condition','packSize','packUnit','pc','regular','tare','productionOverpack'].forEach(id=>$(id).addEventListener('input',calculate));$('ea').addEventListener('input',()=>{extraManual=false;calculate();});$('tareUnit').addEventListener('change',changeTareUnit);$('tareUnit').dataset.previous='KG';home();
 // TEST release notes: each TEST build has its own seen key.
 // Increment the build and update the notes with every future TEST release.
-const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-62';
+const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-63';
 const releaseNotes={
- en:{title:"What's New · TEST Build 62",items:[
-  "Leg Pack Only adds custom overpack, an automatic draft, and Production Details.",
-  "Leg saved calculations restore their seed condition, recorded rates, and timing. Pack All uses the weight basis for the selected seed condition.",
-  "Leg uses the shared bilingual panels, results, samples, and confirmations."
+ en:{title:"What's New · TEST Build 63",items:[
+  "Calculation Breakdown and How Was This Calculated? stay available on Line 1, Line 3, Line 4, and Leg.",
+  "Both sections show instructions when an order is incomplete or invalid and update with the current details when it is valid."
  ],note:"TEST VERSION — NOT FOR PRODUCTION. Verify calculations before use.",close:"Continue"},
- es:{title:"Novedades · TEST Build 62",items:[
-  "Leg Solo empaque incorpora sobreempaque personalizado, un borrador automático y Detalles de producción.",
-  "Los cálculos guardados de Leg recuperan la condición de semilla, las tasas registradas y los tiempos. Empacar todo usa el peso correspondiente a la condición seleccionada.",
-  "Leg usa los paneles, resultados, muestras y confirmaciones bilingües compartidos."
+ es:{title:"Novedades · TEST Build 63",items:[
+  "Desglose del cálculo y ¿Cómo se calculó? siguen disponibles en Línea 1, Línea 3, Línea 4 y Leg.",
+  "Ambas secciones muestran instrucciones si la orden está incompleta o no es válida y se actualizan con los datos del cálculo cuando es válida."
  ],note:"VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN. Verifica los cálculos antes de usar.",close:"Continuar"}
 };
 let whatsNewPreviouslyFocused=null;
@@ -1848,7 +1875,7 @@ try{if(localStorage.getItem(RELEASE_KEY)!=='seen')showWhatsNew()}catch{showWhats
 
 // TEST build update discovery: version.json is fetched from the network, not local storage.
 // A build is advertised only after the hosting server returns a different build id.
-const LOCAL_TEST_BUILD='v2.5-test-build-62';
+const LOCAL_TEST_BUILD='v2.5-test-build-63';
 const updateCopy={
  en:{title:'Update Available',description:'A newer TEST build is available.',button:'Update Now',working:'Installing update…',retry:'Could not finish updating. Check your connection and try again.'},
  es:{title:'Actualización disponible',description:'Hay una versión más reciente de TEST.',button:'Actualizar ahora',working:'Instalando actualización…',retry:'No se pudo completar la actualización. Revisa tu conexión e inténtalo de nuevo.'}

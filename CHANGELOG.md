@@ -2,11 +2,18 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
-## 2026-12-19 — v2.5 TEST Build 62 Leg candidate
+## v2.5 TEST Build 63 — Calculation disclosures
+
+- Kept Calculation Breakdown and How Was This Calculated? visible on Line 1, Line 3, Line 4 and Leg. Both show bilingual instructions until inputs are valid and use the current result after recovery or reopening a saved order.
+- Added a required rendered Chromium regression for both disclosures. Standalone findings remain deferred.
+- Verified English and Spanish offline upgrades to Build 63 from deployed Builds 61 and 62, including saved calculations and drafts. [Project Memory](PROJECT_MEMORY.md#build-63-calculation-disclosure-release)
+
+## 2026-12-19 — v2.5 TEST Build 62 Leg release
 
 - Integrated Leg Pack Only with the shared order, result, sample, confirmation, Pack All and saved-calculation panels. Preserved its treated and untreated packing basis, existing defaults and precision.
 - Added per-order Custom Overpack, a Pack Only draft, historic input/rate restoration, and optional Production Details using the shared timing engine.
 - Updated TEST version, offline cache and bilingual What’s New. [Leg audit and verification](PROJECT_MEMORY.md#build-62-leg-candidate)
+- PR #24 merged at `d98520653b72b52ad8f2f9f57cc2ca5091956dbc`. CI and GitHub Pages deployment passed, and the artifact matched the approved runtime. Direct public access from Cloud and native iPhone checks remain outstanding. [PR #24](https://github.com/JerryWebTools/Production-Calculator-Test/pull/24) · [Pages deployment](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/50592722697)
 
 ## 2026-12-19 — v2.5 TEST Build 61 Line 4 candidate
 
