@@ -1,6 +1,6 @@
 # Production Calculator TEST
 
-This repository is the TEST workspace for the browser-based seed production calculators. This revision is the local **v2.5 TEST Build 60** candidate. GitHub Pages last deployed Build 59. The published version is identified by the TEST site’s version file. [Source version](version.json) · [Published version](https://jerrywebtools.github.io/Production-Calculator-Test/version.json) · [Build 60 checkpoint](PROJECT_MEMORY.md#build-60-line-3-candidate)
+This repository is the TEST workspace for the browser-based seed production calculators. This revision is the local **v2.5 TEST Build 61** candidate. GitHub Pages last deployed Build 60. The published version is identified by the TEST site’s version file. [Source version](version.json) · [Published version](https://jerrywebtools.github.io/Production-Calculator-Test/version.json) · [Build 61 checkpoint](PROJECT_MEMORY.md#build-61-line-4-candidate)
 
 ## Documentation index
 
@@ -10,6 +10,7 @@ This repository is the TEST workspace for the browser-based seed production calc
 | [PROJECT_MEMORY.md](PROJECT_MEMORY.md#current-decision-and-verification-status) | Current decision status, open work, and historical approvals |
 | [SEED_CALCULATION_RULES.md](SEED_CALCULATION_RULES.md) | Operational quantities, calculation conventions, and unresolved discrepancies |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Approved Quick Seed visual reference, theme rules, and visual acceptance |
+| [BUILD_61_PLAN.md](BUILD_61_PLAN.md) | Line 4 USC audit, approved decisions and Build 60 visual corrections |
 | [LINE_1_AUDIT.md](LINE_1_AUDIT.md) | Line 1 findings, corrections, and Build 54 readiness |
 | [CHANGELOG.md](CHANGELOG.md) | Dated implementation, verification, and approval records |
 
@@ -17,7 +18,7 @@ The static app starts in [index.html](index.html), with calculator logic in [app
 
 ## Development sequence
 
-Use Quick Seed Calculator as the approved visual and functional reference. Complete Line 1, Line 3, Line 4, Leg, then Standalone, one calculator at a time. Obtain explicit user approval of appearance and behavior before advancing. Line 3 is the only active calculator. Bulk Line remains paused. [Approval process](PROJECT_MEMORY.md#development-sequence-and-approval)
+Use the centralized [UI standard](DESIGN_SYSTEM.md), including Quick Seed and the approved shared components. Complete Line 1, Line 3, Line 4, Leg, then Standalone, one calculator at a time. Obtain explicit user approval of appearance and behavior before advancing. Line 4 USC is the current integration, alongside shared Build 60 visual corrections. Bulk Line remains paused. [Approval process](PROJECT_MEMORY.md#development-sequence-and-approval)
 
 ## Automated checks
 
@@ -39,7 +40,7 @@ Run these commands from the repository root with Node.js 22. GitHub Actions runs
 
 Run `python tests/saved-order-confirmation.py` for the local Saved Orders browser regression. It uses Python Playwright and Chromium, serves the checkout on loopback, and exercises both calculators in English and Spanish at desktop and mobile sizes. It also checks Line 1 input restoration, case-insensitive duplicate confirmation, legacy records, long identifiers, and automatic identifiers at 320 px. Use `--chromium` to supply a browser path and `--screenshots` to save optional review images. [Browser test](tests/saved-order-confirmation.py)
 
-Run `python tests/production-details-browser.py --chromium /usr/bin/chromium` to check the layout matrix, persistent-profile offline reopen, saved records, numeric time entry, rich Quick Notes and checklist editing, and the Build 59-to-60 upgrade. The upgrade check reads the published Build 59 revision from Git. Use `--only line3` for the two Line 3 operations, their layout matrix, independent drafts, saved records, confirmation flows, dates, and offline behavior. For the checklist regression alone, use `--only checklist` or `--webkit` with Playwright WebKit installed. Use `--only formatting` for toolbar, list conversion, note appearance and contrast coverage. This suite uses Playwright and OpenSSL for local HTTPS. Use `--screenshots PATH` for review captures.
+Run `python tests/production-details-browser.py --chromium /usr/bin/chromium` to check the layout matrix, persistent-profile offline reopen, saved records, numeric time entry, rich Quick Notes and checklist editing, and the Build 60-to-61 upgrade from the deployed Build 60 revision in Git. Use `--only line3` or `--only line4` for the operation-specific matrix and lifecycle checks, including drafts, saved records, timing, confirmations and offline behavior. For the checklist regression alone, use `--only checklist` or `--webkit` with Playwright WebKit installed. Use `--only formatting` for toolbar, list conversion, note appearance and contrast coverage. This suite uses Playwright and OpenSSL for local HTTPS. Use `--screenshots PATH` for review captures.
 
 Phase 2.1 passed all three application syntax checks and all 29 reported regression scenarios locally with Node.js 22. GitHub Actions also passed the post-merge push run for PR #13 at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`. Scenario counts include overlapping Bulk cases. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)
 

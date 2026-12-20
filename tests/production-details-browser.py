@@ -1,4 +1,4 @@
-"""Exercise Build 60 on loopback with Playwright and Chromium."""
+"""Exercise Build 61 on loopback with Playwright and Chromium."""
 import argparse
 import json
 import io
@@ -17,9 +17,9 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-60-line3-v1"
-BUILD59 = "a3f3843a3afb8d45465eadad60e77295aadb900c"
-CACHE59 = "production-calculator-v25-test-build-59-line1-v1"
+BASE = "production-calculator-v25-test-build-61-line4-v1"
+BUILD60 = "f4ea4c1f53b503edb1aa34a69c16ccc4872ce2d6"
+CACHE60 = "production-calculator-v25-test-build-60-line3-v1"
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -56,7 +56,7 @@ def start(page, url):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
-        expect(select(page, "whatsNewTitle")).to_contain_text("Build 60")
+        expect(select(page, "whatsNewTitle")).to_contain_text("Build 61")
         release.click()
 
 
@@ -845,13 +845,17 @@ def verify_note_formatting(browser,url):
         print(f"PASS {browser.browser_type.name} toolbar states, selections, list conversion, boundary history, highlight and note appearance",flush=True)
 
 
-def open_line3(page, operation):
-    page.locator('[data-line="3"]').click()
+def open_production_operation(page, operation, line="3"):
+    page.locator(f'[data-line="{line}"]').click()
     page.locator(f'[data-mode="{operation}"]').click()
 
 
-def enter_line3_order(page, operation):
-    select(page, "packUnit").select_option("KG")
+def enter_production_order(page, operation, line="3"):
+    unit=page.locator('#productionPackUnits [data-unit="KG"]')
+    if unit.is_visible():
+        unit.click()
+    else:
+        select(page, "packUnit").select_option("KG")
     select(page, "packSize").fill("10")
     select(page, "ea").fill("2")
     if operation == "pack":
@@ -861,7 +865,7 @@ def enter_line3_order(page, operation):
     expect(select(page, "totalKg")).to_have_text("36 KG" if operation == "pack" else "26 KG")
 
 
-def assert_line3_dates(page):
+def assert_production_dates(page):
     for period in page.locator(".productionPeriod").all():
         toggle = period.locator(".productionPeriodHead .prodDatesToggle")
         if toggle.get_attribute("aria-expanded") == "false":
@@ -879,7 +883,7 @@ def assert_line3_dates(page):
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
 
 
-def verify_line3(browser, url, out):
+def verify_production_layout(browser, url, out, line):
     for theme in ("light", "dark"):
         for accent in ("blue", "red", "green", "yellow", "pink", "gray", "black"):
             for language in ("en", "es"):
@@ -896,10 +900,10 @@ def verify_line3(browser, url, out):
                     assert page.evaluate("document.documentElement.dataset.quickAccent") == accent
                     assert page.evaluate("document.documentElement.dataset.theme") == theme
                     for operation in ("treat","pack"):
-                        open_line3(page,operation)
-                        enter_line3_order(page,operation)
+                        open_production_operation(page,operation,line)
+                        enter_production_order(page,operation)
                         expect(select(page,"title")).to_have_text(
-                            ("Línea 3" if es else "Line 3") + " · " +
+                            (f"Línea {line}" if es else f"Line {line}") + " · " +
                             (("Solo tratamiento" if es else "Treat Only") if operation=="treat" else
                              ("Tratar y empacar" if es else "Treat & Pack")))
                         panel=select(page,"productionDetails")
@@ -917,8 +921,8 @@ def verify_line3(browser, url, out):
                         row.locator(".removeSample").click()
                         if operation=="pack":
                             expect(select(page,"bagHeading")).to_have_text("Peso base de semilla / EA" if es else "Base Seed Weight / EA")
-                            expect(select(page,"fillKg")).to_have_text("10.201 KG")
-                            expect(select(page,"secondKg")).to_have_text("10.451 KG")
+                            expect(select(page,"fillKg")).to_have_text("10.201 KG" if line=="3" else "10.100 KG")
+                            expect(select(page,"secondKg")).to_have_text("10.451 KG" if line=="3" else "10.350 KG")
                             expect(select(page,"packAllOutput")).to_contain_text("0.700 KG")
                             expect(select(page,"packAllOutput").locator(".packFormula")).to_be_visible()
                             select(page,"tare").fill("")
@@ -930,24 +934,56 @@ def verify_line3(browser, url, out):
                         else:
                             expect(select(page,"packAll")).to_be_hidden()
                             expect(select(page,"tare")).to_be_hidden()
+                        assert select(page,"guideSummary").evaluate("""el=>{
+                          const card = el.closest('details');
+                          const surface = getComputedStyle(el).backgroundColor;
+                          return surface === 'rgba(0, 0, 0, 0)' &&
+                            getComputedStyle(el.querySelector('strong')).color === getComputedStyle(card).color;
+                        }""")
                         select(page,"guideSummary").click()
-                        expect(select(page,"guideContent")).to_contain_text("Línea 3" if es else "Line 3")
+                        expect(select(page,"guideContent")).to_contain_text(f"Línea {line}" if es else f"Line {line}")
                         select(page,"guideSummary").click()
                         panel.locator("summary").click()
                         expect(panel.locator('[data-stage="run"] .productionStageHelp').first).to_contain_text(
                             ("última bolsa" if es else "final bag") if operation=="pack" else
                             ("toda la semilla" if es else "all seed"))
-                        time_row(page,"run",0,"0600","0800","Build 60")
-                        assert_line3_dates(page)
+                        time_row(page,"run",0,"0600","0800","Build 61")
+                        assert_production_dates(page)
                         expect(select(page,"productionNet")).to_have_text("2.00 HR")
+                        assert panel.locator(".productionResults .qsSmallCards").evaluate("""el=>{
+                          const [a,b,c,d]=[...el.children].map(node=>node.getBoundingClientRect());
+                          return a.top===b.top && c.top===d.top && a.top<c.top && a.left===c.left && b.left===d.left;
+                        }""")
+                        expect(select(page,"metricPounds")).to_have_text("LIBRAS" if es else "POUNDS")
+                        expect(select(page,"metricKilograms")).to_have_text("KILOGRAMOS" if es else "KILOGRAMS")
+                        if operation=="pack":
+                            assert select(page,"availableKg").get_attribute("placeholder")==("Ej. 2850" if es else "e.g. 2850")
+                            assert page.locator("#extraPanel").evaluate("""el=>{
+                              const rect=id=>el.querySelector('#'+id).getBoundingClientRect();
+                              return rect('extra').height===44 &&
+                                ['extraMinus','extraPlus'].every(id=>rect(id).height===44 && rect(id).width===44);
+                            }""")
+                        if line=="4":
+                            expect(select(page,"uscOverpackStatus")).to_contain_text("1%")
+                            select(page,"uscOverpack").fill("2")
+                            expect(select(page,"uscOverpackStatus")).to_contain_text("Sobreempaque personalizado" if es else "Custom Overpack")
+                            select(page,"uscOverpack").fill("")
+                        if width<1000:
+                            select(page,"samplesToggle").evaluate("""el=>scrollBy(0,el.getBoundingClientRect().top-innerHeight+54)""")
+                            page.wait_for_function("""()=>{
+                              const f=document.querySelector('#quickNotesLaunch');
+                              if(getComputedStyle(f).visibility==='hidden')return !document.querySelector('#quickNotesShortcut').hidden;
+                              const a=f.getBoundingClientRect(),b=document.querySelector('#samplesToggle').getBoundingClientRect();
+                              return a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom;
+                            }""")
                         if out and accent=="blue" and ((language,theme)==("en","light") or (language,theme)==("es","dark")):
                             if language=="en":
                                 page.set_viewport_size({"width":390,"height":844})
-                            page.screenshot(path=out/f"line3-{operation}-{language}-{theme}.png",full_page=True)
+                            page.screenshot(path=out/f"line{line}-{operation}-{language}-{theme}.png",full_page=True)
                             if language=="en":
                                 page.set_viewport_size({"width":width,"height":844})
                         select(page,"homeShortcut").click()
-                    print(f"PASS Line 3 both modes · {width}px {language} {theme} {accent}",flush=True)
+                    print(f"PASS Line {line} both modes · {width}px {language} {theme} {accent}",flush=True)
 
 
 def verify_line3_lifecycle(browser,url):
@@ -957,8 +993,8 @@ def verify_line3_lifecycle(browser,url):
         start(page,url)
         page.wait_for_function("navigator.serviceWorker.controller")
         label="Ab23456789"*5
-        open_line3(page,"treat")
-        enter_line3_order(page,"treat")
+        open_production_operation(page,"treat")
+        enter_production_order(page,"treat")
         select(page,"productionDetails").locator("summary").click()
         time_row(page,"run",0,"0600","0800","Treat draft")
         select(page,"calcId").fill(label)
@@ -968,13 +1004,13 @@ def verify_line3_lifecycle(browser,url):
         select(page,"back").click()
         page.locator('[data-mode="pack"]').click()
         expect(select(page,"prod-run-0-start")).to_have_value("")
-        enter_line3_order(page,"pack")
+        enter_production_order(page,"pack")
         select(page,"productionDetails").locator("summary").click()
         time_row(page,"run",0,"0900","1200","Pack saved timing")
         page.locator('[data-add="run"]').click()
         time_row(page,"run",1,"1300","1400","Second period")
         page.locator('[data-add="down"]').click()
-        assert_line3_dates(page)
+        assert_production_dates(page)
         select(page,"calcId").fill(label)
         select(page,"save").click()
         expect(page.locator("#savedList article")).to_have_count(2)
@@ -1015,10 +1051,10 @@ def verify_line3_lifecycle(browser,url):
         expect(select(page,"rates")).to_contain_text("Overpack: 1%")
         expect(select(page,"prod-run-0-start")).to_have_value("6:00 AM")
         expect(select(page,"totalKg")).to_have_text("26 KG")
-        select(page,"line3Reset").click()
+        select(page,"productionReset").click()
         select(page,"qsCancelReset").click()
         expect(select(page,"packSize")).to_have_value("10")
-        select(page,"line3Reset").click()
+        select(page,"productionReset").click()
         select(page,"qsConfirmReset").click()
         expect(select(page,"packSize")).to_have_value("")
         expect(select(page,"prod-run-0-start")).to_have_value("")
@@ -1026,7 +1062,7 @@ def verify_line3_lifecycle(browser,url):
 
         context.set_offline(True)
         page.reload(wait_until="domcontentloaded")
-        open_line3(page,"pack")
+        open_production_operation(page,"pack")
         expect(select(page,"rates")).to_contain_text("Saved rates")
         expect(select(page,"availableKg")).to_have_value("36")
         expect(select(page,"totalKg")).to_have_text("36 KG")
@@ -1068,7 +1104,7 @@ def verify_line3_lifecycle(browser,url):
           localStorage.setItem(key,JSON.stringify([...records,legacy]));
         }""",SAVED)
         page.reload(wait_until="domcontentloaded")
-        open_line3(page,"pack")
+        open_production_operation(page,"pack")
         page.locator("#savedList article").filter(has_text="Legacy Line 3").locator(".load").click()
         expect(select(page,"rates")).to_contain_text("tasas guardadas faltantes")
         expect(select(page,"totalKg")).to_have_text("27 KG")
@@ -1076,23 +1112,134 @@ def verify_line3_lifecycle(browser,url):
         select(page,"homeShortcut").click()
         open_line(page)
         expect(select(page,"l1Reset")).to_be_visible()
-        expect(select(page,"line3OrderHeading")).to_be_hidden()
-        assert page.locator("#calc").evaluate("el=>!el.classList.contains('line3Layout')")
-        assert_line3_dates(page)
+        expect(select(page,"productionOrderHeading")).to_be_hidden()
+        assert page.locator("#calc").evaluate("el=>!el.classList.contains('productionLayout')")
+        assert_production_dates(page)
         select(page,"homeShortcut").click()
         page.locator('[data-line="4"]').click()
         page.locator('[data-mode="pack"]').click()
-        expect(select(page,"fillBag")).to_be_hidden()
-        expect(select(page,"productionDetails")).to_be_hidden()
-        expect(select(page,"reset")).to_be_visible()
-        enter_line3_order(page,"pack")
-        expect(select(page,"bagHeading")).to_have_text("Net Seed Weight / EA")
+        expect(select(page,"fillBag")).to_be_visible()
+        expect(select(page,"productionDetails")).to_be_visible()
+        expect(select(page,"productionReset")).to_be_visible()
+        enter_production_order(page,"pack")
+        expect(select(page,"bagHeading")).to_have_text("Peso base de semilla / EA")
         print("PASS Line 3 drafts, historical and legacy rates, isolated settings and layouts, timing, confirmations, offline and note contrast",flush=True)
 
 
+def verify_line4_lifecycle(browser, url):
+    with browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,ignore_https_errors=True) as context:
+        seed_preferences(context,"en","dark","blue")
+        page=context.new_page()
+        start(page,url)
+        get=lambda name:select(page,name)
+        records=page.locator("#savedList article")
+        page.wait_for_function("navigator.serviceWorker.controller")
+        open_production_operation(page,"treat","4")
+        enter_production_order(page,"treat","4")
+        get("uscOverpack").fill("0")
+        expect(get("uscOverpackStatus")).to_have_text("Custom Overpack")
+        expect(get("totalKg")).to_have_text("25 KG")
+        get("uscOverpack").fill("101")
+        expect(get("error")).to_contain_text("0 to 100")
+        expect(get("totalKg")).to_have_text("—")
+        get("uscOverpack").fill("0")
+        get("productionDetails").locator("summary").click()
+        time_row(page,"run",0,"0600","0830","Treat")
+        expect(get("productionNet")).to_have_text("2.25 HR")
+        get("calcId").fill("USC shared ID")
+        get("save").click()
+        expect(get("savedCount")).to_have_text("1 Saved")
+        get("settingsBtn").click()
+        get("prefLanguage").select_option("es",force=True)
+        get("prefsBack").click()
+        expect(get("savedCount")).to_have_text("1 guardado")
+        get("settingsBtn").click()
+        get("prefLanguage").select_option("en",force=True)
+        get("prefsBack").click()
+
+        get("back").click()
+        page.locator('[data-mode="pack"]').click()
+        expect(get("uscOverpack")).to_have_value("")
+        expect(get("prod-run-0-start")).to_have_value("")
+        enter_production_order(page,"pack","4")
+        get("crop").select_option("beans")
+        get("uscOverpack").fill("2")
+        get("productionDetails").locator("summary").click()
+        time_row(page,"run",0,"0600","1000","Pack")
+        get("productionEdit").click()
+        get("productionManual").fill("0.5")
+        page.locator(".productionBreakForm button[type=submit]").click()
+        expect(get("productionNet")).to_have_text("3.50 HR")
+        expect(get("fillKg")).to_have_text("10.200 KG")
+        get("calcId").fill("USC shared ID")
+        get("save").click()
+        expect(records).to_have_count(2)
+        get("settingsBtn").click()
+        get("prefLanguage").select_option("es",force=True)
+        get("prefsBack").click()
+        expect(get("savedCount")).to_have_text("2 guardados")
+        get("settingsBtn").click()
+        get("prefLanguage").select_option("en",force=True)
+        get("prefsBack").click()
+        get("calcId").fill("usc shared id")
+        get("save").click()
+        expect(get("qsSavedConfirm")).to_be_visible()
+        get("qsSavedConfirmCancel").click()
+        expect(records).to_have_count(2)
+        get("save").click()
+        get("qsSavedConfirmAccept").click()
+        expect(records).to_have_count(2)
+
+        get("settingsBtn").click()
+        get("formulaSettings").click()
+        get("settingOver").fill("10")
+        get("settingChem").fill("2")
+        get("applySettings").click()
+        get("formulaSettingsConfirmAccept").click()
+        expect(get("saved")).to_be_visible()
+        expect(get("fillKg")).to_have_text("10.404 KG")
+        record=records.filter(has_text="Treat & Pack")
+        record.locator(".load").click()
+        expect(get("uscOverpack")).to_have_value("2")
+        expect(get("fillKg")).to_have_text("10.200 KG")
+        expect(get("prod-run-0-finish")).to_have_value("10:00 AM")
+        expect(get("productionNet")).to_have_text("3.50 HR")
+        expect(get("availableKg")).to_have_value("36")
+
+        get("back").click()
+        page.locator('[data-mode="treat"]').click()
+        expect(get("uscOverpack")).to_have_value("0")
+        expect(get("totalKg")).to_have_text("25 KG")
+        expect(get("prod-run-0-finish")).to_have_value("8:30 AM")
+        get("productionReset").click()
+        get("qsConfirmReset").click()
+        expect(get("uscOverpack")).to_have_value("")
+        expect(get("packSize")).to_have_value("")
+        expect(records).to_have_count(2)
+
+        page.evaluate("""key=>{
+          const items=JSON.parse(localStorage.getItem(key));
+          const legacy={...items[0],id:'usc-legacy',label:'USC legacy'};
+          delete legacy.over; delete legacy.chem; delete legacy.inputs; delete legacy.production;
+          items.push(legacy);
+          localStorage.setItem(key,JSON.stringify(items));
+        }""",SAVED)
+        context.set_offline(True)
+        page.reload(wait_until="domcontentloaded")
+        open_production_operation(page,"pack","4")
+        expect(get("uscOverpack")).to_have_value("2")
+        expect(get("fillKg")).to_have_text("10.200 KG")
+        expect(get("prod-run-0-finish")).to_have_value("10:00 AM")
+        records.filter(has_text="USC legacy").locator(".load").click()
+        expect(get("rates")).to_contain_text("Missing saved rates")
+        expect(get("fillKg")).to_have_text("11.220 KG")
+        expect(get("prod-run-0-start")).to_have_value("")
+        print("PASS Line 4 independent drafts, operation-local IDs, custom and historical rates, saved timing, legacy fallback and offline",flush=True)
+
+
 def verify_upgrade(browser,url,state,temp):
-    baseline = Path(temp) / "build59"
-    payload = run(["git","archive",BUILD59],cwd=ROOT,check=True,capture_output=True).stdout
+    baseline = Path(temp) / "build60"
+    payload = run(["git","archive",BUILD60],cwd=ROOT,check=True,capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(payload)) as artifact:
         artifact.extractall(baseline,filter="data")
     for lang,width in (("en",390),("es",440)):
@@ -1104,29 +1251,35 @@ def verify_upgrade(browser,url,state,temp):
                 page = context.new_page()
                 page.set_default_timeout(8000)
                 page.goto(url)
-                expect(select(page,"whatsNewTitle")).to_contain_text("Build 59")
+                expect(select(page,"whatsNewTitle")).to_contain_text("Build 60")
                 select(page,"whatsNewClose").click()
-                page.wait_for_function("key=>navigator.serviceWorker.controller && caches.has(key)",arg=CACHE59)
+                page.wait_for_function("key=>navigator.serviceWorker.controller && caches.has(key)",arg=CACHE60)
                 open_line(page)
-                time_row(page,"run",0,"6:30 AM","9:00 AM","Build 59 time")
+                time_row(page,"run",0,"6:30 AM","9:00 AM","Build 60 time")
                 page.locator('[data-l1-unit="KG"]').click()
-                for ident,value in {"packSize":"1","ea":"2","availableKg":"8.5","calcId":"Build 59 order"}.items():
+                for ident,value in {"packSize":"1","ea":"2","availableKg":"8.5","calcId":"Build 60 order"}.items():
                     select(page,ident).fill(value)
                 select(page,"save").click()
-                expect(page.locator("#savedList strong")).to_have_text("Build 59 order")
+                expect(page.locator("#savedList strong")).to_have_text("Build 60 order")
                 select(page,"quickNotesLaunch").click()
-                select(page,"quickNoteEditor").fill("Build 59 checklist")
-                select_editor_text(page,"Build 59 checklist")
+                select(page,"quickNoteEditor").fill("Build 60 checklist")
+                select_editor_text(page,"Build 60 checklist")
                 page.locator('[data-format="checklist"]').click()
                 select(page,"quickNoteEditor").get_by_role("checkbox").click()
                 select(page,"quickNotes").locator('button[type="submit"]').click()
                 select(page,"quickNotesClose").click()
                 select(page,"homeShortcut").click()
-                open_line3(page,"pack")
-                enter_line3_order(page,"pack")
-                select(page,"calcId").fill("Build 59 Line 3")
+                open_production_operation(page,"pack")
+                enter_production_order(page,"pack")
+                select(page,"calcId").fill("Build 60 Line 3")
                 select(page,"save").click()
-                expect(select(page,"savedList")).to_contain_text("Build 59 Line 3")
+                expect(select(page,"savedList")).to_contain_text("Build 60 Line 3")
+                select(page,"homeShortcut").click()
+                open_production_operation(page,"pack","4")
+                enter_production_order(page,"pack","4")
+                select(page,"calcId").fill("Build 60 USC")
+                select(page,"save").click()
+                expect(select(page,"savedList")).to_contain_text("Build 60 USC")
                 select(page,"homeShortcut").click()
                 appearance_key = "production-calculator-quick-notes-appearance-v1"
                 appearance = "light" if lang=="en" else "dark"
@@ -1137,16 +1290,21 @@ def verify_upgrade(browser,url,state,temp):
                 storage = lambda: page.evaluate("keys=>keys.map(key=>localStorage.getItem(key))",keys)
                 previous = storage()
                 assert all(previous)
+                line3_draft_key = "production-calculator-line3-draft-v1-pack"
+                draft = lambda: page.evaluate("key=>localStorage.getItem(key)",line3_draft_key)
+                previous_line3_draft = draft()
+                assert previous_line3_draft
                 state["root"] = ROOT
                 page.evaluate("window.dispatchEvent(new Event('online'))")
                 select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 60" if lang=="es" else "What's New · TEST Build 60"
+                    "Novedades · TEST Build 61" if lang=="es" else "What's New · TEST Build 61"
                 )
                 select(page,"whatsNewClose").click()
                 page.wait_for_function("async ([old,key])=>navigator.serviceWorker.controller && (await caches.has(key)) && !(await caches.has(old))",
-                                       arg=[CACHE59,BASE])
+                                       arg=[CACHE60,BASE])
                 assert storage()==previous
+                assert draft()==previous_line3_draft
                 # Disconnect the origin while keeping the installed worker and
                 # browser profile. The cache must serve the new navigation.
                 state["offline"]=True
@@ -1164,19 +1322,28 @@ def verify_upgrade(browser,url,state,temp):
                 expect(select(page,"productionNet")).to_have_text("2.25 HR")
                 select(page,"quickNotesLaunch").click()
                 note = select(page,"quickNotes").locator("article")
-                expect(note).to_contain_text("Build 59 checklist")
+                expect(note).to_contain_text("Build 60 checklist")
                 expect(note.get_by_role("checkbox")).to_have_attribute("aria-checked","true")
                 expect(select(page,"quickNotes")).to_have_attribute("data-appearance",appearance)
                 assert storage()==previous
                 select(page,"quickNotesClose").click()
                 select(page,"homeShortcut").click()
-                open_line3(page,"pack")
+                assert draft()==previous_line3_draft
+                open_production_operation(page,"pack")
+                expect(select(page,"packSize")).to_have_value("10")
+                expect(select(page,"availableKg")).to_have_value("36")
                 page.locator("#savedList .load").click()
                 expect(select(page,"totalKg")).to_have_text("36 KG")
                 expect(select(page,"fillKg")).to_have_text("10.201 KG")
                 expect(select(page,"availableKg")).to_have_value("36")
+                select(page,"homeShortcut").click()
+                open_production_operation(page,"pack","4")
+                page.locator("#savedList .load").click()
+                expect(select(page,"totalKg")).to_have_text("36 KG")
+                expect(select(page,"fillKg")).to_have_text("10.100 KG")
+                expect(select(page,"prod-run-0-start")).to_have_value("")
                 assert storage()==previous
-                print(f"PASS Build 59 to 60 upgrade, storage and offline reopen ({lang})",flush=True)
+                print(f"PASS Build 60 to 61 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
             state["offline"] = False
@@ -1186,7 +1353,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium", default="/usr/bin/chromium")
     parser.add_argument("--screenshots", type=Path)
-    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting","line3","line3-lifecycle"))
+    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting","line3","line3-lifecycle","line4","line4-lifecycle"))
     parser.add_argument("--webkit",action="store_true",help="Run the checklist regression on Playwright WebKit")
     args = parser.parse_args()
     if args.webkit and args.only not in (None,"checklist","formatting"):
@@ -1220,9 +1387,13 @@ if __name__ == "__main__":
                         if args.only in (None,"upgrade"):
                             verify_upgrade(browser,url,state,temp)
                         if args.only in (None,"line3"):
-                            verify_line3(browser,url,args.screenshots)
+                            verify_production_layout(browser,url,args.screenshots,"3")
                         if args.only in (None,"line3","line3-lifecycle"):
                             verify_line3_lifecycle(browser,url)
+                        if args.only in (None,"line4"):
+                            verify_production_layout(browser,url,args.screenshots,"4")
+                        if args.only in (None,"line4","line4-lifecycle"):
+                            verify_line4_lifecycle(browser,url)
                         if args.only in (None,"checklist"):
                             verify_checklist(browser,url)
                         if args.only in (None,"formatting"):
