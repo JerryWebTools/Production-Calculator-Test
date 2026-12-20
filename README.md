@@ -1,6 +1,6 @@
 # Production Calculator TEST
 
-This repository is the TEST workspace for the browser-based seed production calculators. This revision is the local **v2.5 TEST Build 61** candidate. GitHub Pages last deployed Build 60. The published version is identified by the TEST site’s version file. [Source version](version.json) · [Published version](https://jerrywebtools.github.io/Production-Calculator-Test/version.json) · [Build 61 checkpoint](PROJECT_MEMORY.md#build-61-line-4-candidate)
+This repository is the TEST workspace for the browser-based seed production calculators. This revision is the local **v2.5 TEST Build 62** candidate. GitHub Pages last deployed Build 61. The published version is identified by the TEST site’s version file. [Source version](version.json) · [Published version](https://jerrywebtools.github.io/Production-Calculator-Test/version.json) · [Build 62 checkpoint](PROJECT_MEMORY.md#build-62-leg-candidate)
 
 ## Documentation index
 
@@ -18,7 +18,7 @@ The static app starts in [index.html](index.html), with calculator logic in [app
 
 ## Development sequence
 
-Use the centralized [UI standard](DESIGN_SYSTEM.md), including Quick Seed and the approved shared components. Complete Line 1, Line 3, Line 4, Leg, then Standalone, one calculator at a time. Obtain explicit user approval of appearance and behavior before advancing. Line 4 USC is the current integration, alongside shared Build 60 visual corrections. Bulk Line remains paused. [Approval process](PROJECT_MEMORY.md#development-sequence-and-approval)
+Use the centralized [UI standard](DESIGN_SYSTEM.md), including Quick Seed and the approved shared components. Complete Line 1, Line 3, Line 4, Leg, then Standalone, one calculator at a time. Obtain explicit user approval of appearance and behavior before advancing. Leg Pack Only is the current integration. Bulk Line remains paused. [Approval process](PROJECT_MEMORY.md#development-sequence-and-approval)
 
 ## Automated checks
 
@@ -40,7 +40,7 @@ Run these commands from the repository root with Node.js 22. GitHub Actions runs
 
 Run `python tests/saved-order-confirmation.py` for the local Saved Orders browser regression. It uses Python Playwright and Chromium, serves the checkout on loopback, and exercises both calculators in English and Spanish at desktop and mobile sizes. It also checks Line 1 input restoration, case-insensitive duplicate confirmation, legacy records, long identifiers, and automatic identifiers at 320 px. Use `--chromium` to supply a browser path and `--screenshots` to save optional review images. [Browser test](tests/saved-order-confirmation.py)
 
-Run `python tests/production-details-browser.py --chromium /usr/bin/chromium` to check the layout matrix, persistent-profile offline reopen, saved records, numeric time entry, rich Quick Notes and checklist editing, and the Build 60-to-61 upgrade from the deployed Build 60 revision in Git. Use `--only line3` or `--only line4` for the operation-specific matrix and lifecycle checks, including drafts, saved records, timing, confirmations and offline behavior. For the checklist regression alone, use `--only checklist` or `--webkit` with Playwright WebKit installed. Use `--only formatting` for toolbar, list conversion, note appearance and contrast coverage. This suite uses Playwright and OpenSSL for local HTTPS. Use `--screenshots PATH` for review captures.
+Run `python tests/production-details-browser.py --chromium /usr/bin/chromium` to check the layout matrix, persistent-profile offline reopen, saved records, numeric time entry, rich Quick Notes and checklist editing, and the Build 61-to-62 upgrade from the deployed Build 61 revision in Git. Use `--only line3` or `--only line4` for the operation-specific matrix and lifecycle checks, including drafts, saved records, timing, confirmations and offline behavior. Use `--only leg` for both Leg seed conditions and the corresponding layout and lifecycle checks. For the checklist regression alone, use `--only checklist` or `--webkit` with Playwright WebKit installed. Use `--only formatting` for toolbar, list conversion, note appearance and contrast coverage. This suite uses Playwright and OpenSSL for local HTTPS. Use `--screenshots PATH` for review captures.
 
 Phase 2.1 passed all three application syntax checks and all 29 reported regression scenarios locally with Node.js 22. GitHub Actions also passed the post-merge push run for PR #13 at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`. Scenario counts include overlapping Bulk cases. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)
 

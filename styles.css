@@ -1201,15 +1201,15 @@ html:has(#quickNotes[open]){overflow:hidden}
 #calc.productionLayout .productionPackGroup input{margin:4px 0 0}
 #productionPackUnits .unitGroupLabel{grid-column:1/-1;font-size:12px;font-weight:650;color:var(--accent-ink)}
 #calc.productionLayout > .card:first-child .grid { align-items:end; }
-#calc.productionLayout :is(.inline input,.inline select,#uscOverpack) { min-height:50px; }
+#calc.productionLayout :is(.inline input,.inline select,#productionOverpack) { min-height:50px; }
 #calc.productionLayout #packUnit { display:none; }
 #calc.productionLayout #productionPackUnits { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
 #productionPackUnits button { min-height:50px; min-width:0; padding:4px; color:var(--accent-ink); background:transparent; border-color:var(--accent-edge); }
 #productionPackUnits button[aria-pressed="true"] { background:var(--panel); color:var(--fg); border-color:var(--edge); }
 #calc.productionLayout #extraPanel .square { inline-size:44px; block-size:44px; padding:0; }
 #calc.productionLayout #extra { min-height:44px; height:44px; padding-block:0; }
-#calc.productionLayout #uscOverpackStatus { display:block; min-height:1.5em; }
-#calc.productionLayout #uscOverpackStatus.l1CustomOverpack { background:#211604; color:#ffd879; border-radius:5px; padding-inline:5px; width:fit-content; }
+#calc.productionLayout #productionOverpackStatus { display:block; min-height:1.5em; }
+#calc.productionLayout #productionOverpackStatus.l1CustomOverpack { background:#211604; color:#ffd879; border-radius:5px; padding-inline:5px; width:fit-content; }
 #saved.productionSaved .qsSavedActions { display:grid; grid-template-columns:minmax(0,1fr) 44px; width:100%; }
 #saved.productionSaved .detailrow span { min-width:0; }
 
