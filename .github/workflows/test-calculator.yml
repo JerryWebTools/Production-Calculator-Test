@@ -49,3 +49,5 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Check rendered calculation disclosures
         run: python tests/production-details-browser.py --only disclosures
+      - name: Compare equivalent calculator workflows
+        run: python tests/calculator-consistency-browser.py

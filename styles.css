@@ -192,17 +192,17 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
 /* v2.5 Stand-Alone operator training guide */
 #standaloneGuide{margin-top:18px;padding-top:15px;border-top:1px solid var(--edge)}
 #standaloneGuide summary{list-style-position:inside;background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:14px;font-weight:750;color:var(--fg);touch-action:manipulation}
-#standaloneGuide .guideIntro,#standaloneGuide .guideFoot{font-size:13px;line-height:1.5;color:var(--muted);margin:12px 0}
-#standaloneGuide .guideInput,#standaloneGuide .guideFinal{border:1px solid var(--edge);border-radius:12px;padding:12px;margin:12px 0;background:var(--panel)}
-#standaloneGuide .guideRow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid var(--edge)}
-#standaloneGuide .guideRow strong{text-align:right;overflow-wrap:anywhere}
-#standaloneGuide .guideStep{border:1px solid var(--edge);border-radius:12px;padding:13px;margin:10px 0;background:var(--panel)}
-#standaloneGuide .guideStepTitle{display:flex;gap:10px;align-items:center;font-size:15px}
-#standaloneGuide .guideNum{background:var(--accent);color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;flex:none;font-weight:750}
-#standaloneGuide .guideStep p{font-size:13px;line-height:1.5;color:var(--muted);margin:10px 0}
-#standaloneGuide .guideMath{white-space:pre-line;overflow-wrap:anywhere;background:var(--bg);padding:12px;border-radius:9px;font:500 13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--fg)}
-#standaloneGuide .guideResult{font-weight:750;color:var(--fg);margin-top:9px;font-size:13px}
-#standaloneGuide .guideFinal{border-color:var(--accent)}
+:is(#standaloneGuide,#qsGuide) .guideIntro,:is(#standaloneGuide,#qsGuide) .guideFoot{font-size:13px;line-height:1.5;color:var(--muted);margin:12px 0}
+:is(#standaloneGuide,#qsGuide) .guideInput,:is(#standaloneGuide,#qsGuide) .guideFinal{border:1px solid var(--edge);border-radius:12px;padding:12px;margin:12px 0;background:var(--panel)}
+:is(#standaloneGuide,#qsGuide) .guideRow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid var(--edge)}
+:is(#standaloneGuide,#qsGuide) .guideRow strong{text-align:right;overflow-wrap:anywhere}
+:is(#standaloneGuide,#qsGuide) .guideStep{border:1px solid var(--edge);border-radius:12px;padding:13px;margin:10px 0;background:var(--panel)}
+:is(#standaloneGuide,#qsGuide) .guideStepTitle{display:flex;gap:10px;align-items:center;font-size:15px}
+:is(#standaloneGuide,#qsGuide) .guideNum{background:var(--accent);color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;flex:none;font-weight:750}
+:is(#standaloneGuide,#qsGuide) .guideStep p{font-size:13px;line-height:1.5;color:var(--muted);margin:10px 0}
+:is(#standaloneGuide,#qsGuide) .guideMath{white-space:pre-line;overflow-wrap:anywhere;background:var(--bg);padding:12px;border-radius:9px;font:500 13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--fg)}
+:is(#standaloneGuide,#qsGuide) .guideResult{font-weight:750;color:var(--fg);margin-top:9px;font-size:13px}
+:is(#standaloneGuide,#qsGuide) .guideFinal{border-color:var(--accent)}
 
 /* TEST-only appearance: never include in production builds */
 .testEnvironmentBanner{background:#f6b82e;color:#191508;text-align:center;font-size:clamp(12px,2.5vw,17px);font-weight:900;letter-spacing:.06em;padding:10px 8px;border-radius:12px;margin-bottom:12px;border:2px solid #ffdf75;box-shadow:0 2px 12px #0003}
@@ -396,19 +396,19 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
 :is(#quickSeed,#calc.line1Layout) :is(#qsBreakdown,#breakdown) .detailrow strong{text-align:right;overflow-wrap:anywhere}
 
 /* Build 15: Pack All below Results, before Calculation Breakdown */
-:is(#quickSeed,#calc.line1Layout) .qsPackAllPanel{margin-top:14px}
-:is(#quickSeed,#calc.line1Layout) .qsPackAllIntro{font-size:13px;line-height:1.5;opacity:.88;margin:7px 0 14px}
-:is(#quickSeed,#calc.line1Layout) .qsAvailableField{max-width:480px;margin-bottom:10px}
-:is(#quickSeed,#calc.line1Layout) .qsPackAllOutputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
-:is(#quickSeed,#calc.line1Layout) .qsPackAllHero{grid-column:1/-1;background:rgba(0,0,0,.24);border-radius:12px;padding:17px;text-align:center;display:flex;flex-direction:column;gap:7px}
-:is(#quickSeed,#calc.line1Layout) .qsPackAllHero>span:first-child{font-size:12px;font-weight:800;letter-spacing:.04em}
-:is(#quickSeed,#calc.line1Layout) .qsPackAllEa{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.2}
-:is(#quickSeed,#calc.line1Layout) .qsPackAllStatus{font-size:13px;opacity:.9}
-:is(#quickSeed,#calc.line1Layout) .qsPackAllMini{background:rgba(0,0,0,.18);border-radius:10px;padding:13px;display:flex;flex-direction:column;gap:7px;min-width:0}
-:is(#quickSeed,#calc.line1Layout) .qsPackAllMini>span{font-size:12px;font-weight:700}
-:is(#quickSeed,#calc.line1Layout) .qsPackAllMini>strong{font-size:clamp(16px,2.5vw,22px);overflow-wrap:anywhere}
-:is(#quickSeed,#calc.line1Layout) .qsPackAllMini>small{font-size:11px;opacity:.85;line-height:1.4}
-@media(max-width:540px){:is(#quickSeed,#calc.line1Layout) .qsPackAllOutputs{grid-template-columns:1fr}:is(#quickSeed,#calc.line1Layout) .qsPackAllMini{padding:12px}}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsPackAllPanel{margin-top:14px}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsPackAllIntro{font-size:13px;line-height:1.5;opacity:.88;margin:7px 0 14px}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsAvailableField{max-width:480px;margin-bottom:10px}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsPackAllOutputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsPackAllHero{grid-column:1/-1;background:rgba(0,0,0,.24);border-radius:12px;padding:17px;text-align:center;display:flex;flex-direction:column;gap:7px}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsPackAllHero>span:first-child{font-size:12px;font-weight:800;letter-spacing:.04em}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsPackAllEa{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.2}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsPackAllStatus{font-size:13px;opacity:.9}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsPackAllMini{background:rgba(0,0,0,.18);border-radius:10px;padding:13px;display:flex;flex-direction:column;gap:7px;min-width:0}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsPackAllMini>span{font-size:12px;font-weight:700}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsPackAllMini>strong{font-size:clamp(16px,2.5vw,22px);overflow-wrap:anywhere}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsPackAllMini>small{font-size:11px;opacity:.85;line-height:1.4}
+@media(max-width:540px){:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsPackAllOutputs{grid-template-columns:1fr}:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsPackAllMini{padding:12px}}
 
 /* Bulk Line operator layout — TEST */
 #bulkCalc .bulkPanel{padding:16px}
@@ -750,7 +750,7 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
 :is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsInfoCard[open]>summary{border-bottom-color:var(--accent-edge)}
 :is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsInfoIcon{background:#152033;color:#f8fafc}
 :is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsInfoCard :is(#qsGuide,#guideContent) .guideStep,
-:is(#calc.line1Layout,#calc.productionLayout) #standaloneGuide :is(.guideInput,.guideFinal){background:rgba(0,0,0,.12);border-color:var(--accent-edge);color:var(--accent-ink)}
+:is(#calc.line1Layout,#calc.productionLayout,#quickSeed) :is(#standaloneGuide,#qsGuide) :is(.guideInput,.guideFinal){background:rgba(0,0,0,.12);border-color:var(--accent-edge);color:var(--accent-ink)}
 :is(#quickSeed,#calc.line1Layout,#calc.productionLayout) .qsInfoCard :is(#qsGuide,#guideContent) .guideMath{background:#0b172a;color:#e7f0ff;border-color:#364b69}
 :is(#quickSeed,#calc.line1Layout) .qsPanel .qsField input{background:#0b172a;color:#f8fafc}
 :is(#quickSeed,#calc.line1Layout) .qsPanel .qsField input::placeholder{color:#91a8c9;opacity:.75;font-weight:400}
@@ -770,10 +770,10 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
  color:var(--accent-ink);
 }
 :is(#calc.line1Layout,#calc.productionLayout) #standaloneGuide[open]>summary,
-:is(#calc.line1Layout,#calc.productionLayout) #standaloneGuide .guideRow{border-bottom-color:var(--accent-edge)}
-:is(#calc.line1Layout,#calc.productionLayout) #standaloneGuide :is(.guideIntro,.guideFoot,.guideStep p){color:var(--accent-muted)}
-:is(#calc.line1Layout,#calc.productionLayout) #standaloneGuide .guideResult{color:var(--accent-ink)}
-#standaloneGuide .guideNum{color:var(--accent-ink)}
+:is(#calc.line1Layout,#calc.productionLayout,#quickSeed) :is(#standaloneGuide,#qsGuide) .guideRow{border-bottom-color:var(--accent-edge)}
+:is(#calc.line1Layout,#calc.productionLayout,#quickSeed) :is(#standaloneGuide,#qsGuide) :is(.guideIntro,.guideFoot,.guideStep p){color:var(--accent-muted)}
+:is(#calc.line1Layout,#calc.productionLayout,#quickSeed) :is(#standaloneGuide,#qsGuide) .guideResult{color:var(--accent-ink)}
+:is(#standaloneGuide,#qsGuide) .guideNum{color:var(--accent-ink)}
 :root[data-quick-accent="yellow"] :is(#quickSeed,#calc.line1Layout) :is(.qsTotalCard,.qsSmallCard) :is(.qsMeaning,.qsLb){color:var(--accent-ink)}
 
 /* TEST Build 42 — shared contrast on settings and other accent-backed screens. */
@@ -843,14 +843,14 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
 /* Line 1: shared Quick Seed components, only structural differences. */
 #calc.line1Layout{max-width:850px;margin:0 auto;padding:2px 0 14px}
 #calc.line1Layout>.qsOrderPanel>.grid,#calc.line1Layout #rates,#calc.line1Layout .resultgrid,#calc.line1Layout .result>.sectionhead:empty,#calc.line1Layout .l1SampleCard .sectionhead,#calc.line1Layout .l1SampleCard label:has(#regular),#calc.line1Layout #reset{display:none}
-#calc.line1Layout .l1Compact{
+:is(#calc.line1Layout,#calc.productionLayout) .l1Compact{
  display:grid;
  grid-template-columns:repeat(3,minmax(0,1fr));
  column-gap:8px;
  margin-top:18px;
 }
 /* Let the tallest label determine where every control starts. */
-#calc.line1Layout .l1Compact>.qsField{
+:is(#calc.line1Layout,#calc.productionLayout) .l1Compact>.qsField{
  display:grid;
  grid-row:span 3;
  grid-template-rows:subgrid;
@@ -861,7 +861,7 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
  overflow-wrap:anywhere;
 }
 :root[data-quick-accent="yellow"] #calc.line1Layout #l1DefaultOver.l1CustomOverpack{color:#713f12}
-#calc.line1Layout .l1SampleToggle{
+:is(#calc.line1Layout,#calc.productionLayout) .l1SampleToggle{
  width:100%;
  min-height:52px;
  margin:9px 0 4px;
@@ -874,12 +874,12 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
 @media(max-width:540px){
  #calc.line1Layout .l1SampleToggle{min-height:50px}
 }
-#calc.line1Layout .l1SampleCard{margin-top:12px}#calc.line1Layout .l1SampleCard:has(#samplesBody[hidden]){display:none}
+:is(#calc.line1Layout,#calc.productionLayout) .l1SampleCard{margin-top:12px}:is(#calc.line1Layout,#calc.productionLayout) .l1SampleCard:has(#samplesBody[hidden]){display:none}
 #calc.line1Layout .l1TotalHeading{font-size:13px;font-weight:700;margin:0}
 #calc.line1Layout .qsSmallCard>span{font-size:13px}
 #calc.line1Layout .sample-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px;align-items:end}
 #calc.line1Layout .sample-row input,#calc.line1Layout .sample-row select{min-width:0;width:100%;font-size:16px}
-#calc.line1Layout .l1SampleCard .sample-row :is(input,select){
+:is(#calc.line1Layout,#calc.productionLayout) .l1SampleCard .sample-row :is(input,select){
  background:#0b172a;border:1px solid #243b63;border-radius:10px;color:#f8fafc;color-scheme:dark
 }
 #calc.line1Layout .qsInfoCard #breakdown,#calc.line1Layout .qsInfoCard #guideContent{padding:12px 16px 18px}
@@ -888,13 +888,13 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
 
 /* Build 50: Line 1 structural adapters, shared reference components. */
 #calc.line1Layout .l1TotalHeading,#calc.line1Layout #sampleSummary{display:none}
-#calc.line1Layout .l1SampleCard{border:1px solid var(--accent-edge);background:rgba(0,0,0,.10);border-radius:14px;padding:12px}
-#calc.line1Layout .l1SampleHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+:is(#calc.line1Layout,#calc.productionLayout) .l1SampleCard{border:1px solid var(--accent-edge);background:rgba(0,0,0,.10);border-radius:14px;padding:12px}
+:is(#calc.line1Layout,#calc.productionLayout) .l1SampleHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 #calc.line1Layout .sample-row{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.9fr) auto;align-items:end;margin-bottom:8px}
 #calc.line1Layout .sample-row label,#calc.line1Layout .l1RowTotal{font-size:12px;font-weight:650;color:var(--accent-ink);min-width:0}
 #calc.line1Layout .l1RowTotal strong{display:block;font-size:13px;padding:12px 0;overflow-wrap:anywhere}
-#calc.line1Layout .l1SampleTotals{border-top:1px solid var(--accent-edge);margin-top:10px;color:var(--accent-ink)}
-#calc.line1Layout .l1Done{width:100%;margin-top:10px}
+:is(#calc.line1Layout,#calc.productionLayout) .l1SampleTotals{border-top:1px solid var(--accent-edge);margin-top:10px;color:var(--accent-ink)}
+:is(#calc.line1Layout,#calc.productionLayout) .l1Done{width:100%;margin-top:10px}
 #calc.line1Layout .qsInfoCard{display:block}
 #calc.line1Layout .qsPackAllStatus{color:var(--accent-muted)}
 #calc.line1Layout input[type=number]{appearance:textfield;-moz-appearance:textfield}
@@ -967,17 +967,17 @@ body.quick-active #quick>.quickMain>.quickToolbar{display:none}
 .brainTile .appIcon{width:1.2em;height:1.2em}
 header.compactHeader.appNavigation #globalNav>button{font-size:12px}
 header.compactHeader.appNavigation #globalNav>button::first-letter{font-size:inherit}
-#calc.line1Layout .l1SampleCard .sample-row .sampleUnit{
+:is(#calc.line1Layout,#calc.productionLayout) .l1SampleCard .sample-row .sampleUnit{
  appearance:none;padding-inline:4px 11px;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f8fafc' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
  background-position:right 2px center;background-repeat:no-repeat;background-size:8px
 }
-#calc.line1Layout .l1SampleHead #addSample{
+:is(#calc.line1Layout,#calc.productionLayout) .l1SampleHead #addSample{
  display:inline-flex;align-items:center;flex:none;white-space:nowrap;padding-inline:8px
 }
 
 /* Line 1 sample output shares the surrounding input treatment. */
-#calc.line1Layout .l1SampleCard .sample-row .l1RowTotal strong{
+:is(#calc.line1Layout,#calc.productionLayout) .l1SampleCard .sample-row .l1RowTotal strong{
  display:block;align-self:stretch;width:100%;line-height:42px;text-align:center;
  background:#0b172a;border:1px solid #243b63;border-radius:10px;color:#f8fafc;
  font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.04em
@@ -1145,8 +1145,7 @@ html:has(#quickNotes[open]){overflow:hidden}
 }
 #productionFormulaBox { white-space:pre-line; font-size:13px; }
 #calc.productionLayout .qsDisclosure { background:var(--accent); color:var(--accent-ink); border-color:var(--accent-edge); }
-#calc.productionLayout #breakdown { padding:0 12px 12px; }
-#calc.productionLayout #guideContent { padding-inline:10px; }
+#calc.productionLayout .qsInfoCard :is(#breakdown,#guideContent) { padding:12px 16px 18px; }
 #calc.productionLayout :is(.grid,.extra,.resultgrid,.sample-row,.saveRow) > * { min-width: 0; }
 #calc.productionLayout :is(input,select) { min-width:0; font-size:16px; }
 #calc.productionLayout #tare[aria-invalid="true"] { outline:2px solid currentColor; outline-offset:-2px; }
@@ -1183,9 +1182,44 @@ html:has(#quickNotes[open]){overflow:hidden}
 #calc.productionLayout .removeSample { grid-row:2;grid-column:5;min-height:44px; width:36px; padding:4px; }
 #calc.productionLayout .detailrow { gap:8px; overflow-wrap:anywhere; }
 #calc.productionLayout #breakdown h3 { font-size:14px; }
-#calc.productionLayout .resultgrid .huge { font-size:clamp(24px,8vw,44px); white-space:normal; overflow-wrap:anywhere; }
-#calc.productionLayout #totalLb.huge { font-size:clamp(16px,4.5vw,25px); font-weight:700; }
-#calc.productionLayout #packAllOutput .packFormula { margin-top:10px; padding:10px; border:1px solid var(--accent-edge); border-radius:10px; }
+#calc.productionLayout .qsResultHeading { display:flex; justify-content:space-between; gap:10px; margin-bottom:12px; }
+#calc.productionLayout .qsResultHeading h2 { margin:0; font-size:18px; font-weight:500; }
+#calc.productionLayout .qsResultHeading .qsReset { font-size:12px; }
+#calc.productionLayout .productionTotalCard {
+  border:1px solid var(--accent-edge);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--accent),black 12%);
+  padding:16px;
+}
+#calc.productionLayout .productionTotalCard #resultHeading { font-size:13px; margin:0; }
+#calc.productionLayout .productionTotalCard .resultgrid { grid-template-columns:minmax(0,1fr); gap:4px; }
+#calc.productionLayout .productionTotalCard .resultgrid > div { padding:0; }
+#calc.productionLayout .productionTotalCard :is(#metricKilograms,#metricPounds) { display:none; }
+#calc.productionLayout .productionTotalCard #totalKg { font-size:clamp(32px,6vw,44px); font-weight:900; margin:12px 0 2px; }
+#calc.productionLayout .productionTotalCard #totalLb { font-size:13px; font-weight:400; }
+#calc.productionLayout .productionTotalCard #resultContext { margin:10px 0 0; font-size:12px; }
+#calc.productionLayout .productionTotalCard .huge { white-space:normal; overflow-wrap:anywhere; }
+#calc.productionLayout .productionTotalCard .productionFormulaPanel {
+  border:0;
+  border-top:1px solid var(--accent-edge);
+  border-radius:0;
+  padding:8px 0 0;
+}
+#calc.productionLayout #packAll {
+  padding:18px;
+  border-radius:15px;
+}
+#calc.productionLayout #packAll h2 { font-size:18px; font-weight:500; margin:2px 0 24px; }
+#calc.productionLayout #packAll > :is(p,label) { font-size:12px; }
+#calc.productionLayout #availableKg {
+  max-width:480px;
+  background:#0b172a;
+  color:#f8fafc;
+  border-color:#243b63;
+  min-height:50px;
+}
+#calc.productionLayout #availableKg::placeholder { color:#91a8c9; }
+@media(max-width:540px) { #calc.productionLayout #packAll { padding:13px; } }
 #saved.productionSaved .qsSavedItem { display:grid; grid-template-columns:minmax(0,1fr); }
 #saved.productionSaved .savedHead { display:grid; grid-template-columns:minmax(0,1fr) auto; }
 #saved.productionSaved .qsSavedInfo { min-width:0; overflow-wrap:anywhere; }
@@ -1269,3 +1303,133 @@ html:has(#quickNotes[open]){overflow:hidden}
 #calc.line3Layout #savedList .qsSavedActions{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:5px}
 #calc.line3Layout #savedList .qsSavedActions button{min-height:44px}
 #calc.line3Layout #savedList .qsDeleteOrder{background:#991b1b;color:white;border-color:#f87171}
+
+/* Reference treatment for equivalent order fields and Pack All controls. */
+#calc.productionLayout > .card:has(> #productionOrderHeading) { padding:18px; }
+#calc.productionLayout #productionOrderHeading h2 { font-size:18px; font-weight:500; }
+#calc.productionLayout > .card:has(> #productionOrderHeading) .grid > label,
+#calc.productionLayout .productionPackGroup > label,
+#calc.productionLayout label:has(> #regular) { font-size:14px; font-weight:700; }
+#calc.productionLayout .productionPackGroup { grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
+#calc.productionLayout #productionPackUnits .unitGroupLabel { text-align:center; font-size:14px; font-weight:800; }
+#calc.productionLayout #productionPackUnits button {
+  background:color-mix(in srgb,var(--accent),black 22%);
+  border-radius:10px;
+  font-size:14px;
+  font-weight:800;
+}
+#calc.productionLayout #productionPackUnits button[aria-pressed="true"] {
+  background:#fff;
+  border-color:#fff;
+  color:#06142a;
+}
+#calc.productionLayout :is(#pc,#ea,#seedType,#crop,#condition,#regular) { min-height:50px; }
+#calc.productionLayout #bagResults { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#calc.productionLayout #bagResults .mini {
+  background:color-mix(in srgb,var(--accent),black 12%);
+  border:1px solid var(--accent-edge);
+  border-radius:12px;
+  padding:12px;
+}
+#calc.productionLayout #bagResults #secondBag { grid-column:1/-1; }
+#calc.productionLayout #bagResults .number { font-size:clamp(16px,4vw,24px); }
+
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) :is(.qsPackAllPanel,#packAll) h2 {
+  font-size:18px;
+  font-weight:500;
+  margin:2px 0 24px;
+}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) :is(.qsPackAllPanel,#packAll) > p {
+  color:var(--accent-muted);
+  font-size:12px;
+  line-height:1.5;
+  margin:0 0 6px;
+}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) :is(.qsPackAllPanel,#packAll) > label {
+  display:block;
+  max-width:480px;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.4;
+}
+:is(#quickSeed,#calc.line1Layout,#calc.productionLayout) :is(#qsAvailable,#availableKg) {
+  display:block;
+  width:100%;
+  height:52px;
+  margin:9px 0 4px;
+  padding:10px 12px;
+  border:1px solid #243b63;
+  border-radius:10px;
+  background:#0b172a;
+  color:#f8fafc;
+  font-size:16px;
+  appearance:textfield;
+}
+:is(#calc.line1Layout,#calc.productionLayout) #availableKg::-webkit-inner-spin-button { appearance:none; }
+@media(max-width:540px) {
+  #calc.productionLayout > .card:has(> #productionOrderHeading) { padding:13px; }
+}
+:is(#quickSeed,#calc.line1Layout) .qsPackRow .qsPackSize > input { margin-bottom:0; }
+#calc.productionLayout > .card:has(> #productionOrderHeading) > .grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:10px;
+}
+#calc.productionLayout :is(#conditionField,#tareField) { grid-column:1/-1; }
+#calc.productionLayout #bagResults { margin-top:8px; }
+:root[data-quick-accent="yellow"] #calc.productionLayout #productionPackUnits button[aria-pressed="false"] { color:#111827; }
+
+#calc.productionLayout .productionSeedChoices,
+#calc.productionLayout .productionSampleControls,
+#calc.productionLayout .productionPackExamples { grid-column:1/-1; }
+#calc.productionLayout .productionSeedChoices .qsOperationButtons button { min-height:50px; }
+#calc.productionLayout label:has(> #seedType),
+#calc.productionLayout .l1SampleCard > :is(.sectionhead,#sampleSummary),
+#calc.productionLayout .l1SampleCard label:has(> #regular),
+#calc.productionLayout #rates:empty { display:none; }
+#calc.productionLayout:not([data-layout-owner="leg"]) #cropField { grid-column:1/-1; }
+#calc.productionLayout[data-layout-owner="leg"] #conditionField { grid-column:auto; }
+#calc.productionLayout .productionSampleControls > label { font-weight:700; font-size:14px; }
+#calc.productionLayout .productionSampleControls :is(input,button) {
+  min-height:50px;
+  width:100%;
+  margin:0;
+}
+#calc.productionLayout #productionOverpack[readonly] {
+  background:color-mix(in srgb,var(--accent),black 14%);
+  border-color:var(--accent-edge);
+  color:var(--accent-ink);
+}
+#calc.productionLayout #productionRegular[aria-invalid="true"] { outline:2px solid currentColor; outline-offset:-2px; }
+#calc.productionLayout .l1SampleHead strong { color:var(--accent-ink); }
+#calc.productionLayout > .card:has(> #productionOrderHeading) .qsExamples {
+  display:block;
+  color:var(--accent-muted);
+  font-size:12px;
+  font-weight:400;
+  line-height:1.5;
+}
+#calc.productionLayout :is(#pcField,label:has(> #ea)) {
+  display:grid;
+  grid-row:span 3;
+  grid-template-rows:subgrid;
+  align-items:start;
+  row-gap:4px;
+}
+#calc.productionLayout :is(#pc,#ea) { margin:0; }
+#calc.productionLayout .productionSampleControls {
+  margin-top:6px;
+}
+#calc.productionLayout .productionSampleControls > .qsField {
+  font-size:14px;
+  font-weight:700;
+  line-height:1.4;
+  min-width:0;
+}
+#calc.productionLayout .productionSampleControls :is(.qsExamples,#productionOverpackStatus) {
+  font-size:11px;
+  font-weight:400;
+  overflow-wrap:anywhere;
+}
+#calc.productionLayout :is(#productionReset,.l1SampleCard .qsReset,.l1SampleToggle) { font-size:12px; }
+#calc.productionLayout .l1SampleHead strong { font-size:16px; }
+:is(#calc.line1Layout,#calc.productionLayout) .l1SampleHead #addSample { gap:4px; }

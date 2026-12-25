@@ -17,6 +17,10 @@ function sourceBetween(source, start, end) {
 
 const controls = sourceBetween(html, '<section id="quickSeed" hidden>', '</section>');
 const appCode = [
+  sourceBetween(app, 'const $=id=>', '\n').replace(/^.*F=(\d+\.\d+).*$/, 'const F=$1;'),
+  sourceBetween(app, 'const esc=', '\n'),
+  sourceBetween(app, 'const productionText=', '\n'),
+  sourceBetween(app, 'function renderOperationalGuide(', 'function renderPackAll('),
   sourceBetween(app, 'const fmt=', '\n'),
   sourceBetween(app, 'function formulaText(', '\n'),
   sourceBetween(app, 'function packFormula(', 'function renderLinePackAll('),
@@ -100,7 +104,8 @@ function runCalculator(inputs) {
     fillHidden: $('qsFillCard').hidden, grossHidden: $('qsGrossCard').hidden, pcHidden: $('qsPcField').hidden,
     chemHidden: $('qsChemField').hidden, tareHidden: $('qsTareField').hidden,
     packFillHidden: $('qsPackAllFillCard').hidden,
-    guideTitles: $('qsGuide').children.slice(1).map(step => step.children[0].textContent),
+    guideTitles: [...$('qsGuide').innerHTML.matchAll(/class="guideNum">\d+<\/span><strong>([^<]+)/g)]
+      .map(([, title]) => title),
     heading: $('qsTotalHeading').textContent,
     samples: breakdown['Samples (KG)'], raw: breakdown['Seed + Overpack + Samples'],
     seedPerBag: breakdown['Seed + Overpack / EA'], orderError: error('qsError'),
@@ -115,7 +120,7 @@ function runCalculator(inputs) {
 }
 
 // Fixed expectations were calculated independently from the documented unit and weight
-// rules using decimal arithmetic and 2.2046226218487757 LB/KG. Display strings include units.
+// rules using decimal arithmetic and 2.2046 LB/KG. Display strings include units.
 const kgLb = (kg, lb) => [kg + ' KG', lb + ' LB'];
 const noWeight = ['—', '—'];
 const standard = { Size: 100, Ea: 100, Pc: 2500, Over: 1, Chem: 1, Samples: 5, Tare: '.100' };
@@ -140,8 +145,8 @@ function pack(full, order, difference, outcome, remaining, used, fill) {
 const approved = [
   ['100 KS checkpoint with customary 1% overpack and 5 KG sample', standard, {
     net: kgLb('18.144', '40.00'), seedPerBag: '18.325 KG / 40.40 LB',
-    fill: kgLb('18.508', '40.80'), gross: kgLb('18.608', '41.02'), grossHidden: false,
-    raw: '1,837.513 KG / 4,051.02 LB', total: kgLb('1,838', '4,052.10'),
+    fill: kgLb('18.509', '40.80'), gross: kgLb('18.609', '41.02'), grossHidden: false,
+    raw: '1,837.532 KG / 4,051.02 LB', total: kgLb('1,838', '4,052.05'),
     samples: '5.000 KG', pcHidden: false, orderError: null
   }],
   ['25 KG per bag, 2 EA, zero overpack, chemical and samples',
@@ -154,14 +159,14 @@ const approved = [
       net: kgLb('18.144', '40.00'), fill: kgLb('18.144', '40.00'),
       total: kgLb('19', '41.89'), pcHidden: true
     }],
-  ['Exact LB equivalent of 1,000 KG distinguishes Quick Seed conversion precision',
-    { ...kgOrder, unit: 'LB', Size: '2204.6226218487757', Ea: 1 }, {
-      net: kgLb('1,000.000', '2,204.62'), fill: kgLb('1,000.000', '2,204.62'),
-      total: kgLb('1,000', '2,204.62'), pcHidden: true
+  ['Operational LB factor gives exactly 1,000 KG',
+    { ...kgOrder, unit: 'LB', Size: '2204.6', Ea: 1 }, {
+      net: kgLb('1,000.000', '2,204.60'), fill: kgLb('1,000.000', '2,204.60'),
+      total: kgLb('1,000', '2,204.60'), pcHidden: true
     }],
   ['0.1 MS matches 100 KS with the same PC and quantity',
     { ...standard, unit: 'MS', Size: '.1' }, {
-      net: kgLb('18.144', '40.00'), fill: kgLb('18.508', '40.80'), total: kgLb('1,838', '4,052.10')
+      net: kgLb('18.144', '40.00'), fill: kgLb('18.509', '40.80'), total: kgLb('1,838', '4,052.05')
     }],
   ['Decimal weight with custom overpack and combined sample mass',
     { ...kgOrder, Size: '12.5', Ea: 3, Over: '1.25', Chem: '1.2', Samples: '2.75', Tare: '.125', Available: 41 }, {
@@ -183,8 +188,8 @@ const approved = [
       total: kgLb('26', '57.32'), pcHidden: true, chemHidden: true, tareHidden: true,
       fillHidden: true, grossHidden: true, packFillHidden: true, orderError: null,
       pack: pack(3, 2, '+1', extra, '4.700', '30.300', '30.300'),
-      guideTitles: ['1. Calculate Net Seed per Bag', '2. Add Overpack per Bag',
-        '3. Calculate Total Net Seed and Overpack', '4. Calculate Total Seed Required']
+      guideTitles: ['Calculate seed weight per pack', 'Calculate the order weight',
+        'Add extra seed (overpack)', 'Add samples', 'Round up the total weight']
     }],
   ['Packing Only with untreated material and pre-chemical available seed',
     { ...kgOrder, operation: 'pack', Over: 1, Samples: 5, Available: '25.25' }, {
@@ -197,21 +202,21 @@ const approved = [
       packError: null, packRounding: 'Round down = 2 EA'
     }],
   ['Pack All exact quantity with a remainder and treated fill', { ...standard, Available: 1838 }, {
-    pack: pack(100, 100, 0, exact, '0.487', '1,832.513', '1,850.838'), packError: null
+    pack: pack(100, 100, 0, exact, '0.468', '1,832.532', '1,850.857'), packError: null
   }],
   ['Pack All shortfall', { ...standard, Available: 1800 }, {
-    pack: pack(97, 100, -3, short, '17.462', '1,777.538', '1,795.313')
+    pack: pack(97, 100, -3, short, '17.444', '1,777.556', '1,795.332')
   }],
   ['Pack All surplus', { ...standard, Available: 1900 }, {
-    pack: pack(103, 100, '+3', extra, '7.511', '1,887.489', '1,906.363')
+    pack: pack(103, 100, '+3', extra, '7.492', '1,887.508', '1,906.383')
   }],
   ['Pack All surplus with zero chemical and unchanged seed use',
     { ...standard, Chem: 0, Available: 1900 }, {
-      pack: pack(103, 100, '+3', extra, '7.511', '1,887.489', '1,887.489')
+      pack: pack(103, 100, '+3', extra, '7.492', '1,887.508', '1,887.508')
     }],
   ['Pack All near threshold uses unrounded weight per bag',
     { ...standard, Available: '1837.51' }, {
-      pack: pack(99, 100, -1, short, '18.322', '1,814.188', '1,832.330')
+      pack: pack(99, 100, -1, short, '18.303', '1,814.207', '1,832.349')
     }],
   ['Pack All below sample reserve', { ...standard, Available: 3 }, {
     pack: pack(0, 100, -100, short, '0.000', '0.000', '0.000'),
@@ -282,7 +287,7 @@ const boundary = [
   ['Genuine KG excess shares a binary Number with the exact boundary',
     { ...kgOrder, Size: '.070000000000000001', Ea: 100 }, { total: kgLb('8', '17.64') }],
   ['Genuine LB excess shares a binary Number with the exact boundary',
-    { ...kgOrder, unit: 'LB', Size: '2204.6226218487758', Ea: 1 }, { total: kgLb('1,001', '2,206.83') }],
+    { ...kgOrder, unit: 'LB', Size: '2204.6000000000001', Ea: 1 }, { total: kgLb('1,001', '2,206.80') }],
   ['Genuine KG deficit just below a whole total',
     { ...kgOrder, Size: '.069999999999999999', Ea: 100 }, { total: kgLb('7', '15.43') }],
   ['Pack All shortfall shares a binary Number with the exact boundary',
@@ -310,7 +315,7 @@ const boundary = [
       pack: pack(3, 3, 0, exact, '0.000', '0.000', '0.000')
     }],
   ['Large exact total',
-    { ...kgOrder, Size: '.07', Ea: 1000000 }, { total: kgLb('70,000', '154,323.58') }],
+    { ...kgOrder, Size: '.07', Ea: 1000000 }, { total: kgLb('70,000', '154,322.00') }],
   ['Large Pack All order with genuine shortfall',
     { ...decimalPack, Ea: 1000000, Available: '99999.999999999999' }, {
       pack: pack('999,999', '1,000,000', -1, short, '0.100', '99,999.900', '99,999.900')
@@ -320,7 +325,7 @@ const boundary = [
       total: kgLb('82', '180.78'), pack: pack(100, 100, 0, exact, '0.000', '81.000', '81.000')
     }],
   ['KS with fractional PC and exact Pack All boundary',
-    { ...kgOrder, unit: 'KS', Size: '2.2046226218487757', Pc: '62.5', Ea: 3, Available: '48' }, {
+    { ...kgOrder, unit: 'KS', Size: '2.2046', Pc: '62.5', Ea: 3, Available: '48' }, {
       pack: pack(3, 3, 0, exact, '0.000', '48.000', '48.000')
     }],
   ['Exact ceiling exceeds the safe-integer limit',
