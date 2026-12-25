@@ -17,6 +17,10 @@ For the active candidate and open verification, see [Project Memory](PROJECT_MEM
 - Line 3 opens directly to one order screen with Treating Only and Treating & Packing buttons. Each operation keeps its own draft, available fields, Production Details and results. Conditional PC precedes Order EA, regular samples stay visible, and custom samples can be expanded separately.
 - The primary Seed to Treat result precedes the packing targets. Saved Orders uses one panel with bilingual counts and an empty state. Existing records, recorded rates, operation-specific IDs, Pack All, and calculation disclosures retain their behavior. [Project Memory](PROJECT_MEMORY.md#build-64-phase-3-line-3-candidate)
 
+## Build 64 Phase 4 candidate — Line 4
+
+- Reused the approved Line 3 operation and order layout for Line 4, retaining USC-specific rates, drafts, calculations, saved records and production features.
+
 ## v2.5 TEST Build 63 — Calculation disclosures
 
 - Kept Calculation Breakdown and How Was This Calculated? visible on Line 1, Line 3, Line 4 and Leg. Both show bilingual instructions until inputs are valid and use the current result after recovery or reopening a saved order.

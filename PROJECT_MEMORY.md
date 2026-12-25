@@ -148,6 +148,11 @@ The centralized [UI design standard](DESIGN_SYSTEM.md) is mandatory for all rema
 - Local verification passed 282 calculation scenarios, including all 16 corrected-result cases, 34 timing checks, the Line 3 browser matrix and saved-order lifecycle, and all 28 disclosure lifecycle cases. The browser matrix covered both operations in English and Spanish, both themes and all seven accents, from 320 px mobile to desktop. Reviewed both Spanish Dark/Blue mobile captures.
 - The user approved Line 3 Phase 3 for a separate local commit. The release marker remains Build 63. Deployment and native iPhone verification remain pending.
 
+### Build 64 Phase 4 Line 4 candidate
+
+- Line 4 uses the approved Line 3 operation selection, input sequence, samples, primary-result placement and unified Saved Orders panel. Its independent operation drafts, custom overpack, historical rates, Production Details, Pack All and calculation disclosures retain their existing paths.
+- Local calculation regressions passed, including 201 production-line and 52 Quick Seed scenarios and 34 timing checks. Line 4 browser checks covered independent drafts, invalid packing inputs, custom and historical rates, saved orders and offline restoration. The user approved Phase 4 and authorized a separate local commit. The Build 63 release marker remains unchanged. Native iPhone verification and deployment remain pending.
+
 ### Pending verification
 
 Phase 2.1 added the existing Line 1 regression script and syntax checks for `brain.js` and `sw.js` to the Node.js 22 CI job. All six commands passed locally on Build 51, including 29 reported regression scenarios. PR #13 merged at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`, and the post-merge push run completed successfully. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)
