@@ -12,6 +12,11 @@ For the active candidate and open verification, see [Project Memory](PROJECT_MEM
 - Line 1 uses one Saved Orders panel matching Quick Seed’s heading, count, label, device notice, and empty/list presentation. Save, open, duplicate confirmation, delete, and existing records use the original Line 1 paths.
 - Line 1 keeps its approved input sequence and editable rates and samples. Pack unit and seed type groups have bilingual names, and the Breakdown includes PC only when the pack or custom samples require it. [Project Memory](PROJECT_MEMORY.md#build-64-phase-2-line-1-candidate)
 
+## Build 64 Phase 3 candidate — Line 3
+
+- Line 3 opens directly to one order screen with Treating Only and Treating & Packing buttons. Each operation keeps its own draft, available fields, Production Details and results. Conditional PC precedes Order EA, regular samples stay visible, and custom samples can be expanded separately.
+- The primary Seed to Treat result precedes the packing targets. Saved Orders uses one panel with bilingual counts and an empty state. Existing records, recorded rates, operation-specific IDs, Pack All, and calculation disclosures retain their behavior. [Project Memory](PROJECT_MEMORY.md#build-64-phase-3-line-3-candidate)
+
 ## v2.5 TEST Build 63 — Calculation disclosures
 
 - Kept Calculation Breakdown and How Was This Calculated? visible on Line 1, Line 3, Line 4 and Leg. Both show bilingual instructions until inputs are valid and use the current result after recovery or reopening a saved order.

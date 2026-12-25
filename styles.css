@@ -1239,3 +1239,33 @@ html:has(#quickNotes[open]){overflow:hidden}
  border-color:#b91c1c;
  color:white;
 }
+
+/* Line 3 uses the Quick Seed mode and saved-order controls on the order screen. */
+#calc.line3Layout .qsOperation .qsUnitTitle{color:var(--accent-ink);text-align:center;font-weight:750}
+#calc.line3Layout .qsOperationButtons{grid-template-columns:repeat(2,minmax(0,1fr))}
+#calc.line3Layout .qsOperationButtons button{background:var(--panel);color:var(--fg)}
+#calc.line3Layout .qsOperationButtons button.qsOperationActive{background:#f8fafc;color:#152033}
+#calc.line3Layout :is(#rates,#extraPanel){grid-column:1/-1}
+#calc.line3Layout #rates{margin:0}
+#calc.line3Layout #extraPanel{margin:0;padding:9px;border-color:var(--accent-edge);background:color-mix(in srgb,var(--accent),black 12%)}
+#calc.line3Layout #extraPanel .extra{justify-content:flex-start}
+#calc.line3Layout #regular{margin-bottom:10px}
+#calc.line3Layout #samplesBody{margin-top:10px}
+#calc.line3Layout .qsSavedHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#calc.line3Layout .qsSavedHead h2{margin:0}
+#calc.line3Layout #savedCount{font-size:.8rem;color:var(--accent-ink);border:1px solid var(--accent-edge);border-radius:8px;padding:4px 8px;white-space:nowrap}
+#calc.line3Layout .line3SaveLabel{display:block;margin-bottom:5px}
+#calc.line3Layout .qsSaveRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#calc.line3Layout .qsSaveRow input{margin:0}
+#calc.line3Layout .qsSaveRow button{white-space:nowrap}
+#calc.line3Layout #savedList{background:var(--panel);color:var(--fg);border:1px solid var(--edge);border-radius:12px;padding:4px 10px}
+#calc.line3Layout #savedList :is(.qsExamples,summary,.muted){color:var(--fg)}
+#calc.line3Layout #savedList>.qsExamples{padding:6px}
+#calc.line3Layout #savedList .qsSavedItem{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--edge)}
+#calc.line3Layout #savedList .qsSavedItem:first-child{border-top:0}
+#calc.line3Layout #savedList .savedHead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#calc.line3Layout #savedList .qsSavedInfo{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+#calc.line3Layout #savedList .qsSavedInfo small{color:var(--fg);opacity:.8;font-size:.78rem}
+#calc.line3Layout #savedList .qsSavedActions{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:5px}
+#calc.line3Layout #savedList .qsSavedActions button{min-height:44px}
+#calc.line3Layout #savedList .qsDeleteOrder{background:#991b1b;color:white;border-color:#f87171}

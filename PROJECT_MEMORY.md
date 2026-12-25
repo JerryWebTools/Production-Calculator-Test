@@ -141,6 +141,13 @@ The centralized [UI design standard](DESIGN_SYSTEM.md) is mandatory for all rema
 - Phase 2 is local and awaiting approval. The release marker stays at Build 63. Other calculators, TEST hosting and PRODUCTION are outside this candidate.
 - The user approved Line 1 Phase 2 and authorized a separate local commit. Work stops at this checkpoint. The release marker remains Build 63.
 
+### Build 64 Phase 3 Line 3 candidate
+
+- The user authorized Line 3 standardization from the approved Phase 2 checkpoint `8e63a6b806503c990551c16d1189ddd972b35bf6`. One order screen uses the Quick Seed operation buttons. The existing operation-specific drafts, rates, crop and seed selection, Extra EA, tare, Production Details and Pack All behavior are preserved. Conditional PC is before Order EA. Regular Sample remains visible, with its existing presets. Custom Samples retains each available unit and uses the approved row and calculated weight controls.
+- Seed to Treat precedes the packing-only weight cards. Saved Orders uses one bilingual panel with the order count and empty state. Historical records, recorded rates, duplicate handling per operation, replacement and deletion confirmations, offline persistence and cross-operation reopening use the original Line 3 save paths. The Build 63 disclosures retain their fresh, invalid, reset, and valid behavior. Formulas, precision, defaults, and record formats are preserved.
+- Local verification passed 282 calculation scenarios, including all 16 corrected-result cases, 34 timing checks, the Line 3 browser matrix and saved-order lifecycle, and all 28 disclosure lifecycle cases. The browser matrix covered both operations in English and Spanish, both themes and all seven accents, from 320 px mobile to desktop. Reviewed both Spanish Dark/Blue mobile captures.
+- The user approved Line 3 Phase 3 for a separate local commit. The release marker remains Build 63. Deployment and native iPhone verification remain pending.
+
 ### Pending verification
 
 Phase 2.1 added the existing Line 1 regression script and syntax checks for `brain.js` and `sw.js` to the Node.js 22 CI job. All six commands passed locally on Build 51, including 29 reported regression scenarios. PR #13 merged at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`, and the post-merge push run completed successfully. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)
