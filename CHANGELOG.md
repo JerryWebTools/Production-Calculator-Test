@@ -29,6 +29,10 @@ For the active candidate and open verification, see [Project Memory](PROJECT_MEM
 
 - Localized the converter toggle's active and inactive labels in Spanish.
 
+## Build 64 Phase 7 candidate — PO Weight Calculator
+
+- Localized box input, output and removal accessibility labels in Spanish.
+
 ## v2.5 TEST Build 63 — Calculation disclosures
 
 - Kept Calculation Breakdown and How Was This Calculated? visible on Line 1, Line 3, Line 4 and Leg. Both show bilingual instructions until inputs are valid and use the current result after recovery or reopening a saved order.

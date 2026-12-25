@@ -162,6 +162,10 @@ The centralized [UI design standard](DESIGN_SYSTEM.md) is mandatory for all rema
 
 - Restored the existing Spanish terms “Conversor activado” and “Conversor desactivado” for the converter toggle. Local Chromium checked both states at 390 px in Spanish Dark/Blue and found no horizontal page overflow. The user approved Phase 6 for a separate local commit. Native iPhone verification remains pending.
 
+### Build 64 Phase 7 PO Weight candidate
+
+- Localized the accessible labels for box gross, tare, net, removal and Add Box in Spanish. Chromium checked both languages, a representative allocation and the mobile screenshot at 390 px in Spanish Dark/Blue. The user approved Phase 7 for a separate local commit. A dedicated PO Weight regression suite remains pending for final Build 64 validation.
+
 ### Pending verification
 
 Phase 2.1 added the existing Line 1 regression script and syntax checks for `brain.js` and `sw.js` to the Node.js 22 CI job. All six commands passed locally on Build 51, including 29 reported regression scenarios. PR #13 merged at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`, and the post-merge push run completed successfully. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)
