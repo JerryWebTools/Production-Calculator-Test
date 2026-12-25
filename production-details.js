@@ -190,7 +190,7 @@
     prep:['Prep Time','Tiempo de preparación'],
     run:['Run Time','Tiempo de producción'],
     clean:['Cleandown Time','Tiempo de limpieza'],
-    down:['Downtime','Tiempo de paro'],
+    down:['Downtime','Tiempo de línea detenida'],
     results:['Production Results','Resultados de producción'],
     total:['Total Process Time','Tiempo total del proceso'],
     breaks:['Breaks & Lunch','Descansos y comida'],
@@ -200,14 +200,14 @@
     now:['Now','Ahora'],
     edit:['Edit','Editar'],
     addRun:['Add Period','Agregar periodo'],
-    addDown:['Add Downtime Event','Agregar evento de paro'],
+    addDown:['Add Downtime Event','Agregar evento de línea detenida'],
     prepHelp:['Time spent preparing the line for production.','Tiempo dedicado a preparar la línea para la producción.'],
-    runHelp:['From production start until treating is complete, including operational downtime.','Desde el inicio de la producción hasta que termina el tratamiento, incluido el tiempo de paro.'],
-    treatHelp:['From the start of treating until all seed has been treated, including operational downtime.','Desde el inicio del tratamiento hasta que se haya tratado toda la semilla, incluido el tiempo de paro.'],
-    packingHelp:['Record the packing run, including operational downtime.','Registra el tiempo de empaque, incluidos los paros operativos.'],
-    packHelp:['From the start of production until the final bag is packed, including operational downtime.','Desde el inicio de la producción hasta que se empaca la última bolsa, incluido el tiempo de paro.'],
+    runHelp:['From production start until treating is complete, including operational downtime.','Desde el inicio de la producción hasta que termina el tratamiento, incluido el tiempo de línea detenida.'],
+    treatHelp:['From the start of treating until all seed has been treated, including operational downtime.','Desde el inicio del tratamiento hasta que se haya tratado toda la semilla, incluido el tiempo de línea detenida.'],
+    packingHelp:['Record the packing run, including operational downtime.','Registra el tiempo de empaque, incluido el tiempo de línea detenida.'],
+    packHelp:['From the start of production until the final bag is packed, including operational downtime.','Desde el inicio de la producción hasta que se empaca la última bolsa, incluido el tiempo de línea detenida.'],
     cleanHelp:['Time spent cleaning the line after production.','Tiempo dedicado a limpiar la línea después de la producción.'],
-    downHelp:['Record operational stops during production. Exclude scheduled breaks and lunch.','Registra los paros operativos durante la producción. Excluye los descansos y la comida programados.'],
+    downHelp:['Record operational stops during production. Exclude scheduled breaks and lunch.','Registra cuándo se detuvo la línea durante la producción. Excluye los descansos y la comida programados.'],
     comment:['Comments (optional)','Comentarios (opcional)'],
     dates:['Dates','Fechas'],
     startDate:['Start Date','Fecha de inicio'],
@@ -216,12 +216,12 @@
     event:['Event','Evento'],
     remove:['Remove','Eliminar'],
     cumulative:['Cumulative Run Time','Tiempo de producción acumulado'],
-    downTotal:['Total Downtime','Tiempo de paro total'],
+    downTotal:['Total Downtime','Tiempo total de línea detenida'],
     automatic:['Automatically excluded','Excluidos automáticamente'],
     adjusted:['Manually adjusted','Ajustados manualmente'],
     formula:['Calculation Formula','Fórmula de cálculo'],
     formulaLabels:['Prep + Run + Cleandown − Breaks & Lunch','Preparación + Producción + Limpieza − Descansos y comida'],
-    rounded:['Totals use unrounded times.','Los totales usan tiempos sin redondear.'],
+    rounded:['(Times rounded for display.)','(Tiempos redondeados para mostrar.)'],
     invalidTime:['Enter a valid time, for example 630 or 1430.','Ingresa una hora válida, por ejemplo, 630 o 1430.'],
     ambiguousTime:['Enter four-digit 24-hour time (0500 or 1700), or include AM or PM.','Ingresa cuatro dígitos en formato de 24 horas (0500 o 1700), o incluye AM o PM.'],
     ambiguousDate:['Choose the date for this time.','Selecciona la fecha de esta hora.'],
@@ -363,7 +363,7 @@
     const approximate = result.net !== null && rounded[0]+rounded[1]+rounded[2]-rounded[3] !== Math.round(result.net/36000);
     find('#productionRounding').hidden = !approximate;
     find('#productionFormula').textContent = result.net === null ? '—' :
-      `${hours(prep)} + ${hours(result.runTotal)} + ${hours(clean)} − ${hours(result.manual)} ${approximate?'≈':'='} ${hoursLabel(result.net)}`;
+      `${hours(prep)} + ${hours(result.runTotal)} + ${hours(clean)} − ${hours(result.manual)} = ${hoursLabel(result.net)}`;
     return result;
   }
 

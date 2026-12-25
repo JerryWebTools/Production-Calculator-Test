@@ -24,6 +24,7 @@ const calculator = new vm.Script([
   between('function load(r)', 'function settingsFor('),
   between('function qsFormatRemainingKg(', '// Pack All works'),
   between('function changeTareUnit(', 'function updateRegular('),
+  between('function renderOperationalGuide(', 'function renderPackAll('),
   between('function packFormula(', "$('quickHome').onclick"),
   between("// Navigation\n", '// TEST release notes:'),
   between("$('availableKg').addEventListener('input'", "$('settingsBtn').onclick=openPrefs;"),

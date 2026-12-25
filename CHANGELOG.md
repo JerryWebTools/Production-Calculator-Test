@@ -2,6 +2,13 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## v2.5 TEST Build 65 — C01–C06
+
+- Standardized the operational KG/LB factor to 2.2046 and preserved the SAP formulas.
+- Aligned calculation guides and Pack All, made the Quick Seed explanations operation-specific, and added step-by-step custom sample conversions to Lines 1, 3, 4 and Leg.
+- Aligned order inputs, sample controls and results. Updated the Spanish downtime wording to “Tiempo de línea detenida”.
+- Local TEST candidate. Native iPhone validation and deployment are pending.
+
 ## Build 64 Phase 1 candidate — Quick Seed Calculator
 
 - The user approved the local visual review on the Build 63 baseline. Treating Only hides chemical, tare and packing-only results and ignores stored chemical or tare. Weight-unit orders ignore stored PC. Returning to an applicable operation or unit restores the entered values.

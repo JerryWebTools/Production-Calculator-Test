@@ -2,6 +2,10 @@
 
 ## Current decision and verification status
 
+**Build 65 is the local TEST candidate.** C01–C06 are approved and closed for the reviewed scope. Deployment approval and native iPhone validation are pending. The published TEST baseline is Build 64 from PR #26. [Build 65 checkpoint](#build-65-test-release-candidate--c01c06-closed)
+
+The following release records are historical.
+
 GitHub Pages reports **v2.5 TEST Build 62** deployed from TEST main at `d98520653b72b52ad8f2f9f57cc2ca5091956dbc`. Required CI passed before and after merge. The deployment artifact matched the approved runtime, and its Build 62 metadata, offline cache and bilingual What’s New were verified. [TEST](https://jerrywebtools.github.io/Production-Calculator-Test/) · [Build 62 checkpoint](#build-62-leg-candidate)
 
 The preceding **v2.5 TEST Build 61** deployed from TEST main at `307d95110c22c7662b1cf203cf2623313cbb0bd8`. Pre-merge CI, post-merge CI and the Pages deployment passed. The published artifact matched the approved runtime and contains Build 61 metadata and English and Spanish What’s New. Native iPhone verification remains pending. [TEST](https://jerrywebtools.github.io/Production-Calculator-Test/) · [Build 61 checkpoint](#build-61-line-4-candidate)
@@ -180,6 +184,51 @@ The centralized [UI design standard](DESIGN_SYSTEM.md) is mandatory for all rema
 
 - Release metadata, cache version and bilingual What’s New prepared locally for the seven approved standardization phases. Build 64 has not been committed or deployed; TEST remains Build 63 pending deployment approval.
 - Build 63 to 64 upgrade smoke checks passed in English and Spanish, including cache replacement, saved data and offline reopening. The earlier Spanish offline timeout did not recur; its cause remains unconfirmed and is an observation for native iPhone testing.
+
+### Build 64 follow-up · Consistency corrections after native review was suspended
+
+- C01 applies the operational factor of 2.2046 LB/KG to Quick Seed and the production calculators in scope. Keep the existing exact arithmetic and rounding rules. SAP formulas and the standalone Quick Calculator converter retain their own behavior.
+- C02, C03 and C06 use Line 1's numbered guide for Quick Seed, Line 1, Line 3, Line 4 and Leg. Equivalent operations use the same step order and labels. Treat Only omits packing weights, and Leg uses its selected seed condition for Pack All. The production breakdown shares its section order and Pack All uses the reference card layout where applicable. Primary results show KG first and LB below. C05 uses “Tiempo de línea detenida” in Spanish and “Downtime” in English. C04, the detailed unit conversion for custom samples, remains pending explicit approval.
+- The previous browser check exercised lifecycle states within each calculator. It did not compare equivalent steps, presentation or outputs across calculators. The new comparative Chromium check provides that coverage and is wired into the local CI workflow definition. Passed 20 comparisons in Spanish mobile Dark/Blue and English desktop Light/Yellow, 28 disclosure lifecycle cases, Quick Seed operation and unit coverage, Saved Orders checks, 201 production-line calculation cases including all 16 corrected results, 52 Quick Seed calculation cases, and 34 timing cases. Manual iPhone validation remains suspended, and the earlier Spanish offline timeout remains an observation with unconfirmed cause.
+- Changes are local and await review. TEST continues on the published Build 64.
+
+### Build 64 follow-up · Input, Pack All and Results review (previous candidate)
+
+- C01 remains verified with 2.2046 LB/KG in the standardization scope. C03 remains verified for Quick Seed's three modes, and C05 retains “Tiempo de línea detenida” in Spanish and “Downtime” in English. C04 remains pending explicit approval. The user accepted the guide structure and displayed arithmetic. That acceptance did not close C02 and C06 for the other panels.
+- C02 is implemented locally and awaiting visual acceptance for Pack All. The shared title, styled availability field, complete bag count, order comparison, remaining inventory, material used and sample reserve appear in the same order. Quick Seed shows an additional total fill weight in packing modes because its inventory is measured before chemical. Leg uses inventory in its selected condition. Lines 3 and 4 show Pack All only for treatment and packing.
+- C06 is implemented locally and awaiting visual acceptance for the reviewed inputs and results. Pack size and unit controls align, and PC precedes and sits beside EA when a count is needed. Quick Seed keeps a single combined sample input and no seed type field. Line 1 keeps its seed type buttons and direct regular sample value. Lines 3, 4 and Leg keep their seed type selectors, regular sample presets and itemized additional samples. Line 3 uses its configured overpack rate. Line 4 and Leg keep their existing per-order override. Crop, condition, extra EA and tare continue to depend on the production operation.
+- Results use the same primary term for material going to treatment and a distinct term for material required for packing only. Packing cards share net seed, fill target and gross terminology and layout. The pre-existing treatment-only reference cards in Quick Seed and Line 1 remain distinct from Line 3 and Line 4, which show the per-pack detail in the breakdown. No approved calculation formula changed. The targeted Chromium review passed 20 cases across Spanish Dark/Blue at 390 px and English Light/Yellow at 320 px. It verified input visibility, PC/EA and pack-unit alignment, the sample reserve, Pack All results and the primary result labels. The 52 Quick Seed calculation cases also passed after the reserve card was added. TEST remains on the published Build 64 and native validation remains suspended.
+
+### Build 64 follow-up · C06 order panel corrections
+
+- The user did not approve C06 after the previous panel review. This local candidate now uses seed type buttons and integrates the number field for regular samples and the additional-sample editor into Order Details on Lines 3 and 4 and Leg. The editor follows Line 1 with one initial row, Add Sample, Done, removal, and the regular, additional and total sample breakdown. Common labels, examples and input alignment use the reference design. The separate sample panel and its duplicate summary are gone.
+- The seed type options for Lines 3 and 4 and Leg remain Commercial and Basic / Parent. Line 1 retains its additional Peas / Beans seed type, while Quick Seed retains one combined sample field. Regular samples still default to 5 KG for Commercial and 1.5 KG for Basic / Parent. An empty field uses that default, an explicit zero is retained, and drafts and saved orders use their existing regular-sample keys. Legacy Auto, None and numeric preset records still open. Standalone retains its existing sample control.
+- Line 3 shows its configured overpack as read-only. Line 4 and Leg keep the approved editable override and default or custom status. The separate rate line now shows applicable chemical weight and rate provenance, with no duplicate overpack value. Crop and tare apply during packing, Extra EA applies only when treating and packing on Lines 3 and 4, and Leg retains its treated and untreated conditions. Existing sample units, formulas, precision and rounding are preserved.
+- Visible calculation formulas replace the approximation symbol with the approved localized parenthetical note when displayed values are rounded. Pack All retains the explicit below-boundary explanation and exact full-bag count. C02's guide structure and arithmetic were accepted previously. C04, detailed sample unit conversions, remains pending explicit approval.
+- Chromium passed 14 targeted order flows at 390 px in Spanish Dark/Blue and 320 px in English Light/Yellow. Checks covered seed defaults, sample validation and totals, add/Done behavior, exact sample overrides after draft reload and saved-order reopening, legacy None, conditional fields and displayed results. The Line 3, Line 4 and Leg lifecycle suites passed. Related arithmetic checks passed for 201 production cases including 16 corrected results, 52 Quick Seed cases, the Line 1 samples, Pack All and overpack checks, and 34 timing cases. C06 awaits visual approval. TEST remains on the published Build 64.
+
+### Build 64 follow-up · C04 detailed sample conversions
+
+- The user approved C01, C02, C03, C05 and C06 for the reviewed scope and authorized C04 implementation. C04 now explains additional-sample conversions in the existing “How Was This Calculated?” guide for Line 1, Line 3, Line 4 and Leg. KS/MS expands to seeds per sample, then total seeds, LB via PC and KG via 2.2046. LB shows quantity then conversion to KG, KG shows quantity, and existing gram inputs show division by 1,000.
+- Each group shows its weight. Multiple groups reconcile to the additional-sample subtotal, then to the total with the regular sample. Without additional samples the breakdown shows only the regular sample. Rounded display values use the localized parenthetical note. Quick Seed retains its single sample weight and simplified guide. Calculation rules, numeric results and order inputs retain their approved behavior.
+- Targeted Chromium passed eight profiles at 390 px across the four calculators in English and Spanish. Each checks the regular-only case and equivalent KS, MS, LB and KG groups, PC visibility for count-based samples, reconciliation against independent decimal expectations, and the unchanged whole-KG order result. Spanish comparative capture recorded. C04 is implemented locally for review. TEST remains on Build 64.
+
+### Build 65 TEST release candidate · C01–C06 closed
+
+The user approved all six corrections, including the comparative review of C04 in Line 1, Line 3, Line 4 and Leg.
+
+| Correction | Approved and closed scope |
+| --- | --- |
+| C01 | Operational KG/LB conversion uses 2.2046. SAP formulas retain their existing methods. |
+| C02 | Shared guide and Pack All presentation, bilingual terminology and parenthetical rounding notes. |
+| C03 | Quick Seed explanations follow the selected operation. |
+| C04 | Bilingual, step-by-step additional-sample conversions and totals in Lines 1, 3, 4 and Leg. |
+| C05 | Spanish downtime terminology uses “Tiempo de línea detenida”. English retains “Downtime”. |
+| C06 | Approved alignment of order fields, sample controls and result hierarchy, with individual operating rules preserved. |
+
+The final local integration pass succeeded: six JavaScript syntax checks and release-marker consistency, 282 calculation cases including the 16 corrected results, 12 supplemental Pack All and overpack checks, 34 timing cases, 28 disclosure lifecycle profiles, 20 calculator comparisons, seven Saved Orders profiles, the three production lifecycles, and 10 PO Weight cases. The local Build 64 → 65 upgrade passed in English and Spanish. Chromium verified the bilingual release notes, removal of the Build 64 cache, installation of `production-calculator-v25-test-build-65-corrections-v1`, preserved orders, drafts, preferences, settings and notes, and offline reopening with saved-order retrieval on all four production calculators.
+
+Native iPhone validation is pending, including the previously observed Spanish offline timeout, whose cause remains unconfirmed. TEST continues on Build 64 from `01f8ae96a3af00ed10b5d5e1b642ace669b9d7db`. Build 65 is prepared locally and awaits deployment approval.
 
 ### Pending verification
 

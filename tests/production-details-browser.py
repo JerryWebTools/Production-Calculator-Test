@@ -1,4 +1,4 @@
-"""Exercise Build 64 on loopback with Playwright and Chromium."""
+"""Exercise Build 65 on loopback with Playwright and Chromium."""
 import argparse
 import json
 import io
@@ -18,8 +18,9 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-64-standardization-v1"
+BASE = "production-calculator-v25-test-build-65-corrections-v1"
 UPGRADE_BASELINES = (
+    (64, "01f8ae96a3af00ed10b5d5e1b642ace669b9d7db", "production-calculator-v25-test-build-64-standardization-v1"),
     (63, "7f40c99261dfb97ded8fbb0a5ce47f57f73d8381", "production-calculator-v25-test-build-63-disclosures-v1"),
     (61, "307d95110c22c7662b1cf203cf2623313cbb0bd8", "production-calculator-v25-test-build-61-line4-v1"),
     (62, "d98520653b72b52ad8f2f9f57cc2ca5091956dbc", "production-calculator-v25-test-build-62-leg-v1"),
@@ -60,7 +61,7 @@ def start(page, url):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
-        expect(select(page, "whatsNewTitle")).to_contain_text("Build 64")
+        expect(select(page, "whatsNewTitle")).to_contain_text("Build 65")
         release.click()
 
 
@@ -915,8 +916,8 @@ def verify_production_layout(browser, url, out, line):
                         assert not panel.evaluate("el=>el.open")
                         assert panel.evaluate("el=>el.nextElementSibling.id==='packAll'")
                         select(page,"samplesToggle").click()
-                        select(page,"addSample").click()
                         row=page.locator("#sampleRows .sample-row")
+                        expect(row).to_have_count(1)
                         row.locator(".sampleUnit").select_option("G")
                         row.locator(".sampleWeight").fill("100")
                         expect(row.locator(".l1RowTotal strong")).to_have_text("0.100 KG")
@@ -924,7 +925,7 @@ def verify_production_layout(browser, url, out, line):
                         expect(select(page,"addSample")).to_contain_text("Agregar muestra" if es else "Add Sample")
                         row.locator(".removeSample").click()
                         if operation=="pack":
-                            expect(select(page,"bagHeading")).to_have_text("Peso base de semilla / EA" if es else "Base Seed Weight / EA")
+                            expect(select(page,"bagHeading")).to_have_text("Semilla neta / EA" if es else "Net Seed / EA")
                             expect(select(page,"fillKg")).to_have_text("10.201 KG" if line=="3" else "10.100 KG")
                             expect(select(page,"secondKg")).to_have_text("10.451 KG" if line=="3" else "10.350 KG")
                             expect(select(page,"packAllOutput")).to_contain_text("0.700 KG")
@@ -1002,7 +1003,7 @@ def verify_line3_lifecycle(browser,url):
         expect(select(page,"quickSeed")).to_be_hidden()
         expect(page.locator("#calc .qsSavedPanel")).to_contain_text("0 orders")
         expect(select(page,"savedList")).to_have_text("No saved orders yet.")
-        expect(select(page,"regular")).to_be_visible()
+        expect(select(page,"productionRegular")).to_be_visible()
         expect(select(page,"sampleRows")).to_be_hidden()
         page.locator('#productionPackUnits [data-unit="KG"]').click()
         expect(select(page,"pcField")).to_be_hidden()
@@ -1082,7 +1083,7 @@ def verify_line3_lifecycle(browser,url):
         expect(select(page,"prod-down-1-start")).to_have_value("")
 
         page.locator('[data-mode="treat"]').click()
-        expect(select(page,"rates")).to_contain_text("Overpack: 1%")
+        expect(select(page,"productionOverpack")).to_have_value("1")
         expect(select(page,"prod-run-0-start")).to_have_value("6:00 AM")
         expect(select(page,"totalKg")).to_have_text("26 KG")
         select(page,"productionReset").click()
@@ -1160,7 +1161,7 @@ def verify_line3_lifecycle(browser,url):
         expect(select(page,"productionDetails")).to_be_visible()
         expect(select(page,"productionReset")).to_be_visible()
         enter_production_order(page,"pack")
-        expect(select(page,"bagHeading")).to_have_text("Peso base de semilla / EA")
+        expect(select(page,"bagHeading")).to_have_text("Semilla neta / EA")
         print("PASS Line 3 drafts, historical and legacy rates, isolated settings and layouts, timing, confirmations, offline and note contrast",flush=True)
 
 
@@ -1339,7 +1340,7 @@ def verify_leg_layout(browser, url, out):
                         page.evaluate("document.activeElement.blur();scrollTo(0,0)")
                         page.screenshot(path=out/"leg-treated-es-dark-blue.png",full_page=True,animations="disabled")
                     get("samplesToggle").click()
-                    get("addSample").click()
+                    expect(page.locator("#sampleRows .sample-row")).to_have_count(1)
                     page.locator(".sampleUnit").select_option("G")
                     page.locator(".sampleWeight").fill("250")
                     weight=page.locator(".l1RowTotal strong")
@@ -1568,10 +1569,10 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 with page.expect_navigation(wait_until="load"):
                     select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 64" if lang=="es" else "What's New · TEST Build 64"
+                    "Novedades · TEST Build 65" if lang=="es" else "What's New · TEST Build 65"
                 )
                 expect(select(page,"whatsNewItems")).to_contain_text(
-                    "Quick Seed" if lang=="es" else "Quick Seed"
+                    "conversión de muestras adicionales" if lang=="es" else "custom sample conversions"
                 )
                 select(page,"whatsNewClose").click()
                 page.wait_for_function("async ([old,key])=>navigator.serviceWorker.controller && (await caches.has(key)) && !(await caches.has(old))",
@@ -1624,7 +1625,7 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 expect(select(page,"condition")).to_have_value("treated")
                 expect(select(page,"prod-run-0-start")).to_have_value("")
                 assert storage()==previous
-                print(f"PASS Build {source_build} to 64 upgrade, storage and offline reopen ({lang})",flush=True)
+                print(f"PASS Build {source_build} to 65 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
             state["offline"] = False
@@ -1634,9 +1635,9 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
 def verify_calculation_disclosures(browser, url):
     flows = (
         ("1", "treat", 5),
-        ("3", "treat", 6), ("3", "pack", 8),
-        ("4", "treat", 6), ("4", "pack", 8),
-        ("leg", "treated", 7), ("leg", "untreated", 7),
+        ("3", "treat", 5), ("3", "pack", 7),
+        ("4", "treat", 5), ("4", "pack", 7),
+        ("leg", "treated", 7), ("leg", "untreated", 6),
     )
     profiles = (
         (390, 844, "en", "dark", "blue"),
@@ -1722,7 +1723,11 @@ def exercise_calculation_disclosures(page, url, line, operation, steps, notice, 
         expect(breakdown).to_contain_text(total.inner_text())
         expect(guide.locator(".guideStep")).to_have_count(steps)
         expect(guide.locator(".guideStep").first).to_be_visible()
-        expect(guide).to_contain_text("10 KG × 2 EA")
+        expect(guide.locator(".guideInput .guideRow").filter(
+            has_text="Tamaño de empaque" if es else "Pack size").locator("strong")).to_have_text("10 KG")
+        expect(guide.locator(".guideInput .guideRow").filter(
+            has_text="Cantidad de la orden" if es else "Order quantity").locator("strong")).to_have_text("2 EA")
+        expect(guide.locator(".guideFinal")).to_contain_text(total.inner_text())
         if line == "leg":
             condition = {
                 ("treated", False): "Treated", ("untreated", False): "Untreated",
@@ -1876,7 +1881,7 @@ def verify_quick_seed_modes(browser, url, screenshots):
                                     full_page=True, animations="disabled")
                 if mode == "treat":
                     get("qsGuideDetails").locator("summary").click()
-                    expect(get("qsGuide").locator(".guideStep")).to_have_count(4)
+                    expect(get("qsGuide").locator(".guideStep")).to_have_count(5)
                     expect(get("qsGuide").locator(".guideStep").last).to_contain_text("26 KG")
                     get("qsGuideDetails").locator("summary").click()
 
@@ -2011,8 +2016,12 @@ if __name__ == "__main__":
                         help="Chromium executable (defaults to system Chromium or Playwright Chromium)")
     parser.add_argument("--screenshots", type=Path)
     parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting","line3","line3-lifecycle","line4","line4-lifecycle","leg","leg-lifecycle","disclosures","quick-seed","po-weight"))
+    parser.add_argument("--upgrade-from", type=int, choices=[item[0] for item in UPGRADE_BASELINES],
+                        help="Run just one source build with --only upgrade")
     parser.add_argument("--webkit",action="store_true",help="Run the checklist regression on Playwright WebKit")
     args = parser.parse_args()
+    if args.upgrade_from is not None and args.only != "upgrade":
+        parser.error("--upgrade-from requires --only upgrade")
     if args.webkit and args.only not in (None,"checklist","formatting"):
         parser.error("--webkit supports --only checklist or formatting")
     if args.webkit and args.only is None:
@@ -2049,7 +2058,8 @@ if __name__ == "__main__":
                             smart_and_rich(browser,url,args.screenshots)
                         if args.only in (None,"upgrade"):
                             for baseline in UPGRADE_BASELINES:
-                                verify_upgrade(browser, url, state, temp, *baseline)
+                                if args.upgrade_from in (None, baseline[0]):
+                                    verify_upgrade(browser, url, state, temp, *baseline)
                         if args.only in (None,"line3"):
                             verify_production_layout(browser,url,args.screenshots,"3")
                         if args.only in (None,"line3","line3-lifecycle"):

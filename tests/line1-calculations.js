@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const s=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
 const extract=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+1));
-const code=extract('const hasOperationDrafts=','const CROPS=')+extract('function renderLine1OverpackStatus(','function syncLine1(')+extract('function unitKg(','function sampleRows(')+extract('function calculate(){','function renderCalculationGuide()')+extract('function qsFormatRemainingKg(','// Pack All works')+extract('function packFormula(',"$('quickHome').onclick");
+const code=extract('const productionText=','function saveLineDraft(')+extract('const hasOperationDrafts=','const CROPS=')+extract('function renderLine1OverpackStatus(','function syncLine1(')+extract('function unitKg(','function sampleRows(')+extract('function calculate(){','function renderCalculationGuide()')+extract('function qsFormatRemainingKg(','// Pack All works')+extract('function packFormula(',"$('quickHome').onclick");
 function run(fields={},rows=[],lang='en'){
  const els=new Map();const $=id=>{if(!els.has(id))els.set(id,{value:'',hidden:false,textContent:'',innerHTML:'',classList:{toggle(){},remove(){}},replaceChildren(){}});return els.get(id)};
  const defaults={packSize:100,ea:100,pc:2500,packUnit:'KS',seedType:'commercial',crop:'corn',condition:'treated',l1OverMode:'custom',l1OverCustom:1,l1Regular:5,regular:'auto',tare:0,tareUnit:'KG',availableKg:''};for(const [k,v] of Object.entries({...defaults,...fields}))$(k).value=String(v);$('extraPanel').hidden=true;
@@ -31,7 +31,7 @@ assert.match(below, /0\.29999999999 KG ÷ 0\.100 KG<\/div><div>Menos de 3 EA<\/d
 assert.match(below, /Semilla restante<\/span><strong>0\.100 KG/);
 const exact = run({ ...boundaryFields, availableKg: '.4' }).$('packAllOutput').innerHTML;
 assert.match(exact, /0\.400 KG − 0\.100 KG Samples = 0\.300 KG/);
-assert.match(exact, /0\.300 KG ÷ 0\.100 KG\/EA ≈ 3\.00 EA<\/div><div>Round down = 3 EA/);
+assert.match(exact, /0\.300 KG ÷ 0\.100 KG\/EA = 3\.00 EA<\/div><div>Round down = 3 EA/);
 console.log('PASS: 2 Line 1 Pack All explanation checks');
 
 const overpackMessages = [
