@@ -65,7 +65,7 @@ const lineName=v=>v==='standalone'?'Stand-Alone':v==='leg'?'Leg':v==='bulk'?'Bul
 const l1Moves=[],l1Changes=[];
 function l1Move(el,parent){const marker=document.createComment('line1 original');el.before(marker);l1Moves.push([el,marker]);parent.append(el);}
 function layoutLine1(active){
- if(!['3','4'].includes(line))layoutLine3(false);
+ if(!['3','4','leg'].includes(line)||$('calc').dataset.layoutOwner!==line)layoutLine3(false);
  if(!hasOperationDrafts(line)&&productionDisclosureMoves.length)restoreSharedLineCopy();
  const root=$('calc');if(root.classList.contains('line1Layout')===active)return;
  if(!active){for(const [el,marker] of l1Moves.reverse())marker.replaceWith(el);l1Moves.length=0;for(const undo of l1Changes.reverse())undo();l1Changes.length=0;root.querySelectorAll('.l1Added').forEach(e=>e.remove());root.classList.remove('line1Layout');$('calcId').placeholder='Calculation ID (optional)';$('calcId').removeAttribute('aria-label');$('l1OverCustom').setAttribute('aria-label','Custom overpack percentage');$('addSample').disabled=false;$('l1Controls').hidden=true;$('availableKg').placeholder='e.g. 2850';$('pc').placeholder='4500';$('ea').placeholder='300';return;}
@@ -622,6 +622,8 @@ function layoutLine3(active){
  const calc=$('calc');
  if(calc.classList.contains('line3Layout')===active)return;
  calc.classList.toggle('line3Layout',active);
+ if(active)calc.dataset.layoutOwner=line;
+ else delete calc.dataset.layoutOwner;
  if(!active){
   for(const undo of line3LayoutUndo.reverse())undo();
   line3LayoutUndo.length=0;
@@ -642,6 +644,7 @@ function layoutLine3(active){
  };
  const order=$('productionOrderHeading').parentElement;
  const grid=order.querySelector('.grid');
+ if(line!=='leg'){
  const operations=add(order,'div','qsOperation');
  grid.before(operations);
  const operationLabel=add(operations,'div','qsUnitTitle');
@@ -659,6 +662,7 @@ function layoutLine3(active){
   });
  }
 
+ }
  const quantity=$('ea').closest('label');
  move($('pcField'),grid,quantity);
  const extra=$('extraPanel');
@@ -723,7 +727,7 @@ function syncProductionLayout(){
  for(const button of $('productionPackUnits').querySelectorAll('button')){
   button.onclick=()=>{$('packUnit').value=button.dataset.unit;calculate();};
  }
- if(['3','4'].includes(line)){
+ if(['3','4','leg'].includes(line)){
   layoutLine3(true);
   for(const button of calc.querySelectorAll('[data-mode]')){
    const selected=button.dataset.mode===mode;
@@ -765,18 +769,18 @@ function restoreSharedLineCopy(){
 function translateProductionLayout(){
  if(!hasOperationDrafts(line)||!$('calc').classList.contains('productionLayout'))return;
  const t=productionText,es=prefs.language==='es';
- if(['3','4'].includes(line)){
+ if(['3','4','leg'].includes(line)){
   for(const button of $('calc').querySelectorAll('[data-mode]')){
    button.textContent=button.dataset.mode==='treat'?t('Treating Only','Solo tratamiento'):t('Treating & Packing','Tratar y empacar');
   }
-  $('line3OperationLabel').textContent=t('Operation Mode','Modo de operación');
+  if(line!=='leg')$('line3OperationLabel').textContent=t('Operation Mode','Modo de operación');
   $('line3SavedHeading').textContent=t('Saved Orders','Órdenes guardadas');
   $('line3SaveNotice').textContent=t('Saved on this device only.','Guardadas únicamente en este dispositivo.');
   $('samplesToggle').parentElement.querySelector('strong').textContent=t('Custom Samples','Muestras adicionales');
   $('calc').querySelector('.line3SaveLabel').textContent=t('Order name or number (optional)','Nombre o número de orden (opcional)');
  }
  $('calcId').placeholder=t('Calculation ID (optional)','ID de cálculo (opcional)');
- if(['3','4'].includes(line)){
+ if(['3','4','leg'].includes(line)){
   $('calcId').placeholder=t('Calculation ID (optional)','Orden (opcional)');
   $('calcId').removeAttribute('aria-label');
  }else $('calcId').setAttribute('aria-label',t('Calculation ID','ID de cálculo'));
@@ -822,7 +826,7 @@ function translateLegInventory(){
 }
 function renderProductionSaved(records){
  const t=productionText,es=prefs.language==='es';
- const line3=['3','4'].includes(line);
+ const line3=['3','4','leg'].includes(line);
  $('saved').hidden=line3||$('calc').hidden||!records.length;
  $('saved').querySelector(':scope > p').textContent=quickT(savedDeviceNotice);
  const count=line3?(records.length===1?t('order','orden'):t('orders','órdenes')):t('Saved',records.length===1?'guardado':'guardados');
@@ -852,7 +856,7 @@ function renderProductionSaved(records){
   );
   const orderDetails=line3?fields.filter(([label])=>{
    if(label==='PC (Seeds/LB)')return r.pc!=null;
-   return r.mode==='pack'||!['Crop','Chemical Weight'].includes(label);
+   return r.line==='leg'||r.mode==='pack'||!['Crop','Chemical Weight'].includes(label);
   }):fields;
   const operation=r.line==='leg'
    ?t('Pack Only','Solo empaque')+' · '+productionLabel((r.condition||'treated')==='treated'?'Treated':'Untreated')
@@ -1988,7 +1992,7 @@ $('l1OverCustom').addEventListener('input',()=>{
  if(line==='1')$('l1OverMode').value='custom';
  calculate();
 });
-$('samplesToggle').onclick=()=>{$('samplesBody').hidden=!$('samplesBody').hidden;if(line==='1'&&!$('samplesBody').hidden&&!$('sampleRows').children.length)addSample({qty:'1',weight:'',unit:'KG'});if(['3','4'].includes(line)){translateProductionLayout();return;}$('samplesToggle').textContent=(line==='1'||hasOperationDrafts(line))?line1SampleToggleText():($('samplesBody').hidden?'Edit ▾':'Hide ▴');};$('addSample').onclick=()=>line==='1'?addSample({qty:'1',weight:'',unit:'KG'}):addSample();$('extraMinus').onclick=()=>{extraManual=true;$('extra').value=Math.max(0,Number($('extra').value)-1);calculate();};$('extraPlus').onclick=()=>{extraManual=true;$('extra').value=Number($('extra').value)+1;calculate();};$('extra').oninput=()=>{extraManual=true;calculate();};$('save').onclick=capture;$('productionReset').onclick=()=>openResetConfirmation('line3');$('reset').onclick=()=>line==='1'?confirmLineReset():hasOperationDrafts(line)?openResetConfirmation('line3'):reset();$('calcId').addEventListener('input',()=>{saveLineDraft();saveOperationDraft();});$('calc').addEventListener('beforeinput',e=>{if(line==='1'&&e.target.matches('input[type=number]')&&e.data&&/[eE+\-]/.test(e.data))e.preventDefault();});
+$('samplesToggle').onclick=()=>{$('samplesBody').hidden=!$('samplesBody').hidden;if(line==='1'&&!$('samplesBody').hidden&&!$('sampleRows').children.length)addSample({qty:'1',weight:'',unit:'KG'});if(['3','4','leg'].includes(line)){translateProductionLayout();return;}$('samplesToggle').textContent=(line==='1'||hasOperationDrafts(line))?line1SampleToggleText():($('samplesBody').hidden?'Edit ▾':'Hide ▴');};$('addSample').onclick=()=>line==='1'?addSample({qty:'1',weight:'',unit:'KG'}):addSample();$('extraMinus').onclick=()=>{extraManual=true;$('extra').value=Math.max(0,Number($('extra').value)-1);calculate();};$('extraPlus').onclick=()=>{extraManual=true;$('extra').value=Number($('extra').value)+1;calculate();};$('extra').oninput=()=>{extraManual=true;calculate();};$('save').onclick=capture;$('productionReset').onclick=()=>openResetConfirmation('line3');$('reset').onclick=()=>line==='1'?confirmLineReset():hasOperationDrafts(line)?openResetConfirmation('line3'):reset();$('calcId').addEventListener('input',()=>{saveLineDraft();saveOperationDraft();});$('calc').addEventListener('beforeinput',e=>{if(line==='1'&&e.target.matches('input[type=number]')&&e.data&&/[eE+\-]/.test(e.data))e.preventDefault();});
 ['crop','seedType','condition','packSize','packUnit','pc','regular','tare','productionOverpack'].forEach(id=>$(id).addEventListener('input',calculate));$('ea').addEventListener('input',()=>{extraManual=false;calculate();});$('tareUnit').addEventListener('change',changeTareUnit);$('tareUnit').dataset.previous='KG';home();
 // TEST release notes: each TEST build has its own seen key.
 // Increment the build and update the notes with every future TEST release.
