@@ -2,6 +2,42 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## Build 64 Phase 1 candidate — Quick Seed Calculator
+
+- The user approved the local visual review on the Build 63 baseline. Treating Only hides chemical, tare and packing-only results and ignores stored chemical or tare. Weight-unit orders ignore stored PC. Returning to an applicable operation or unit restores the entered values.
+- Restored the final total step in the Treating Only guide and aligned Quick Seed’s bilingual field names and pre-chemical results wording. Reused the existing layout, cards, navigation and manual sample entry. Formula, rounding, Pack All basis and storage behavior are preserved. [Project Memory](PROJECT_MEMORY.md#build-64-phase-1-quick-seed-candidate)
+
+## Build 64 TEST — local candidate
+
+- Standardized Quick Seed, Line 1, Line 3, Line 4, Leg, Quick Calculator and PO Weight Calculator through the seven approved phases.
+- Build 63 upgrade smoke checks passed in English and Spanish with cache replacement, saved data and offline reopening. Native iPhone verification remains pending; the earlier Spanish offline timeout remains an observation with unconfirmed cause.
+
+## Build 64 Phase 2 candidate — Line 1
+
+- Line 1 uses one Saved Orders panel matching Quick Seed’s heading, count, label, device notice, and empty/list presentation. Save, open, duplicate confirmation, delete, and existing records use the original Line 1 paths.
+- Line 1 keeps its approved input sequence and editable rates and samples. Pack unit and seed type groups have bilingual names, and the Breakdown includes PC only when the pack or custom samples require it. [Project Memory](PROJECT_MEMORY.md#build-64-phase-2-line-1-candidate)
+
+## Build 64 Phase 3 candidate — Line 3
+
+- Line 3 opens directly to one order screen with Treating Only and Treating & Packing buttons. Each operation keeps its own draft, available fields, Production Details and results. Conditional PC precedes Order EA, regular samples stay visible, and custom samples can be expanded separately.
+- The primary Seed to Treat result precedes the packing targets. Saved Orders uses one panel with bilingual counts and an empty state. Existing records, recorded rates, operation-specific IDs, Pack All, and calculation disclosures retain their behavior. [Project Memory](PROJECT_MEMORY.md#build-64-phase-3-line-3-candidate)
+
+## Build 64 Phase 4 candidate — Line 4
+
+- Reused the approved Line 3 operation and order layout for Line 4, retaining USC-specific rates, drafts, calculations, saved records and production features.
+
+## Build 64 Phase 5 candidate — Leg
+
+- Applied the approved order, sample, results and Saved Orders layout to Leg while retaining its packing-specific behavior.
+
+## Build 64 Phase 6 candidate — Quick Calculator
+
+- Localized the converter toggle's active and inactive labels in Spanish.
+
+## Build 64 Phase 7 candidate — PO Weight Calculator
+
+- Localized box input, output and removal accessibility labels in Spanish.
+
 ## v2.5 TEST Build 63 — Calculation disclosures
 
 - Kept Calculation Breakdown and How Was This Calculated? visible on Line 1, Line 3, Line 4 and Leg. Both show bilingual instructions until inputs are valid and use the current result after recovery or reopening a saved order.

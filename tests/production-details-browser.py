@@ -1,4 +1,4 @@
-"""Exercise Build 63 on loopback with Playwright and Chromium."""
+"""Exercise Build 64 on loopback with Playwright and Chromium."""
 import argparse
 import json
 import io
@@ -18,8 +18,9 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-63-disclosures-v1"
+BASE = "production-calculator-v25-test-build-64-standardization-v1"
 UPGRADE_BASELINES = (
+    (63, "7f40c99261dfb97ded8fbb0a5ce47f57f73d8381", "production-calculator-v25-test-build-63-disclosures-v1"),
     (61, "307d95110c22c7662b1cf203cf2623313cbb0bd8", "production-calculator-v25-test-build-61-line4-v1"),
     (62, "d98520653b72b52ad8f2f9f57cc2ca5091956dbc", "production-calculator-v25-test-build-62-leg-v1"),
 )
@@ -59,7 +60,7 @@ def start(page, url):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
-        expect(select(page, "whatsNewTitle")).to_contain_text("Build 63")
+        expect(select(page, "whatsNewTitle")).to_contain_text("Build 64")
         release.click()
 
 
@@ -997,17 +998,46 @@ def verify_line3_lifecycle(browser,url):
         page.wait_for_function("navigator.serviceWorker.controller")
         label="Ab23456789"*5
         open_production_operation(page,"treat")
+        expect(select(page,"modeScreen")).to_be_hidden()
+        expect(select(page,"quickSeed")).to_be_hidden()
+        expect(page.locator("#calc .qsSavedPanel")).to_contain_text("0 orders")
+        expect(select(page,"savedList")).to_have_text("No saved orders yet.")
+        expect(select(page,"regular")).to_be_visible()
+        expect(select(page,"sampleRows")).to_be_hidden()
+        page.locator('#productionPackUnits [data-unit="KG"]').click()
+        expect(select(page,"pcField")).to_be_hidden()
+        page.locator('#productionPackUnits [data-unit="KS"]').click()
+        expect(select(page,"pcField")).to_be_visible()
+        assert select(page,"pcField").evaluate("el=>Boolean(el.compareDocumentPosition(document.querySelector('#ea')) & 4)")
+        page.locator('#productionPackUnits [data-unit="MS"]').click()
+        expect(select(page,"pcField")).to_be_visible()
         enter_production_order(page,"treat")
         select(page,"productionDetails").locator("summary").click()
         time_row(page,"run",0,"0600","0800","Treat draft")
         select(page,"calcId").fill(label)
         select(page,"save").click()
-        expect(select(page,"saved")).to_be_visible()
+        expect(page.locator("#calc .qsSavedPanel")).to_be_visible()
 
-        select(page,"back").click()
         page.locator('[data-mode="pack"]').click()
         expect(select(page,"prod-run-0-start")).to_have_value("")
         enter_production_order(page,"pack")
+        select(page,"tare").fill("-1")
+        select(page,"extra").fill("1.5")
+        expect(select(page,"totalKg")).to_have_text("—")
+        page.locator('[data-mode="treat"]').click()
+        expect(select(page,"totalKg")).to_have_text("26 KG")
+        expect(select(page,"rates")).not_to_contain_text("Chemical")
+        expect(select(page,"error")).to_be_hidden()
+        expect(select(page,"bagResults")).to_be_hidden()
+        expect(select(page,"extraPanel")).to_be_hidden()
+        page.locator('[data-mode="pack"]').click()
+        expect(select(page,"tare")).to_have_value("-1")
+        expect(select(page,"extra")).to_have_value("1.5")
+        select(page,"tare").fill("0.250")
+        expect(select(page,"error")).to_contain_text("whole number")
+        select(page,"extra").fill("1")
+        expect(select(page,"totalKg")).to_have_text("36 KG")
+        assert select(page,"totalKg").evaluate("el=>Boolean(el.compareDocumentPosition(document.querySelector('#bagResults')) & 4)")
         select(page,"productionDetails").locator("summary").click()
         time_row(page,"run",0,"0900","1200","Pack saved timing")
         page.locator('[data-add="run"]').click()
@@ -1038,10 +1068,12 @@ def verify_line3_lifecycle(browser,url):
         select(page,"settingChem").fill("2")
         select(page,"applySettings").click()
         select(page,"formulaSettingsConfirmAccept").click()
-        expect(select(page,"saved")).to_be_visible()
+        expect(page.locator("#calc .qsSavedPanel")).to_be_visible()
         expect(select(page,"totalKg")).to_have_text("38 KG")
         expect(select(page,"fillKg")).to_have_text("11.220 KG")
+        page.locator('[data-mode="treat"]').click()
         page.locator("#savedList article").filter(has_text="Treat & Pack").locator(".load").click()
+        expect(page.locator('[data-mode="pack"]')).to_have_attribute("aria-pressed","true")
         expect(select(page,"rates")).to_contain_text("Saved rates")
         expect(select(page,"totalKg")).to_have_text("36 KG")
         expect(select(page,"fillKg")).to_have_text("10.201 KG")
@@ -1049,7 +1081,6 @@ def verify_line3_lifecycle(browser,url):
         expect(select(page,"prod-run-1-finish")).to_have_value("2:00 PM")
         expect(select(page,"prod-down-1-start")).to_have_value("")
 
-        select(page,"back").click()
         page.locator('[data-mode="treat"]').click()
         expect(select(page,"rates")).to_contain_text("Overpack: 1%")
         expect(select(page,"prod-run-0-start")).to_have_value("6:00 AM")
@@ -1082,6 +1113,7 @@ def verify_line3_lifecycle(browser,url):
         select(page,"prefLanguage").select_option("es",force=True)
         select(page,"prefsBack").click()
         expect(select(page,"title")).to_have_text("Línea 3 · Tratar y empacar")
+        expect(page.locator('#calc [data-mode="pack"]')).to_have_text("Tratar y empacar")
         expect(select(page,"packSize")).to_have_value("10")
         expect(select(page,"rates")).to_contain_text("Tasas guardadas")
         select(page,"quickNotesLaunch").click()
@@ -1112,6 +1144,9 @@ def verify_line3_lifecycle(browser,url):
         expect(select(page,"rates")).to_contain_text("tasas guardadas faltantes")
         expect(select(page,"totalKg")).to_have_text("27 KG")
         expect(select(page,"prod-run-0-start")).to_have_value("")
+        select(page,"homeShortcut").click()
+        page.locator('[data-line="4"]').click()
+        expect(page.locator('#calc [data-mode="pack"]')).to_be_visible()
         select(page,"homeShortcut").click()
         open_line(page)
         expect(select(page,"l1Reset")).to_be_visible()
@@ -1151,20 +1186,31 @@ def verify_line4_lifecycle(browser, url):
         expect(get("productionNet")).to_have_text("2.25 HR")
         get("calcId").fill("USC shared ID")
         get("save").click()
-        expect(get("savedCount")).to_have_text("1 Saved")
+        expect(get("savedCount")).to_have_text("1 order")
         get("settingsBtn").click()
         get("prefLanguage").select_option("es",force=True)
         get("prefsBack").click()
-        expect(get("savedCount")).to_have_text("1 guardado")
+        expect(get("savedCount")).to_have_text("1 orden")
         get("settingsBtn").click()
         get("prefLanguage").select_option("en",force=True)
         get("prefsBack").click()
 
-        get("back").click()
         page.locator('[data-mode="pack"]').click()
         expect(get("productionOverpack")).to_have_value("")
         expect(get("prod-run-0-start")).to_have_value("")
         enter_production_order(page,"pack","4")
+        get("tare").fill("-1")
+        get("extra").fill("1.5")
+        expect(get("totalKg")).to_have_text("—")
+        page.locator('[data-mode="treat"]').click()
+        expect(get("totalKg")).to_have_text("25 KG")
+        expect(get("error")).to_be_hidden()
+        expect(get("tare")).to_be_hidden()
+        page.locator('[data-mode="pack"]').click()
+        expect(get("tare")).to_have_value("-1")
+        expect(get("extra")).to_have_value("1.5")
+        get("tare").fill("0.250")
+        get("extra").fill("1")
         get("crop").select_option("beans")
         get("productionOverpack").fill("2")
         get("productionDetails").locator("summary").click()
@@ -1180,7 +1226,7 @@ def verify_line4_lifecycle(browser, url):
         get("settingsBtn").click()
         get("prefLanguage").select_option("es",force=True)
         get("prefsBack").click()
-        expect(get("savedCount")).to_have_text("2 guardados")
+        expect(get("savedCount")).to_have_text("2 órdenes")
         get("settingsBtn").click()
         get("prefLanguage").select_option("en",force=True)
         get("prefsBack").click()
@@ -1199,7 +1245,7 @@ def verify_line4_lifecycle(browser, url):
         get("settingChem").fill("2")
         get("applySettings").click()
         get("formulaSettingsConfirmAccept").click()
-        expect(get("saved")).to_be_visible()
+        expect(page.locator("#calc .qsSavedPanel")).to_be_visible()
         expect(get("fillKg")).to_have_text("10.404 KG")
         record=records.filter(has_text="Treat & Pack")
         record.locator(".load").click()
@@ -1209,7 +1255,6 @@ def verify_line4_lifecycle(browser, url):
         expect(get("productionNet")).to_have_text("3.50 HR")
         expect(get("availableKg")).to_have_value("36")
 
-        get("back").click()
         page.locator('[data-mode="treat"]').click()
         expect(get("productionOverpack")).to_have_value("0")
         expect(get("totalKg")).to_have_text("25 KG")
@@ -1285,7 +1330,14 @@ def verify_leg_layout(browser, url, out):
                     expect(get("packAllOutput")).to_contain_text("2 EA")
                     expect(get("packAllOutput")).to_contain_text("0.100 KG")
                     expect(get("availableKg").locator("..")).to_contain_text("sin tratar" if es else "Untreated")
+                    if out and (language,theme,accent)==("es","dark","blue"):
+                        page.set_viewport_size({"width":390,"height":844})
+                        page.evaluate("document.activeElement.blur();scrollTo(0,0)")
+                        page.screenshot(path=out/"leg-untreated-es-dark-blue.png",full_page=True,animations="disabled")
                     get("condition").select_option("treated")
+                    if out and (language,theme,accent)==("es","dark","blue"):
+                        page.evaluate("document.activeElement.blur();scrollTo(0,0)")
+                        page.screenshot(path=out/"leg-treated-es-dark-blue.png",full_page=True,animations="disabled")
                     get("samplesToggle").click()
                     get("addSample").click()
                     page.locator(".sampleUnit").select_option("G")
@@ -1319,7 +1371,7 @@ def verify_leg_layout(browser, url, out):
                     get("guideSummary").click()
                     get("calcId").fill("Leg visual " + "W"*38)
                     get("save").click()
-                    expect(get("savedCount")).to_have_text("1 guardado" if es else "1 Saved")
+                    expect(get("savedCount")).to_have_text("1 orden" if es else "1 order")
                     page.locator("#savedList summary").click()
                     assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
                     assert page.locator(".qsSavedActions").evaluate("el=>[...el.children].every(b=>b.getBoundingClientRect().right<=innerWidth)")
@@ -1386,7 +1438,7 @@ def verify_leg_lifecycle(browser,url):
         get("applySettings").click()
         get("formulaSettingsConfirmAccept").click()
         expect(get("title")).to_have_text("Leg · Pack Only")
-        expect(get("saved")).to_be_visible()
+        expect(page.locator("#calc .qsSavedPanel")).to_be_visible()
         rows.locator(".load").click()
         expect(get("condition")).to_have_value("untreated")
         expect(get("productionOverpack")).to_have_value("2")
@@ -1506,19 +1558,20 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 previous = storage()
                 assert all(previous)
                 draft_keys = ["production-calculator-line3-draft-v1-pack"]
-                if source_build == 62:
+                if source_build >= 62:
                     draft_keys.extend(("production-calculator-line4-draft-v1-pack", "production-calculator-leg-draft-v1-pack"))
                 drafts = lambda: page.evaluate("keys=>keys.map(key=>localStorage.getItem(key))", draft_keys)
                 previous_drafts = drafts()
                 assert all(previous_drafts)
                 state["root"] = ROOT
                 page.evaluate("window.dispatchEvent(new Event('online'))")
-                select(page,"updateNowBtn").click()
+                with page.expect_navigation(wait_until="load"):
+                    select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 63" if lang=="es" else "What's New · TEST Build 63"
+                    "Novedades · TEST Build 64" if lang=="es" else "What's New · TEST Build 64"
                 )
                 expect(select(page,"whatsNewItems")).to_contain_text(
-                    "¿Cómo se calculó?" if lang=="es" else "How Was This Calculated?"
+                    "Quick Seed" if lang=="es" else "Quick Seed"
                 )
                 select(page,"whatsNewClose").click()
                 page.wait_for_function("async ([old,key])=>navigator.serviceWorker.controller && (await caches.has(key)) && !(await caches.has(old))",
@@ -1571,7 +1624,7 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 expect(select(page,"condition")).to_have_value("treated")
                 expect(select(page,"prod-run-0-start")).to_have_value("")
                 assert storage()==previous
-                print(f"PASS Build {source_build} to 63 upgrade, storage and offline reopen ({lang})",flush=True)
+                print(f"PASS Build {source_build} to 64 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
             state["offline"] = False
@@ -1746,12 +1799,218 @@ def exercise_calculation_disclosures(page, url, line, operation, steps, notice, 
     expect_details()
 
 
+
+def verify_quick_seed_modes(browser, url, screenshots):
+    modes = ("treat", "both", "pack")
+    units = (("KS", "25", "15 KG"), ("MS", ".025", "15 KG"),
+             ("KG", "10", "26 KG"), ("LB", "22", "26 KG"))
+    for language, width in (("en", 1280), ("es", 390)):
+        es = language == "es"
+        with browser.new_context(viewport={"width": width, "height": 844},
+                                 is_mobile=es, has_touch=es, ignore_https_errors=True) as context:
+            seed_preferences(context, language, "light" if es else "dark", "yellow" if es else "blue")
+            page = context.new_page()
+            get = lambda ident: select(page, ident)
+
+            def enter(ident, value):
+                field = get(ident)
+                field.focus()
+                field.fill(value)
+                expect(field).to_have_value(value)
+
+            start(page, url)
+            get("quickSeedHome").click()
+            root = get("quickSeed")
+            expect(root.get_by_role("group", name="Modo de operación" if es else "Operation Mode")).to_be_visible()
+            expect(root.get_by_role("group", name="Seleccionar unidad" if es else "Select Unit")).to_be_visible()
+            enter("qsEa", "2")
+            enter("qsOver", "1")
+            enter("qsSamples", "5")
+            enter("qsAvailable", "40")
+
+            for mode in modes:
+                root.locator(f'[data-qs-operation="{mode}"]').click()
+                packing = mode != "treat"
+                if packing:
+                    enter("qsChem", "1" if mode == "both" else "0")
+                    enter("qsTare", "0.250" if mode == "both" else "")
+                for ident in ("qsChem", "qsTare"):
+                    expect(get(ident)).to_be_visible() if packing else expect(get(ident)).to_be_hidden()
+                    expect(get(ident)).to_be_enabled() if packing else expect(get(ident)).to_be_disabled()
+                for unit, size, total in units:
+                    root.locator(f'[data-qs-unit="{unit}"]').click()
+                    enter("qsSize", size)
+                    if unit in ("KS", "MS"):
+                        expect(get("qsPc")).to_be_visible()
+                        assert get("qsPc").evaluate("""el => Boolean(
+                            el.compareDocumentPosition(document.querySelector('#qsEa')) &
+                                Node.DOCUMENT_POSITION_FOLLOWING)""")
+                        enter("qsPc", "0")
+                        expect(get("qsError")).to_be_visible()
+                        enter("qsPc", "2500")
+                    else:
+                        expect(get("qsPc")).to_be_hidden()
+                        expect(get("qsPc")).to_be_disabled()
+                    expect(get("qsTotalKg")).to_have_text(total)
+                    expect(get("qsError")).to_be_hidden()
+                    expect(get("qsPackAllEa")).not_to_have_text("—")
+                (expect(get("qsFillCard")).to_be_visible() if packing
+                 else expect(get("qsFillCard")).to_be_hidden())
+                (expect(get("qsPackAllFillCard")).to_be_visible() if packing
+                 else expect(get("qsPackAllFillCard")).to_be_hidden())
+                (expect(get("qsGrossCard")).to_be_visible() if mode == "both"
+                 else expect(get("qsGrossCard")).to_be_hidden())
+                if mode == "both":
+                    expect(get("qsChem")).to_have_accessible_name(
+                        "Peso del químico (%)" if es else "Chemical Weight (%)")
+                root.locator('[data-qs-unit="KG"]').click()
+                enter("qsSize", "10")
+                if mode == "both":
+                    expect(get("qsFillKg")).to_have_text("10.201 KG")
+                    expect(get("qsGrossKg")).to_have_text("10.451 KG")
+                if mode == "pack":
+                    expect(get("qsFillKg")).to_have_text("10.100 KG")
+                if screenshots:
+                    page.evaluate("window.scrollTo({top:0, behavior:'instant'})")
+                    page.screenshot(path=screenshots / f"quick-seed-{mode}-{language}-{width}.png",
+                                    full_page=True, animations="disabled")
+                if mode == "treat":
+                    get("qsGuideDetails").locator("summary").click()
+                    expect(get("qsGuide").locator(".guideStep")).to_have_count(4)
+                    expect(get("qsGuide").locator(".guideStep").last).to_contain_text("26 KG")
+                    get("qsGuideDetails").locator("summary").click()
+
+            # Use real mode switching to retain bad packing values without
+            # validating them on an order where they are inapplicable.
+            for ident, value in (("qsTare", "invalid"), ("qsChem", "1")):
+                enter(ident, value)
+            expect(get("qsError")).to_be_visible()
+            expect(get("qsTotalKg")).to_have_text("—")
+            enter("qsChem", "invalid")
+            root.locator('[data-qs-unit="KS"]').click()
+            enter("qsPc", "invalid")
+            root.locator('[data-qs-unit="KG"]').click()
+            root.locator('[data-qs-operation="treat"]').click()
+            expect(get("qsTotalKg")).to_have_text("26 KG")
+            expect(get("qsPackAllEa")).to_have_text("3 EA")
+            get("qsBreakdownDetails").locator("summary").click()
+            expect(get("qsBreakdown")).to_contain_text("26.000 KG / 57.32 LB")
+            enter("qsOrderName", "Quick Seed mode fixture")
+            get("qsSaveOrder").click()
+            page.reload()
+            get("quickSeedHome").click()
+            get("qsSavedOrders").get_by_role("button", name="Abrir" if es else "Open").click()
+            expect(get("qsTotalKg")).to_have_text("26 KG")
+            root.locator('[data-qs-operation="pack"]').click()
+            for ident in ("qsTare", "qsChem"):
+                expect(get(ident)).to_have_value("invalid")
+            expect(get("qsError")).to_be_visible()
+            enter("qsChem", "0")
+            enter("qsTare", "0")
+            expect(get("qsTotalKg")).to_have_text("26 KG")
+            expect(get("qsGrossCard")).to_be_hidden()
+            get("qsQuickShortcut").click()
+            expect(get("quick")).to_be_visible()
+            get("quickExit").click()
+            expect(root).to_be_visible()
+            expect(get("qsTotalKg")).to_have_text("26 KG")
+            get("settingsBtn").click()
+            get("prefLanguage").select_option("en" if es else "es")
+            get("prefsBack").click()
+            expect(get("qsChem")).to_have_accessible_name(
+                "Chemical Weight (%)" if es else "Peso del químico (%)")
+            expect(get("qsTotalKg")).to_have_text("26 KG")
+            print(f"PASS Quick Seed modes, all 4 units, validation and saved reopen · {language}/{width}px",
+                  flush=True)
+
+    for theme in ("dark", "light"):
+        for accent in ("blue", "red", "green", "yellow", "pink", "gray", "black"):
+            for language in ("en", "es"):
+                for width in (390, 1280):
+                    with browser.new_context(viewport={"width": width, "height": 844},
+                                             is_mobile=width < 500, has_touch=width < 500,
+                                             service_workers="block", ignore_https_errors=True) as context:
+                        seed_preferences(context, language, theme, accent)
+                        page = context.new_page()
+                        start(page, url)
+                        select(page, "quickSeedHome").click()
+                        for mode in modes:
+                            page.locator(f'[data-qs-operation="{mode}"]').click()
+                            assert page.evaluate("""([mode, theme, accent]) => {
+                                const get = id => document.getElementById(id);
+                                const shown = id => get(id).checkVisibility();
+                                const css = document.documentElement.dataset;
+                                return css.theme === theme && css.quickAccent === accent &&
+                                    document.documentElement.scrollWidth === innerWidth &&
+                                    shown('qsSize') && shown('qsEa') && shown('qsSamples') &&
+                                    shown('qsAvailable') && shown('qsBreakdownDetails') &&
+                                    shown('qsGuideDetails') &&
+                                    shown('qsChem') === (mode !== 'treat') &&
+                                    shown('qsTare') === (mode !== 'treat') &&
+                                    shown('qsFillCard') === (mode !== 'treat') &&
+                                    get('qsTotalKg').getBoundingClientRect().top <
+                                        get('qsNetKg').getBoundingClientRect().top &&
+                                    (accent !== 'yellow' ||
+                                        getComputedStyle(get('qsTotalHeading')).color === 'rgb(17, 24, 39)');
+                            }""", [mode, theme, accent]), (mode, theme, accent, language, width)
+            print(f"PASS Quick Seed appearance · {theme}/{accent} · EN/ES at 390 and 1280px", flush=True)
+
+
+def verify_po_weight(browser, url):
+    cases = (
+        ("single box", "8", (("12", "2"),), "10.0 KG", ("8.0 KG", "2.0 KG"), None),
+        ("multiple boxes", "12", (("9", "1"), ("7", "2")), "13.0 KG", ("4.0 KG", "1.0 KG"), None),
+        ("exact required weight", "13", (("9", "1"), ("7", "2")), "13.0 KG", ("5.0 KG", "0.0 KG"), None),
+        ("insufficient inventory", "15", (("9", "1"), ("7", "2")), "13.0 KG", (), "Short 2.0 KG / 4.4 LB"),
+        ("remaining boxes excluded", "8", (("9", "1"), ("7", "2")), "13.0 KG", ("8.0 KG", "0.0 KG"), None),
+        ("tare and display rounding", "9.5", (("10.24", "0.66"),), "9.5 KG", ("9.5 KG", "0.0 KG"), None),
+        ("missing tare", "8", (("12", ""),), "", (), "Each entered box needs valid Gross and Tare"),
+        ("tare exceeds gross", "8", (("2", "3"),), "", (), "Tare cannot exceed Gross"),
+        ("nonnumeric gross", "8", (("bad", "1"),), "", (), "Each entered box needs valid Gross and Tare"),
+        ("negative tare", "8", (("12", "-1"),), "", (), "Each entered box needs valid Gross and Tare"),
+    )
+    with browser.new_context(ignore_https_errors=True) as context:
+        page = context.new_page()
+        start(page, url)
+        select(page, "boxSplitHome").click()
+        for name, required, weights, total, allocation, error in cases:
+            select(page, "splitReset").click()
+            select(page, "splitConfirmReset").click()
+            select(page, "splitTarget").fill(required)
+            for index, (gross, tare) in enumerate(weights):
+                inputs = page.locator("#splitRows .splitRow").nth(index).locator("input")
+                inputs.nth(0).fill(gross)
+                if tare:
+                    inputs.nth(1).fill(tare)
+                    inputs.nth(1).blur()
+            results = select(page, "splitResults")
+            if total:
+                expect(select(page, "splitTotal").locator(".splitTotalKg")).to_have_text(total)
+            else:
+                expect(select(page, "splitTotal")).to_be_empty()
+            expect(results.locator(".splitCards .number")).to_have_text(list(allocation))
+            if error:
+                expect(results.locator(".error")).to_contain_text(error)
+            if name == "multiple boxes":
+                expect(results).to_contain_text("Box 2")
+                expect(results).to_contain_text("Gross on scale: 6.0 KG")
+                expect(results).to_contain_text("Return Gross: 3.0 KG")
+            if name == "remaining boxes excluded":
+                expect(results).to_contain_text("Additional boxes after the PO is filled")
+            if name == "tare and display rounding":
+                inputs = page.locator("#splitRows .splitRow").first.locator("input")
+                expect(inputs.nth(0)).to_have_value("10.2")
+                expect(inputs.nth(1)).to_have_value("0.7")
+                expect(results).to_contain_text("Gross on scale: 10.2 KG")
+            print(f"PASS PO Weight · {name}", flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium", default=which("chromium"),
                         help="Chromium executable (defaults to system Chromium or Playwright Chromium)")
     parser.add_argument("--screenshots", type=Path)
-    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting","line3","line3-lifecycle","line4","line4-lifecycle","leg","leg-lifecycle","disclosures"))
+    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting","line3","line3-lifecycle","line4","line4-lifecycle","leg","leg-lifecycle","disclosures","quick-seed","po-weight"))
     parser.add_argument("--webkit",action="store_true",help="Run the checklist regression on Playwright WebKit")
     args = parser.parse_args()
     if args.webkit and args.only not in (None,"checklist","formatting"):
@@ -1778,6 +2037,10 @@ if __name__ == "__main__":
                     launch = pw.webkit.launch if args.webkit else lambda: pw.chromium.launch(
                         executable_path=args.chromium,args=["--ignore-certificate-errors"])
                     with launch() as browser:
+                        if args.only in (None,"quick-seed"):
+                            verify_quick_seed_modes(browser, url, args.screenshots)
+                        if args.only in (None,"po-weight"):
+                            verify_po_weight(browser,url)
                         if args.only in (None,"disclosures"):
                             verify_calculation_disclosures(browser,url)
                         if args.only in (None,"layout"):

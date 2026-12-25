@@ -124,6 +124,63 @@ The centralized [UI design standard](DESIGN_SYSTEM.md) is mandatory for all rema
 - Local verification passed all 28 new disclosure scenarios over four Chromium viewport/language profiles, 281 calculation scenarios including the 16 Phase 2.3 corrections, 34 timing checks, the Pack All and Overpack checks, and the Saved Orders browser suite. The complete existing Chromium suite also passed, including the Line 3, Line 4 and Leg matrices, persistence, and the bilingual offline upgrades to Build 63 from deployed Builds 61 and 62. The upgrades preserved saved calculations, drafts, settings, preferences and Quick Notes.
 - Standalone findings remain deferred to its dedicated phase. They include guide visibility, the saved-list and Pack Only title after returning from Settings, Pack All help that references Lines 3/4, and legacy untranslated labels and dialogs.
 
+### Build 64 Phase 1 Quick Seed candidate
+
+- The user authorized Quick Seed-only corrections on Build 63. Treating Only hides and disables Chemical Weight and Bag Tare, excludes both from validation and keeps the final total step of the guide. Packing modes keep the existing chemical requirement, optional tare, fill and applicable gross results. KS/MS keep PC ahead of Quantity (EA); KG/LB hide and ignore PC. Hidden values remain in existing saved orders and drafts so they return when applicable.
+- Quick Seed keeps its approved panels, unit controls, manual sample KG, saved orders, Quick Calculator shortcut, disclosures and pre-chemical Pack All in all three operations. Treating Only omits the duplicate packing fill output. Bilingual group names and the order, breakdown and inventory wording match the existing input basis. The operational question about already-treated Quick Seed inventory remains open.
+- Local verification passed 282 calculation scenarios, including 52 Quick Seed checks, 34 timing checks, 12 JavaScript syntax checks, Saved Orders and the existing Chromium suites. The new Quick Seed browser suite covered three modes, all four units, hidden inputs, validation, saved reopening and language switching, plus 168 mode/appearance combinations at 390 and 1280 CSS px. The existing bilingual offline upgrades passed on an isolated rerun.
+- Local review uses the Build 63 version identifier. Native Safari/iPhone checks and release authorization remain pending. Standalone stays deferred and Bulk stays paused.
+
+- The user approved the local visual review and authorized committing Phase 1 separately and proceeding to Line 1.
+
+### Build 64 Phase 2 Line 1 candidate
+
+- The user approved proceeding from Quick Seed’s local visual reference. Line 1 now uses its Saved Orders composition within the same order screen, including one heading, count, optional order label, local-storage notice and empty/list state. The existing length limit, automatic names, date and operation metadata, storage keys, input snapshots, open/save, and replace/delete confirmations remain compatible. Shared list nodes return to their prior location when leaving Line 1 for other production calculators.
+- Existing seed type buttons, Pack Size and unit, conditional PC and Order EA, editable Overpack and samples, Production Details and Pack All retain their behavior. The Breakdown no longer shows an irrelevant stored PC for weight-only orders. Unit and seed type groups use visible bilingual accessible names.
+- Local checks passed 282 calculation scenarios, 34 timing checks, 12 JavaScript syntax checks, Saved Orders at 320, 390 and 1280 CSS px, the 28 disclosure checks, Production Details layout and persistence, Line 3/4/Leg browser lifecycle checks, and bilingual offline upgrades to the Build 63 baseline. The new 390 px Spanish Dark/Blue case verified aligned Save controls, conditional PC for pack and sample units, Pack All, and list restoration after switching calculators. Native iPhone verification remains pending.
+- Phase 2 is local and awaiting approval. The release marker stays at Build 63. Other calculators, TEST hosting and PRODUCTION are outside this candidate.
+- The user approved Line 1 Phase 2 and authorized a separate local commit. Work stops at this checkpoint. The release marker remains Build 63.
+
+### Build 64 Phase 3 Line 3 candidate
+
+- The user authorized Line 3 standardization from the approved Phase 2 checkpoint `8e63a6b806503c990551c16d1189ddd972b35bf6`. One order screen uses the Quick Seed operation buttons. The existing operation-specific drafts, rates, crop and seed selection, Extra EA, tare, Production Details and Pack All behavior are preserved. Conditional PC is before Order EA. Regular Sample remains visible, with its existing presets. Custom Samples retains each available unit and uses the approved row and calculated weight controls.
+- Seed to Treat precedes the packing-only weight cards. Saved Orders uses one bilingual panel with the order count and empty state. Historical records, recorded rates, duplicate handling per operation, replacement and deletion confirmations, offline persistence and cross-operation reopening use the original Line 3 save paths. The Build 63 disclosures retain their fresh, invalid, reset, and valid behavior. Formulas, precision, defaults, and record formats are preserved.
+- Local verification passed 282 calculation scenarios, including all 16 corrected-result cases, 34 timing checks, the Line 3 browser matrix and saved-order lifecycle, and all 28 disclosure lifecycle cases. The browser matrix covered both operations in English and Spanish, both themes and all seven accents, from 320 px mobile to desktop. Reviewed both Spanish Dark/Blue mobile captures.
+- The user approved Line 3 Phase 3 for a separate local commit. The release marker remains Build 63. Deployment and native iPhone verification remain pending.
+
+### Build 64 Phase 4 Line 4 candidate
+
+- Line 4 uses the approved Line 3 operation selection, input sequence, samples, primary-result placement and unified Saved Orders panel. Its independent operation drafts, custom overpack, historical rates, Production Details, Pack All and calculation disclosures retain their existing paths.
+- Local calculation regressions passed, including 201 production-line and 52 Quick Seed scenarios and 34 timing checks. Line 4 browser checks covered independent drafts, invalid packing inputs, custom and historical rates, saved orders and offline restoration. The user approved Phase 4 and authorized a separate local commit. The Build 63 release marker remains unchanged. Native iPhone verification and deployment remain pending.
+
+### Build 64 Phase 5 Leg candidate
+
+- Leg uses the approved order, sample, result and unified Saved Orders layout while retaining packing-only operation, seed conditions, per-order overpack, historical rates, Production Details and Pack All. Calculation formulas, defaults and saved-record formats are unchanged.
+- Local checks passed 201 production-line and 52 Quick Seed calculation scenarios, 34 timing checks, and the Leg browser matrix and saved-order lifecycle in both languages, both themes and all seven accents. The user approved Phase 5 for a separate local commit. Native iPhone verification remains pending. The release marker remains Build 63.
+
+### Build 64 Phase 6 Quick Calculator candidate
+
+- Restored the existing Spanish terms “Conversor activado” and “Conversor desactivado” for the converter toggle. Local Chromium checked both states at 390 px in Spanish Dark/Blue and found no horizontal page overflow. The user approved Phase 6 for a separate local commit. Native iPhone verification remains pending.
+
+### Build 64 Phase 7 PO Weight candidate
+
+- Localized the accessible labels for box gross, tare, net, removal and Add Box in Spanish. Chromium checked both languages, a representative allocation and the mobile screenshot at 390 px in Spanish Dark/Blue. The user approved Phase 7 for a separate local commit. A dedicated PO Weight regression suite remains pending for final Build 64 validation.
+
+### Build 64 Phase 8 integration validation
+
+- Confirmed all seven approved commits through `1b10b1a`. Passed 282 calculation scenarios including the 16 corrected-result cases, 12 supplemental checks, 34 timing cases, 28 disclosure profiles and 10 new PO Weight regressions. Bilingual navigation, offline reopen, and historical-rate and saved-order compatibility checks passed.
+- Release validation remains open. The original Saved Orders suite expects the former Line 3 list container. A focused run using the approved unified panel passed. The Build 61 upgrade intermittently failed to show the expected release title, and a diagnostic rerun timed out reopening offline in Spanish. The archived Build 63 baseline passed all four upgrade profiles. Application behavior and the original failing assertions were preserved for review.
+
+### Build 64 Phase 8.1 targeted validation
+
+- Updated the Saved Orders regression to assert that the list is visible inside the approved unified Line 3 panel. The affected suite passed all seven profiles.
+- The Build 61 upgrade test now waits for the update navigation to finish before asserting the Build 63 release title. Both English and Spanish profiles passed with saved data and offline reopening verified. The archived Build 63 baseline passed all four Build 61 and 62 profiles. The earlier Spanish offline timeout did not recur in these targeted profiles; its cause remains unconfirmed and it is recorded as an observation for native iPhone testing, not a confirmed resolved application defect. No application change was made.
+
+### Build 64 TEST release candidate
+
+- Release metadata, cache version and bilingual What’s New prepared locally for the seven approved standardization phases. Build 64 has not been committed or deployed; TEST remains Build 63 pending deployment approval.
+- Build 63 to 64 upgrade smoke checks passed in English and Spanish, including cache replacement, saved data and offline reopening. The earlier Spanish offline timeout did not recur; its cause remains unconfirmed and is an observation for native iPhone testing.
+
 ### Pending verification
 
 Phase 2.1 added the existing Line 1 regression script and syntax checks for `brain.js` and `sw.js` to the Node.js 22 CI job. All six commands passed locally on Build 51, including 29 reported regression scenarios. PR #13 merged at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`, and the post-merge push run completed successfully. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)

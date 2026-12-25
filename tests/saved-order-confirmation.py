@@ -259,6 +259,75 @@ def exercise_line1_saved_layout(page, language):
     expect(rows.locator("strong").first).to_have_text("Cálculo 3" if language == "es" else "Calculation 3")
 
 
+
+def exercise_line1_reference_panel(page, screenshots):
+    page.locator('[data-line="1"]').click()
+    panel = page.locator("#calc .qsSavedPanel")
+    root = page.locator("#calc")
+    expect(root.get_by_role("group", name="Tipo de semilla")).to_be_visible()
+    expect(root.get_by_role("group", name="Seleccionar unidad")).to_be_visible()
+    expect(panel.get_by_role("heading", name="Órdenes guardadas")).to_be_visible()
+    expect(panel.locator("#savedCount")).to_have_text("0 órdenes")
+    expect(panel.get_by_label("Nombre o número de orden (opcional)")).to_be_visible()
+    expect(panel.locator("#savedList")).to_have_text("Todavía no hay órdenes guardadas.")
+    assert panel.locator(".qsSaveRow").evaluate("""row => {
+        const name = row.querySelector('input').getBoundingClientRect();
+        const save = row.querySelector('button').getBoundingClientRect();
+        return name.top === save.top && name.bottom === save.bottom;
+    }"""), "Name input and Save button should be aligned"
+    expect(page.locator("#saved")).to_be_hidden()
+    if screenshots:
+        panel.screenshot(path=screenshots / "line-1-empty-orders-es-dark-blue.png")
+
+    fill(page, {"#packSize": "10", "#pc": "2500", "#ea": "2"})
+    assert page.locator("#pc").evaluate("""el =>
+        Boolean(el.compareDocumentPosition(document.querySelector('#ea')) &
+            Node.DOCUMENT_POSITION_FOLLOWING)""")
+    page.locator('[data-l1-unit="KG"]').click()
+    expect(page.locator("#pc")).to_be_hidden()
+    expect(page.locator("#totalKg")).to_have_text("26 KG")
+    page.locator("details:has(> #breakdown) summary").click()
+    expect(page.locator("#breakdown")).not_to_contain_text("Conteo de semillas (PC)")
+    expect(page.locator("#bagResults")).to_be_hidden()
+
+    page.locator("#samplesToggle").click()
+    row = page.locator("#sampleRows .sample-row").first
+    row.locator(".sampleUnit").select_option("KS")
+    row.locator(".sampleWeight").fill("2")
+    expect(page.locator("#pc")).to_be_visible()
+    expect(page.locator("#pc")).to_have_value("2500")
+    expect(page.locator("#breakdown")).to_contain_text("Conteo de semillas (PC)")
+    row.locator(".sampleUnit").select_option("KG")
+    row.locator(".sampleWeight").fill("0.5")
+    row.locator(".sampleQty").fill("2")
+    expect(page.locator("#pc")).to_be_hidden()
+    expect(page.locator("#totalKg")).to_have_text("27 KG")
+    expect(page.locator("#productionDetails")).to_be_visible()
+    page.locator("#availableKg").fill("40")
+    expect(page.locator("#packAllOutput")).to_contain_text("3 EA")
+    fill(page, {"#calcId": "PO-10264"})
+    page.locator("#save").click()
+    expect(panel.locator("#savedCount")).to_have_text("1 orden")
+    expect(panel.get_by_role("button", name="Abrir")).to_be_visible()
+    if screenshots:
+        panel.screenshot(path=screenshots / "line-1-saved-orders-es-dark-blue.png")
+        page.locator("details:has(> #breakdown) summary").click()
+        page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+        page.screenshot(path=screenshots / "line-1-order-es-dark-blue.png",
+                        full_page=True, animations="disabled")
+
+    page.locator("#homeShortcut").click()
+    page.locator('[data-line="3"]').click()
+    page.locator('[data-mode="treat"]').click()
+    expect(page.locator("#calc.line3Layout .qsSavedPanel #savedList")).to_be_visible()
+    page.locator("#homeShortcut").click()
+    page.locator('[data-line="1"]').click()
+    expect(panel.locator("#savedList strong")).to_have_text("PO-10264")
+    expect(panel.locator("#savedCount")).to_have_text("1 orden")
+    print("PASS Line 1 unified Saved Orders, conditional PC, samples and Pack All · 390px es dark/blue",
+          flush=True)
+
+
 def run(browser, url, screenshots):
     viewports = {
         "desktop": {"viewport": {"width": 1280, "height": 900}},
@@ -310,6 +379,18 @@ def run(browser, url, screenshots):
             page.locator("#prefsBack").click()
             exercise_line1_saved_layout(page, language)
             print(f"PASS 320px {language}: Line 1 Saved Orders layout", flush=True)
+
+    with browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True,
+                             has_touch=True, service_workers="block") as context:
+        page = context.new_page()
+        page.goto(url)
+        page.locator("#whatsNewClose").click()
+        page.locator("#settingsBtn").click()
+        page.locator("#prefLanguage").select_option("es")
+        page.locator('[data-theme-choice="dark"]').click()
+        page.locator('[data-color-choice="blue"]').click()
+        page.locator("#prefsBack").click()
+        exercise_line1_reference_panel(page, screenshots)
 
 
 def main():
