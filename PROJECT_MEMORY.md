@@ -158,6 +158,10 @@ The centralized [UI design standard](DESIGN_SYSTEM.md) is mandatory for all rema
 - Leg uses the approved order, sample, result and unified Saved Orders layout while retaining packing-only operation, seed conditions, per-order overpack, historical rates, Production Details and Pack All. Calculation formulas, defaults and saved-record formats are unchanged.
 - Local checks passed 201 production-line and 52 Quick Seed calculation scenarios, 34 timing checks, and the Leg browser matrix and saved-order lifecycle in both languages, both themes and all seven accents. The user approved Phase 5 for a separate local commit. Native iPhone verification remains pending. The release marker remains Build 63.
 
+### Build 64 Phase 6 Quick Calculator candidate
+
+- Restored the existing Spanish terms “Conversor activado” and “Conversor desactivado” for the converter toggle. Local Chromium checked both states at 390 px in Spanish Dark/Blue and found no horizontal page overflow. The user approved Phase 6 for a separate local commit. Native iPhone verification remains pending.
+
 ### Pending verification
 
 Phase 2.1 added the existing Line 1 regression script and syntax checks for `brain.js` and `sw.js` to the Node.js 22 CI job. All six commands passed locally on Build 51, including 29 reported regression scenarios. PR #13 merged at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`, and the post-merge push run completed successfully. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)

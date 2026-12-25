@@ -25,6 +25,10 @@ For the active candidate and open verification, see [Project Memory](PROJECT_MEM
 
 - Applied the approved order, sample, results and Saved Orders layout to Leg while retaining its packing-specific behavior.
 
+## Build 64 Phase 6 candidate — Quick Calculator
+
+- Localized the converter toggle's active and inactive labels in Spanish.
+
 ## v2.5 TEST Build 63 — Calculation disclosures
 
 - Kept Calculation Breakdown and How Was This Calculated? visible on Line 1, Line 3, Line 4 and Leg. Both show bilingual instructions until inputs are valid and use the current result after recovery or reopening a saved order.
