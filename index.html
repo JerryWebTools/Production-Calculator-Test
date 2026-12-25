@@ -90,14 +90,14 @@
 
 <section id="quickSeed" hidden>
  <div class="qsPanel qsOrderPanel">
-  <div class="qsOrderHeading"><h2>Enter Order Details</h2><button id="qsReset" type="button" class="qsReset"><span data-icon="rotate-ccw"></span> Reset</button></div><div class="qsOperation"><div class="qsUnitTitle">Operation Mode</div><div class="qsOperationButtons" role="group" aria-label="Operation Mode"><button type="button" data-qs-operation="treat" aria-pressed="false">Treating Only</button><button type="button" data-qs-operation="both" class="qsOperationActive" aria-pressed="true">Treating &amp; Packing</button><button type="button" data-qs-operation="pack" aria-pressed="false">Packing Only</button></div><p id="qsOperationHelp" class="qsExamples" aria-live="polite">Calculate seed needed for treatment and target bag weights.</p></div>
+  <div class="qsOrderHeading"><h2>Enter Order Details</h2><button id="qsReset" type="button" class="qsReset"><span data-icon="rotate-ccw"></span> Reset</button></div><div class="qsOperation"><div class="qsUnitTitle" id="qsOperationLabel">Operation Mode</div><div class="qsOperationButtons" role="group" aria-labelledby="qsOperationLabel"><button type="button" data-qs-operation="treat" aria-pressed="false">Treating Only</button><button type="button" data-qs-operation="both" class="qsOperationActive" aria-pressed="true">Treating &amp; Packing</button><button type="button" data-qs-operation="pack" aria-pressed="false">Packing Only</button></div><p id="qsOperationHelp" class="qsExamples" aria-live="polite">Calculate seed needed for treatment and target bag weights.</p></div>
   <div class="qsPackRow">
    <label class="qsField qsPackSize">Pack Size
     <input id="qsSize" type="text" inputmode="decimal" autocomplete="off" placeholder="100">
    </label>
    <div class="qsUnitField">
-    <div class="qsUnitTitle">Select Unit</div>
-    <div class="qsUnitButtons" role="group" aria-label="Select Unit">
+    <div class="qsUnitTitle" id="qsUnitLabel">Select Unit</div>
+    <div class="qsUnitButtons" role="group" aria-labelledby="qsUnitLabel">
      <button type="button" class="qsUnitButton qsUnitActive" data-qs-unit="KS" aria-pressed="true">KS</button>
      <button type="button" class="qsUnitButton" data-qs-unit="MS" aria-pressed="false">MS</button>
      <button type="button" class="qsUnitButton" data-qs-unit="KG" aria-pressed="false">KG</button>
@@ -120,15 +120,15 @@
     <input id="qsOver" type="text" inputmode="decimal" placeholder="1">
     <span class="qsExamples">Examples: 1% Commercial · 0.5% Parent</span>
    </label>
-   <label class="qsField">Chemical (%)
-    <input id="qsChem" type="text" inputmode="decimal" placeholder="1"><span id="qsChemNA" class="qsChemNA" hidden aria-hidden="true">N/A</span>
-    <span id="qsChemHelp" class="qsExamples">Examples: 1% Normal · 1.2% Shrunken · 0% Untreated</span>
+   <label id="qsChemField" class="qsField"><span id="qsChemLabel" data-l1-en="Chemical Weight (%)" data-l1-es="Peso del químico (%)">Chemical Weight (%)</span>
+    <input id="qsChem" type="text" inputmode="decimal" placeholder="1" aria-labelledby="qsChemLabel" aria-describedby="qsChemHelp">
+    <span id="qsChemHelp" class="qsExamples">Examples: 1% Normal Corn · 1.2% Shrunken Corn · 0% Untreated</span>
    </label>
    <label class="qsField">Samples (KG)
     <input id="qsSamples" type="text" inputmode="decimal" placeholder="5">
     <span class="qsExamples">Examples: 5 KG, 3 KG, or 0 KG of seed for samples</span>
    </label>
-   <label class="qsField">Bag Tare (KG) <span class="qsOptional">Optional</span>
+   <label id="qsTareField" class="qsField">Bag Tare (KG) <span class="qsOptional">Optional</span>
     <input id="qsTare" type="text" inputmode="decimal" placeholder="0.100">
     <span class="qsExamples">Examples: 0.100 KG</span>
    </label>
@@ -144,8 +144,8 @@
   <div class="l1FormulaBox"><strong data-l1-en="Calculation Formula" data-l1-es="Fórmula de Cálculo">Calculation Formula</strong><div id="qsFormula"></div></div></div>
   <div class="qsSmallCards">
    <div class="qsSmallCard"><span>Net Seed / EA</span><div class="qsSmallNumber" id="qsNetKg">—</div><div class="qsLb" id="qsNetLb">—</div><p class="qsMeaning">Actual seed weight per bag, before overpack and chemical weight.</p></div>
-   <div class="qsSmallCard"><span>Fill Weight / EA</span><div class="qsSmallNumber" id="qsFillKg">—</div><div class="qsLb" id="qsFillLb">—</div><p class="qsMeaning">Target fill weight per bag, including overpack and chemical weight. Excludes bag tare.</p></div>
-   <div id="qsGrossCard" class="qsSmallCard qsGrossCard" hidden><span>Gross Bag Weight / EA (with tare)</span><div class="qsSmallNumber" id="qsGrossKg">—</div><div class="qsLb" id="qsGrossLb">—</div><p class="qsMeaning">Fill weight plus bag tare. Shown only when tare is entered.</p></div>
+   <div id="qsFillCard" class="qsSmallCard"><span>Fill Weight / EA</span><div class="qsSmallNumber" id="qsFillKg">—</div><div class="qsLb" id="qsFillLb">—</div><p class="qsMeaning">Target fill weight per bag, including overpack and chemical weight. Excludes bag tare.</p></div>
+   <div id="qsGrossCard" class="qsSmallCard qsGrossCard" hidden><span>Gross Bag Weight / EA (with tare)</span><div class="qsSmallNumber" id="qsGrossKg">—</div><div class="qsLb" id="qsGrossLb">—</div><p class="qsMeaning" data-l1-en="Fill weight plus bag tare." data-l1-es="Peso de llenado más la tara de la bolsa.">Fill weight plus bag tare.</p></div>
   </div>
  </div>
  <div class="qsPanel qsPackAllPanel">
@@ -155,15 +155,15 @@
    <input id="qsAvailable" type="text" inputmode="decimal" placeholder="Example: 1838 KG" autocomplete="off">
   </label>
   <div id="qsPackAllExpanded" hidden>
-   <p class="qsPackAllIntro">Samples (KG) are reserved first. Chemical changes finished fill weight, not available seed required.</p>
+   <p id="qsPackAllIntro" class="qsPackAllIntro">Samples (KG) are reserved first. Chemical changes finished fill weight, not available seed required.</p>
    <p id="qsPackAllError" class="qsError" hidden role="alert"></p>
    <div class="qsPackAllOutputs">
     <div class="qsPackAllHero"><span>FULL BAGS POSSIBLE</span><div id="qsPackAllEa" class="qsPackAllEa">—</div><span id="qsPackAllStatus" class="qsPackAllStatus">—</span><div id="qsPackFormula"></div></div>
     <div class="qsPackAllMini"><span>PO Estimated EA</span><strong id="qsPackAllPoEa">—</strong></div>
     <div class="qsPackAllMini"><span>Actual EA Difference</span><strong id="qsPackAllDifference">—</strong><small id="qsPackAllDifferenceMessage"></small></div>
     <div class="qsPackAllMini"><span>Remaining Seed</span><strong id="qsPackAllRemaining">—</strong><small>After samples and full bags</small></div>
-    <div class="qsPackAllMini"><span>Seed Used for Bags</span><strong id="qsPackAllUsed">—</strong><small>Excludes reserved samples and chemical</small></div>
-    <div class="qsPackAllMini"><span>Total Fill Weight</span><strong id="qsPackAllFillTotal">—</strong><small>Includes chemical when Chemical (%) is above 0</small></div>
+    <div class="qsPackAllMini"><span>Seed Used for Bags</span><strong id="qsPackAllUsed">—</strong><small data-l1-en="Excludes reserved samples" data-l1-es="Excluye las muestras reservadas">Excludes reserved samples</small></div>
+    <div id="qsPackAllFillCard" class="qsPackAllMini"><span>Total Fill Weight</span><strong id="qsPackAllFillTotal">—</strong><small data-l1-en="Includes chemical weight when applicable" data-l1-es="Incluye el peso del químico cuando corresponde">Includes chemical weight when applicable</small></div>
    </div>
   </div>
  </div>

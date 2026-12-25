@@ -2,6 +2,11 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## Build 64 Phase 1 candidate — Quick Seed Calculator
+
+- The user approved the local visual review on the Build 63 baseline. Treating Only hides chemical, tare and packing-only results and ignores stored chemical or tare. Weight-unit orders ignore stored PC. Returning to an applicable operation or unit restores the entered values.
+- Restored the final total step in the Treating Only guide and aligned Quick Seed’s bilingual field names and pre-chemical results wording. Reused the existing layout, cards, navigation and manual sample entry. Formula, rounding, Pack All basis and storage behavior are preserved. [Project Memory](PROJECT_MEMORY.md#build-64-phase-1-quick-seed-candidate)
+
 ## v2.5 TEST Build 63 — Calculation disclosures
 
 - Kept Calculation Breakdown and How Was This Calculated? visible on Line 1, Line 3, Line 4 and Leg. Both show bilingual instructions until inputs are valid and use the current result after recovery or reopening a saved order.

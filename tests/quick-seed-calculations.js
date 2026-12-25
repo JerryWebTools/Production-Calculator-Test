@@ -21,7 +21,7 @@ const appCode = [
   sourceBetween(app, 'function formulaText(', '\n'),
   sourceBetween(app, 'function packFormula(', 'function renderLinePackAll('),
   sourceBetween(app, "let qsOperation=", 'function saveQuickSeedDraft('),
-  sourceBetween(app, 'function syncQsOperation(', '\n'),
+  sourceBetween(app, 'function syncQsOperation(', 'const QS_ORDERS_KEY'),
   sourceBetween(app, 'function qsDecimalFraction(', '// Pack All works'),
   sourceBetween(app, 'function renderPackAll(', "$('quickSeedHome').onclick="),
   sourceBetween(app, "document.querySelectorAll('[data-qs-operation]').forEach(b=>b.addEventListener",
@@ -70,9 +70,7 @@ function runCalculator(inputs) {
     assert.ok(elements.has(id), 'Missing Quick Seed element: ' + id);
     return elements.get(id);
   };
-  const fillCard = mockElement();
   const totalMeaning = mockElement();
-  $('qsFillKg').closest = () => fillCard;
   $('qsTotalKg').closest = () => ({ querySelector: () => totalMeaning });
 
   const document = {
@@ -99,7 +97,10 @@ function runCalculator(inputs) {
 
   return {
     net: weight('qsNet'), fill: weight('qsFill'), gross: weight('qsGross'), total: weight('qsTotal'),
-    fillHidden: fillCard.hidden, grossHidden: $('qsGrossCard').hidden, pcHidden: $('qsPcField').hidden,
+    fillHidden: $('qsFillCard').hidden, grossHidden: $('qsGrossCard').hidden, pcHidden: $('qsPcField').hidden,
+    chemHidden: $('qsChemField').hidden, tareHidden: $('qsTareField').hidden,
+    packFillHidden: $('qsPackAllFillCard').hidden,
+    guideTitles: $('qsGuide').children.slice(1).map(step => step.children[0].textContent),
     heading: $('qsTotalHeading').textContent,
     samples: breakdown['Samples (KG)'], raw: breakdown['Seed + Overpack + Samples'],
     seedPerBag: breakdown['Seed + Overpack / EA'], orderError: error('qsError'),
@@ -175,6 +176,15 @@ const approved = [
   ['Treating Only ignores chemical and hides packing weights',
     { ...kgOrder, operation: 'treat', Over: 1, Chem: '', Samples: 5, Tare: '.1' }, {
       total: kgLb('26', '57.32'), fillHidden: true, grossHidden: true, orderError: null
+    }],
+  ['Treating Only ignores invalid stored chemical, tare and weight-mode PC',
+    { ...kgOrder, operation: 'treat', Pc: 'invalid', Chem: 'invalid', Tare: 'invalid',
+      Over: 1, Samples: 5, Available: 40 }, {
+      total: kgLb('26', '57.32'), pcHidden: true, chemHidden: true, tareHidden: true,
+      fillHidden: true, grossHidden: true, packFillHidden: true, orderError: null,
+      pack: pack(3, 2, '+1', extra, '4.700', '30.300', '30.300'),
+      guideTitles: ['1. Calculate Net Seed per Bag', '2. Add Overpack per Bag',
+        '3. Calculate Total Net Seed and Overpack', '4. Calculate Total Seed Required']
     }],
   ['Packing Only with untreated material and pre-chemical available seed',
     { ...kgOrder, operation: 'pack', Over: 1, Samples: 5, Available: '25.25' }, {

@@ -124,6 +124,15 @@ The centralized [UI design standard](DESIGN_SYSTEM.md) is mandatory for all rema
 - Local verification passed all 28 new disclosure scenarios over four Chromium viewport/language profiles, 281 calculation scenarios including the 16 Phase 2.3 corrections, 34 timing checks, the Pack All and Overpack checks, and the Saved Orders browser suite. The complete existing Chromium suite also passed, including the Line 3, Line 4 and Leg matrices, persistence, and the bilingual offline upgrades to Build 63 from deployed Builds 61 and 62. The upgrades preserved saved calculations, drafts, settings, preferences and Quick Notes.
 - Standalone findings remain deferred to its dedicated phase. They include guide visibility, the saved-list and Pack Only title after returning from Settings, Pack All help that references Lines 3/4, and legacy untranslated labels and dialogs.
 
+### Build 64 Phase 1 Quick Seed candidate
+
+- The user authorized Quick Seed-only corrections on Build 63. Treating Only hides and disables Chemical Weight and Bag Tare, excludes both from validation and keeps the final total step of the guide. Packing modes keep the existing chemical requirement, optional tare, fill and applicable gross results. KS/MS keep PC ahead of Quantity (EA); KG/LB hide and ignore PC. Hidden values remain in existing saved orders and drafts so they return when applicable.
+- Quick Seed keeps its approved panels, unit controls, manual sample KG, saved orders, Quick Calculator shortcut, disclosures and pre-chemical Pack All in all three operations. Treating Only omits the duplicate packing fill output. Bilingual group names and the order, breakdown and inventory wording match the existing input basis. The operational question about already-treated Quick Seed inventory remains open.
+- Local verification passed 282 calculation scenarios, including 52 Quick Seed checks, 34 timing checks, 12 JavaScript syntax checks, Saved Orders and the existing Chromium suites. The new Quick Seed browser suite covered three modes, all four units, hidden inputs, validation, saved reopening and language switching, plus 168 mode/appearance combinations at 390 and 1280 CSS px. The existing bilingual offline upgrades passed on an isolated rerun.
+- Local review uses the Build 63 version identifier. Native Safari/iPhone checks and release authorization remain pending. Standalone stays deferred and Bulk stays paused.
+
+- The user approved the local visual review and authorized committing Phase 1 separately and proceeding to Line 1.
+
 ### Pending verification
 
 Phase 2.1 added the existing Line 1 regression script and syntax checks for `brain.js` and `sw.js` to the Node.js 22 CI job. All six commands passed locally on Build 51, including 29 reported regression scenarios. PR #13 merged at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`, and the post-merge push run completed successfully. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)

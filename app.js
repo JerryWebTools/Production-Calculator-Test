@@ -1412,7 +1412,38 @@ const qsDraftFields=['qsSize','qsEa','qsPc','qsOver','qsChem','qsSamples','qsTar
 let qsOperation='both';
 function saveQuickSeedDraft(){try{localStorage.setItem(QS_DRAFT_KEY,JSON.stringify({fields:Object.fromEntries(qsDraftFields.map(id=>[id,$(id).value])),unit:$('qsUnit').value,operation:qsOperation}));}catch(e){console.warn('Quick Seed draft could not be saved',e);}}
 function restoreQuickSeedDraft(){try{const raw=localStorage.getItem(QS_DRAFT_KEY);if(!raw)return;const draft=JSON.parse(raw);if(draft&&draft.fields){qsDraftFields.forEach(id=>{if(typeof draft.fields[id]==='string')$(id).value=draft.fields[id];});if(['KS','MS','KG','LB'].includes(draft.unit))$('qsUnit').value=draft.unit;if(['treat','both','pack'].includes(draft.operation))qsOperation=draft.operation;}}catch(e){console.warn('Quick Seed draft could not be restored',e);}}
-function syncQsOperation(){const chemField=$('qsChem'),chemHelp=$('qsChemHelp');if(chemField){const treatingOnly=qsOperation==='treat';chemField.disabled=treatingOnly;chemField.hidden=treatingOnly;const na=$('qsChemNA');if(na)na.hidden=!treatingOnly;chemField.placeholder=treatingOnly?'N/A':'1';chemField.setAttribute('aria-label',treatingOnly?'Chemical percentage not applicable for Treating Only':'Chemical percentage');if(chemHelp)chemHelp.textContent=prefs.language==='es'?(treatingOnly?'No requerido para Solo tratamiento':'Ejemplos: 1% normal · 1.2% arrugada · 0% sin tratar'):(treatingOnly?'Not required for Treating Only':'Examples: 1% Normal · 1.2% Shrunken · 0% Untreated');}document.querySelectorAll('[data-qs-operation]').forEach(b=>{const active=b.dataset.qsOperation===qsOperation;b.classList.toggle('qsOperationActive',active);b.setAttribute('aria-pressed',String(active));});const heading=$('qsTotalHeading');if(heading)heading.textContent=prefs.language==='es'?(qsOperation==='pack'?'SEMILLA TOTAL PARA EMPACAR':qsOperation==='treat'?'SEMILLA TOTAL PARA TRATAR':'SEMILLA TOTAL REQUERIDA'):(qsOperation==='pack'?'TOTAL SEED FOR PACKING':qsOperation==='treat'?'TOTAL SEED TO TREAT':'TOTAL SEED REQUIRED');const help=$('qsOperationHelp');if(help){const es=prefs.language==='es';const messages={treat:es?'Calcula la semilla necesaria para tratamiento, sin pesos de empaque.':'Calculate seed needed for treatment. No packing weights.',both:es?'Calcula la semilla para tratamiento y los pesos objetivo por bolsa.':'Calculate seed needed for treatment and target bag weights.',pack:es?'Calcula la semilla para empaque y los pesos objetivo por bolsa.':'Calculate seed needed for packing and target bag weights.'};help.textContent=messages[qsOperation]||messages.both;help.dataset.align=qsOperation==='treat'?'left':qsOperation==='pack'?'right':'center';}}
+function syncQsOperation(){
+ const es=prefs.language==='es',t=(en,sp)=>es?sp:en;
+ const treatingOnly=qsOperation==='treat';
+ for(const [field,input] of [['qsChemField','qsChem'],['qsTareField','qsTare']]){
+  $(field).hidden=treatingOnly;
+  $(input).disabled=treatingOnly;
+ }
+ $('qsChemHelp').textContent=t('Examples: 1% Normal Corn · 1.2% Shrunken Corn · 0% Untreated','Ejemplos: 1% maíz normal · 1.2% maíz shrunken · 0% sin tratar');
+ $('qsFillCard').hidden=treatingOnly;
+ $('qsPackAllFillCard').hidden=treatingOnly;
+ $('qsPackAllIntro').textContent=t('Samples (KG) are reserved first.','Primero se reservan las muestras (KG).');
+ if(!treatingOnly)$('qsPackAllIntro').textContent+=' '+t('Chemical weight changes the fill weight, but the available seed is measured before chemical.','El peso del químico cambia el peso de llenado, pero la semilla disponible se mide antes del químico.');
+ document.querySelectorAll('[data-qs-operation]').forEach(b=>{
+  const active=b.dataset.qsOperation===qsOperation;
+  b.classList.toggle('qsOperationActive',active);
+  b.setAttribute('aria-pressed',String(active));
+ });
+ const headings={
+  treat:t('TOTAL SEED TO TREAT','SEMILLA TOTAL PARA TRATAR'),
+  both:t('TOTAL SEED REQUIRED','SEMILLA TOTAL REQUERIDA'),
+  pack:t('TOTAL SEED FOR PACKING','SEMILLA TOTAL PARA EMPACAR')
+ };
+ $('qsTotalHeading').textContent=headings[qsOperation];
+ const messages={
+  treat:t('Calculate seed needed for treatment. No packing weights.','Calcula la semilla necesaria para tratamiento, sin pesos de empaque.'),
+  both:t('Calculate seed needed for treatment and target bag weights.','Calcula la semilla para tratamiento y los pesos objetivo por bolsa.'),
+  pack:t('Calculate seed needed for packing and target bag weights.','Calcula la semilla para empaque y los pesos objetivo por bolsa.')
+ };
+ const help=$('qsOperationHelp');
+ help.textContent=messages[qsOperation];
+ help.dataset.align=treatingOnly?'left':qsOperation==='pack'?'right':'center';
+}
 const QS_ORDERS_KEY='production-calculator-quick-seed-saved-orders-v1';
 function qsReadOrders(){try{const v=JSON.parse(localStorage.getItem(QS_ORDERS_KEY)||'[]');return Array.isArray(v)?v:[]}catch{return []}}
 function qsWriteOrders(v){try{localStorage.setItem(QS_ORDERS_KEY,JSON.stringify(v));return true}catch{return false}}
@@ -1559,7 +1590,7 @@ function renderPackAll(order){
   quotient:[quotientNumerator,quotientDenominator]
  },count,t);
  $('qsPackAllEa').textContent=fmt(count,0)+' EA';
- $('qsPackAllStatus').textContent=order.chemicalPct===0?t('Untreated Seed','Semilla sin tratar'):t('Treated Seed (chemical added to fill weight)','Semilla tratada (químico incluido en peso de llenado)');
+ $('qsPackAllStatus').textContent=order.chemicalPct===0?t('Untreated Seed','Semilla sin tratar'):t('Chemical weight included in fill weight','Peso del químico incluido en el peso de llenado');
  $('qsPackAllPoEa').textContent=fmt(order.ea,0)+' EA';
  $('qsPackAllDifference').textContent=(difference>0?'+':'')+fmt(difference,0)+' EA';
  $('qsPackAllDifferenceMessage').textContent=difference>0?t('Extra bags possible','Bolsas adicionales posibles'):difference<0?t('Bags short of order','Bolsas faltantes de la orden'):t('Exact order quantity','Cantidad exacta de la orden');
@@ -1575,21 +1606,36 @@ function renderQuickSeed(){syncQsOperation();saveQuickSeedDraft();const es=prefs
  $('qsPackAllHint').textContent=t('Enter available seed to estimate how many full bags you can pack.','Ingresa la semilla disponible para calcular cuántas bolsas completas puedes empacar.');
  $('qsAvailable').placeholder=t('Example: ','Ejemplo: ')+(($('qsTotalKg').textContent.match(/[\\d,]+/)||[])[0]||'1838')+' KG';
  const unit=$('qsUnit').value,needsPc=unit==='KS'||unit==='MS';
+ const packing=qsOperation!=='treat';
  $('qsPcField').hidden=!needsPc;
+ $('qsPc').disabled=!needsPc;
  document.querySelectorAll('[data-qs-unit]').forEach(b=>{const active=b.dataset.qsUnit===unit;b.classList.toggle('qsUnitActive',active);b.setAttribute('aria-pressed',String(active));});
- const ids=['qsSize','qsEa','qsOver','qsSamples'];if(qsOperation!=='treat')ids.push('qsChem');
- const fieldsComplete=ids.every(id=>$(id).value!=='')&&(!needsPc||$('qsPc').value!=='');
+ const ids=['qsSize','qsEa','qsOver','qsSamples'];
+ if(needsPc)ids.push('qsPc');
+ if(packing)ids.push('qsChem');
+ const fieldsComplete=ids.every(id=>$(id).value!=='');
  const size=Number($('qsSize').value),ea=Number($('qsEa').value),pc=Number($('qsPc').value);
- const over=Number($('qsOver').value),chem=qsOperation==='treat'?0:Number($('qsChem').value),samples=Number($('qsSamples').value);
- const tare=$('qsTare').value===''?0:Number($('qsTare').value);
+ const over=Number($('qsOver').value),chem=packing?Number($('qsChem').value):0,samples=Number($('qsSamples').value);
+ const tareValue=packing?$('qsTare').value:'';
+ const tare=Number(tareValue);
  const clear=()=>{if($('qsFormula'))$('qsFormula').textContent='';renderPackAll(null);['qsNetKg','qsNetLb','qsFillKg','qsFillLb','qsGrossKg','qsGrossLb','qsTotalKg','qsTotalLb'].forEach(id=>$(id).textContent='—');$('qsBreakdown').replaceChildren();$('qsGuide').replaceChildren();$('qsGrossCard').hidden=true;};
  $('qsError').hidden=true;
  if(!fieldsComplete){clear();return;}
- const numericFields=['qsSize','qsEa','qsPc','qsOver','qsSamples','qsTare'];if(qsOperation!=='treat')numericFields.push('qsChem');
- const numericSyntax=numericFields.every(id=>id==='qsPc'&&!needsPc||id==='qsTare'&&$('qsTare').value===''||/^(?:\d+(?:\.\d*)?|\.\d+)$/.test($(id).value.trim()));
+ if(tareValue!=='')ids.push('qsTare');
+ const numericSyntax=ids.every(id=>/^(?:\d+(?:\.\d*)?|\.\d+)$/.test($(id).value.trim()));
  const valid=numericSyntax&&Number.isFinite(size)&&size>0&&Number.isSafeInteger(ea)&&ea>0&&(!needsPc||Number.isFinite(pc)&&pc>0)&&
    [over,chem].every(x=>Number.isFinite(x)&&x>=0&&x<=100)&&[samples,tare].every(x=>Number.isFinite(x)&&x>=0);
- if(!valid){clear();$('qsError').textContent=t('Enter a positive pack size, whole-number EA, valid PC for KS/MS, percentages from 0 to 100, and nonnegative samples/tare.','Ingresa tamaño positivo, EA entero, PC válido para KS/MS, porcentajes de 0 a 100 y muestras/tara no negativas.');$('qsError').hidden=false;return;}
+ if(!valid){
+  clear();
+  const pcHelp=needsPc?t(', positive PC',', PC positivo'):'';
+  $('qsError').textContent=packing&&needsPc
+   ?t('Enter a positive pack size, whole-number EA, valid PC for KS/MS, percentages from 0 to 100, and nonnegative samples/tare.','Ingresa un tamaño de empaque positivo, EA entero, PC válido para KS/MS, porcentajes de 0 a 100 y valores no negativos para muestras y tara.')
+   :packing
+   ?t(`Enter a positive pack size, whole-number EA, percentages from 0 to 100, and nonnegative samples and tare.`,`Ingresa un tamaño de empaque positivo, EA entero, porcentajes de 0 a 100 y valores no negativos para muestras y tara.`)
+   :t(`Enter a positive pack size, whole-number EA${pcHelp}, overpack from 0 to 100%, and nonnegative samples.`,`Ingresa un tamaño de empaque positivo, EA entero${pcHelp}, sobreempaque de 0 a 100% y muestras no negativas.`);
+  $('qsError').hidden=false;
+  return;
+ }
  const exactLbPerKg=2.2046226218487757;
  const base=unit==='KS'?size*1000/pc/exactLbPerKg:unit==='MS'?size*1000000/pc/exactLbPerKg:unit==='LB'?size/exactLbPerKg:size;
  const overKg=base*over/100,seedWithOverpack=base+overKg;
@@ -1613,10 +1659,9 @@ function renderQuickSeed(){syncQsOperation();saveQuickSeedDraft();const es=prefs
  const setWeight=(prefix,value,round=false)=>{$(prefix+'Kg').textContent=fmt(value,round?0:3)+' KG';$(prefix+'Lb').textContent=lb(value)+' LB';};
  setWeight('qsNet',base);setWeight('qsFill',fill);setWeight('qsGross',gross);setWeight('qsTotal',total,true);$('qsFormula').textContent=formulaText(size,unit,pc,base,ea,over,samples,2.20462);
  $('qsAvailable').placeholder=t('Example: ','Ejemplo: ')+fmt(total,0)+' KG';
- const fillCard=$('qsFillKg').closest('.qsSmallCard');if(fillCard)fillCard.hidden=qsOperation==='treat';
  const totalMeaning=$('qsTotalKg').closest('.qsTotalCard')?.querySelector('.qsMeaning');
  if(totalMeaning)totalMeaning.textContent=t('Seed required before chemical, including overpack and samples. Chemical and bag tare are excluded in every operation mode.','Semilla requerida antes del químico, incluyendo sobreempaque y muestras. Se excluyen químico y tara en todos los modos.');
- $('qsGrossCard').hidden=qsOperation==='treat'||$('qsTare').value===''||tare<=0;
+ $('qsGrossCard').hidden=!packing||tare<=0;
  renderPackAll({seedPerBag:seedWithOverpack,fillPerBag:fill,samples,chemicalPct:chem,ea,seedFraction,samplesFraction});
 
  // Show a complete per-bag section first, then the matching totals for the entire order.
@@ -1628,33 +1673,33 @@ function renderQuickSeed(){syncQsOperation();saveQuickSeedDraft();const es=prefs
  const addHeading=label=>{const h=document.createElement('h3');h.className='qsBreakHeading';h.textContent=label;breakdown.append(h);};
  const addRow=(name,value)=>{const div=document.createElement('div');div.className='detailrow';const label=document.createElement('span');label.textContent=name;const strong=document.createElement('strong');strong.textContent=value;div.append(label,strong);breakdown.append(div);};
  addHeading(t('Order Details','Detalles de la orden'));
- addRow(t('Pack Size','Tamaño de bolsa'),pct(size)+' '+unit);
+ addRow(t('Pack Size','Tamaño de empaque'),pct(size)+' '+unit);
  if(needsPc)addRow(t('Seed Count (PC)','Conteo de semillas (PC)'),pct(pc)+' '+t('seeds/LB','semillas/LB'));
- addRow(t('Quantity','Cantidad'),ea+' EA');
+ addRow(t('Quantity (EA)','Cantidad (EA)'),ea+' EA');
  addRow(t('Overpack (%)','Sobreempaque (%)'),pct(over)+'%');
- if(qsOperation!=='treat')addRow(t('Chemical (%)','Químico (%)'),pct(chem)+'%');
+ if(packing)addRow(t('Chemical Weight (%)','Peso del químico (%)'),pct(chem)+'%');
  addRow(t('Samples (KG)','Muestras (KG)'),kg(samples)+' KG');
- if(qsOperation!=='treat')addRow(t('Bag Tare (KG)','Tara de bolsa (KG)'),$('qsTare').value===''?t('Not entered','No ingresada'):kg(tare)+' KG');
+ if(packing)addRow(t('Bag Tare (KG)','Tara de bolsa (KG)'),$('qsTare').value===''?t('Not entered','No ingresada'):kg(tare)+' KG');
  addHeading(t('Per Bag (1 EA)','Por bolsa (1 EA)'));
  [
  [t('Net Seed / EA (before overpack)','Semilla neta / EA (antes del sobreempaque)'),weight(base)],
  [t('Overpack / EA','Sobreempaque / EA'),pct(over)+'% = '+weight(overKg)],
  [t('Seed + Overpack / EA','Semilla + sobreempaque / EA'),weight(seedWithOverpack)],
- ...(qsOperation!=='treat'?[[t('Chemical Weight / EA','Peso químico / EA'),pct(chem)+'% = '+weight(chemicalKg)],[t('Fill Weight / EA','Peso de llenado / EA'),weight(fill)]]:[]),
- ...(qsOperation!=='treat'&&tare>0?[[t('Bag Tare / EA','Tara de bolsa / EA'),weight(tare)],[t('Gross Bag Weight / EA','Peso bruto / EA'),weight(gross)]]:[])
+ ...(packing?[[t('Chemical Weight / EA','Peso del químico / EA'),pct(chem)+'% = '+weight(chemicalKg)],[t('Fill Weight / EA','Peso de llenado / EA'),weight(fill)]]:[]),
+ ...(packing&&tare>0?[[t('Bag Tare / EA','Tara de bolsa / EA'),weight(tare)],[t('Gross Bag Weight / EA','Peso bruto / EA'),weight(gross)]]:[])
  ].forEach(([name,value])=>addRow(name,value));
  addHeading(t('Order Totals ('+ea+' EA)','Totales de la orden ('+ea+' EA)'));
  [
  [t('Total Net Seed (before overpack)','Semilla neta total (antes del sobreempaque)'),weight(totalNet)],
  [t('Total Overpack','Sobreempaque total'),weight(totalOver)],
  [t('Total Seed + Overpack','Semilla total + sobreempaque'),weight(orderSeed)],
- ...(qsOperation!=='treat'?[[t('Total Chemical Weight','Peso químico total'),weight(totalChemical)],[t('Total Fill Weight','Peso de llenado total'),weight(totalFill)]]:[]),
- ...(qsOperation!=='treat'&&tare>0?[[t('Total Bag Tare','Tara total de bolsas'),weight(totalTare)],[t('Total Gross Bag Weight','Peso bruto total de bolsas'),weight(totalGross)]]:[])
+ ...(packing?[[t('Total Chemical Weight','Peso total del químico'),weight(totalChemical)],[t('Total Fill Weight','Peso de llenado total'),weight(totalFill)]]:[]),
+ ...(packing&&tare>0?[[t('Total Bag Tare','Tara total de bolsas'),weight(totalTare)],[t('Total Gross Bag Weight','Peso bruto total de bolsas'),weight(totalGross)]]:[])
  ].forEach(([name,value])=>addRow(name,value));
  addHeading(t('Seed Required','Semilla requerida'));
  addRow(t('Samples','Muestras'),weight(samples));
  addRow(t('Seed + Overpack + Samples','Semilla + sobreempaque + muestras'),weight(raw));
- addRow(qsOperation==='pack'?t('TOTAL SEED FOR PACKING (rounded up)','SEMILLA TOTAL PARA EMPACAR (redondeada)'):qsOperation==='both'?t('TOTAL SEED TO TREAT & PACK (rounded up)','SEMILLA TOTAL PARA TRATAR Y EMPACAR (redondeada)'):t('TOTAL SEED TO TREAT (rounded up)','SEMILLA TOTAL PARA TRATAR (redondeada)'),weight(total));
+ addRow(qsOperation==='pack'?t('TOTAL SEED FOR PACKING (rounded up)','SEMILLA TOTAL PARA EMPACAR (redondeada)'):qsOperation==='both'?t('TOTAL SEED REQUIRED (rounded up)','SEMILLA TOTAL REQUERIDA (redondeada)'):t('TOTAL SEED TO TREAT (rounded up)','SEMILLA TOTAL PARA TRATAR (redondeada)'),weight(total));
 
  const conversion=needsPc
    ?pct(size)+' '+unit+' × '+(unit==='KS'?'1,000':'1,000,000')+' = '+fmt(size*(unit==='KS'?1000:1000000),0)+' '+t('seeds','semillas')+'\n'+fmt(size*(unit==='KS'?1000:1000000),0)+' ÷ '+pct(pc)+' PC = '+lb(base)+' LB\n'+lb(base)+' LB ÷ 2.20462 ≈ '+kg(base)+' KG'
@@ -1675,16 +1720,16 @@ function renderQuickSeed(){syncQsOperation();saveQuickSeedDraft();const es=prefs
   explanation:t('Multiply the seed weight for one bag by the quantity of bags (EA). This shows the total base seed, total overpack, and combined seed needed for the order before samples.','Multiplica el peso de semilla de una bolsa por la cantidad de bolsas (EA). Así obtienes la semilla base total, el sobreempaque total y la semilla combinada para la orden antes de muestras.'),
   math:kg(base)+' KG × '+ea+' EA = '+kg(totalNet)+' KG '+t('net seed','semilla neta')+'\n'+kg(overKg)+' KG × '+ea+' EA = '+kg(totalOver)+' KG '+t('overpack','sobreempaque')+'\n'+kg(totalNet)+' + '+kg(totalOver)+' = '+kg(orderSeed)+' KG'
  },
- {
-  title:t('Calculate Chemical Weight','Calcular peso químico'),
-  explanation:t('Chemical weight is calculated from seed plus overpack. It changes the treated fill weight, but does not increase the seed quantity that must be treated. The total is for all EA.','El peso químico se calcula sobre la semilla con sobreempaque. Aumenta el peso de llenado tratado, pero no la cantidad de semilla que se debe tratar. El total corresponde a todas las EA.'),
+ ...(packing?[{
+  title:t('Calculate Chemical Weight','Calcular el peso del químico'),
+  explanation:t('Chemical weight is calculated from seed plus overpack. It changes the treated fill weight, but does not increase the seed quantity that must be treated. The total is for all EA.','El peso del químico se calcula sobre la semilla con sobreempaque. Aumenta el peso de llenado tratado, pero no la cantidad de semilla que se debe tratar. El total corresponde a todas las EA.'),
   math:kg(seedWithOverpack)+' KG × '+pct(chem)+'% = '+kg(chemicalKg)+' KG / EA\n'+kg(chemicalKg)+' KG × '+ea+' EA = '+kg(totalChemical)+' KG '+t('total chemical','químico total')
  },
  {
   title:t('Calculate Fill Weight','Calcular peso de llenado'),
-  explanation:t('Fill Weight is the target weight of treated seed inside each bag: seed plus overpack plus chemical. Multiplying by EA gives the total treated fill weight for the order. Bag tare is excluded.','El peso de llenado es el peso objetivo de semilla tratada dentro de cada bolsa: semilla más sobreempaque más químico. Multiplicarlo por EA da el peso total de llenado tratado. No incluye tara.'),
+  explanation:t('Fill Weight is the target weight inside each bag: seed plus overpack and any applicable chemical weight. Multiply by EA for the order’s total fill weight. Bag tare is excluded.','El peso de llenado es el peso objetivo dentro de cada bolsa: semilla más sobreempaque y el peso del químico cuando corresponda. Multiplícalo por EA para obtener el peso total de llenado de la orden. No incluye tara.'),
   math:kg(seedWithOverpack)+' + '+kg(chemicalKg)+' = '+kg(fill)+' KG / EA\n'+kg(fill)+' KG × '+ea+' EA = '+kg(totalFill)+' KG '+t('total fill','llenado total')
- },
+ }] : []),
  ...(tare>0?[{
   title:t('Add Bag Tare for Gross Weight','Agregar tara para peso bruto'),
   explanation:t('Bag tare is the empty bag weight. Add it to Fill Weight to get the gross weight per bag; multiply by EA for the order total. Tare does not affect Seed to Treat.','La tara es el peso de la bolsa vacía. Súmala al peso de llenado para obtener el peso bruto por bolsa; multiplica por EA para el total. La tara no afecta la semilla requerida para tratar.'),
@@ -1697,11 +1742,10 @@ function renderQuickSeed(){syncQsOperation();saveQuickSeedDraft();const es=prefs
  }
  ];
  const guide=$('qsGuide');guide.replaceChildren();
- const visibleSteps=qsOperation==='treat'?steps.filter((_,i)=>![3,4,5].includes(i)):steps;
  const intro=document.createElement('p');intro.className='muted tiny';
  intro.textContent=t('Steps display rounded numbers, but calculations use full internal precision. KG: 3 decimals; LB: 2 decimals.','Los pasos muestran números redondeados, pero los cálculos usan precisión interna completa. KG: 3 decimales; LB: 2 decimales.');
  guide.append(intro);
- visibleSteps.forEach((step,i)=>{
+ steps.forEach((step,i)=>{
   const section=document.createElement('section');section.className='guideStep';
   const h=document.createElement('strong');h.textContent=(i+1)+'. '+step.title;
   const desc=document.createElement('p');desc.className='qsStepMeaning';desc.textContent=step.explanation;

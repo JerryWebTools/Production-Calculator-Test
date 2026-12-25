@@ -1746,12 +1746,169 @@ def exercise_calculation_disclosures(page, url, line, operation, steps, notice, 
     expect_details()
 
 
+
+def verify_quick_seed_modes(browser, url, screenshots):
+    modes = ("treat", "both", "pack")
+    units = (("KS", "25", "15 KG"), ("MS", ".025", "15 KG"),
+             ("KG", "10", "26 KG"), ("LB", "22", "26 KG"))
+    for language, width in (("en", 1280), ("es", 390)):
+        es = language == "es"
+        with browser.new_context(viewport={"width": width, "height": 844},
+                                 is_mobile=es, has_touch=es, ignore_https_errors=True) as context:
+            seed_preferences(context, language, "light" if es else "dark", "yellow" if es else "blue")
+            page = context.new_page()
+            get = lambda ident: select(page, ident)
+
+            def enter(ident, value):
+                field = get(ident)
+                field.focus()
+                field.fill(value)
+                expect(field).to_have_value(value)
+
+            start(page, url)
+            get("quickSeedHome").click()
+            root = get("quickSeed")
+            expect(root.get_by_role("group", name="Modo de operación" if es else "Operation Mode")).to_be_visible()
+            expect(root.get_by_role("group", name="Seleccionar unidad" if es else "Select Unit")).to_be_visible()
+            enter("qsEa", "2")
+            enter("qsOver", "1")
+            enter("qsSamples", "5")
+            enter("qsAvailable", "40")
+
+            for mode in modes:
+                root.locator(f'[data-qs-operation="{mode}"]').click()
+                packing = mode != "treat"
+                if packing:
+                    enter("qsChem", "1" if mode == "both" else "0")
+                    enter("qsTare", "0.250" if mode == "both" else "")
+                for ident in ("qsChem", "qsTare"):
+                    expect(get(ident)).to_be_visible() if packing else expect(get(ident)).to_be_hidden()
+                    expect(get(ident)).to_be_enabled() if packing else expect(get(ident)).to_be_disabled()
+                for unit, size, total in units:
+                    root.locator(f'[data-qs-unit="{unit}"]').click()
+                    enter("qsSize", size)
+                    if unit in ("KS", "MS"):
+                        expect(get("qsPc")).to_be_visible()
+                        assert get("qsPc").evaluate("""el => Boolean(
+                            el.compareDocumentPosition(document.querySelector('#qsEa')) &
+                                Node.DOCUMENT_POSITION_FOLLOWING)""")
+                        enter("qsPc", "0")
+                        expect(get("qsError")).to_be_visible()
+                        enter("qsPc", "2500")
+                    else:
+                        expect(get("qsPc")).to_be_hidden()
+                        expect(get("qsPc")).to_be_disabled()
+                    expect(get("qsTotalKg")).to_have_text(total)
+                    expect(get("qsError")).to_be_hidden()
+                    expect(get("qsPackAllEa")).not_to_have_text("—")
+                (expect(get("qsFillCard")).to_be_visible() if packing
+                 else expect(get("qsFillCard")).to_be_hidden())
+                (expect(get("qsPackAllFillCard")).to_be_visible() if packing
+                 else expect(get("qsPackAllFillCard")).to_be_hidden())
+                (expect(get("qsGrossCard")).to_be_visible() if mode == "both"
+                 else expect(get("qsGrossCard")).to_be_hidden())
+                if mode == "both":
+                    expect(get("qsChem")).to_have_accessible_name(
+                        "Peso del químico (%)" if es else "Chemical Weight (%)")
+                root.locator('[data-qs-unit="KG"]').click()
+                enter("qsSize", "10")
+                if mode == "both":
+                    expect(get("qsFillKg")).to_have_text("10.201 KG")
+                    expect(get("qsGrossKg")).to_have_text("10.451 KG")
+                if mode == "pack":
+                    expect(get("qsFillKg")).to_have_text("10.100 KG")
+                if screenshots:
+                    page.evaluate("window.scrollTo({top:0, behavior:'instant'})")
+                    page.screenshot(path=screenshots / f"quick-seed-{mode}-{language}-{width}.png",
+                                    full_page=True, animations="disabled")
+                if mode == "treat":
+                    get("qsGuideDetails").locator("summary").click()
+                    expect(get("qsGuide").locator(".guideStep")).to_have_count(4)
+                    expect(get("qsGuide").locator(".guideStep").last).to_contain_text("26 KG")
+                    get("qsGuideDetails").locator("summary").click()
+
+            # Use real mode switching to retain bad packing values without
+            # validating them on an order where they are inapplicable.
+            for ident, value in (("qsTare", "invalid"), ("qsChem", "1")):
+                enter(ident, value)
+            expect(get("qsError")).to_be_visible()
+            expect(get("qsTotalKg")).to_have_text("—")
+            enter("qsChem", "invalid")
+            root.locator('[data-qs-unit="KS"]').click()
+            enter("qsPc", "invalid")
+            root.locator('[data-qs-unit="KG"]').click()
+            root.locator('[data-qs-operation="treat"]').click()
+            expect(get("qsTotalKg")).to_have_text("26 KG")
+            expect(get("qsPackAllEa")).to_have_text("3 EA")
+            get("qsBreakdownDetails").locator("summary").click()
+            expect(get("qsBreakdown")).to_contain_text("26.000 KG / 57.32 LB")
+            enter("qsOrderName", "Quick Seed mode fixture")
+            get("qsSaveOrder").click()
+            page.reload()
+            get("quickSeedHome").click()
+            get("qsSavedOrders").get_by_role("button", name="Abrir" if es else "Open").click()
+            expect(get("qsTotalKg")).to_have_text("26 KG")
+            root.locator('[data-qs-operation="pack"]').click()
+            for ident in ("qsTare", "qsChem"):
+                expect(get(ident)).to_have_value("invalid")
+            expect(get("qsError")).to_be_visible()
+            enter("qsChem", "0")
+            enter("qsTare", "0")
+            expect(get("qsTotalKg")).to_have_text("26 KG")
+            expect(get("qsGrossCard")).to_be_hidden()
+            get("qsQuickShortcut").click()
+            expect(get("quick")).to_be_visible()
+            get("quickExit").click()
+            expect(root).to_be_visible()
+            expect(get("qsTotalKg")).to_have_text("26 KG")
+            get("settingsBtn").click()
+            get("prefLanguage").select_option("en" if es else "es")
+            get("prefsBack").click()
+            expect(get("qsChem")).to_have_accessible_name(
+                "Chemical Weight (%)" if es else "Peso del químico (%)")
+            expect(get("qsTotalKg")).to_have_text("26 KG")
+            print(f"PASS Quick Seed modes, all 4 units, validation and saved reopen · {language}/{width}px",
+                  flush=True)
+
+    for theme in ("dark", "light"):
+        for accent in ("blue", "red", "green", "yellow", "pink", "gray", "black"):
+            for language in ("en", "es"):
+                for width in (390, 1280):
+                    with browser.new_context(viewport={"width": width, "height": 844},
+                                             is_mobile=width < 500, has_touch=width < 500,
+                                             service_workers="block", ignore_https_errors=True) as context:
+                        seed_preferences(context, language, theme, accent)
+                        page = context.new_page()
+                        start(page, url)
+                        select(page, "quickSeedHome").click()
+                        for mode in modes:
+                            page.locator(f'[data-qs-operation="{mode}"]').click()
+                            assert page.evaluate("""([mode, theme, accent]) => {
+                                const get = id => document.getElementById(id);
+                                const shown = id => get(id).checkVisibility();
+                                const css = document.documentElement.dataset;
+                                return css.theme === theme && css.quickAccent === accent &&
+                                    document.documentElement.scrollWidth === innerWidth &&
+                                    shown('qsSize') && shown('qsEa') && shown('qsSamples') &&
+                                    shown('qsAvailable') && shown('qsBreakdownDetails') &&
+                                    shown('qsGuideDetails') &&
+                                    shown('qsChem') === (mode !== 'treat') &&
+                                    shown('qsTare') === (mode !== 'treat') &&
+                                    shown('qsFillCard') === (mode !== 'treat') &&
+                                    get('qsTotalKg').getBoundingClientRect().top <
+                                        get('qsNetKg').getBoundingClientRect().top &&
+                                    (accent !== 'yellow' ||
+                                        getComputedStyle(get('qsTotalHeading')).color === 'rgb(17, 24, 39)');
+                            }""", [mode, theme, accent]), (mode, theme, accent, language, width)
+            print(f"PASS Quick Seed appearance · {theme}/{accent} · EN/ES at 390 and 1280px", flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium", default=which("chromium"),
                         help="Chromium executable (defaults to system Chromium or Playwright Chromium)")
     parser.add_argument("--screenshots", type=Path)
-    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting","line3","line3-lifecycle","line4","line4-lifecycle","leg","leg-lifecycle","disclosures"))
+    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting","line3","line3-lifecycle","line4","line4-lifecycle","leg","leg-lifecycle","disclosures","quick-seed"))
     parser.add_argument("--webkit",action="store_true",help="Run the checklist regression on Playwright WebKit")
     args = parser.parse_args()
     if args.webkit and args.only not in (None,"checklist","formatting"):
@@ -1778,6 +1935,8 @@ if __name__ == "__main__":
                     launch = pw.webkit.launch if args.webkit else lambda: pw.chromium.launch(
                         executable_path=args.chromium,args=["--ignore-certificate-errors"])
                     with launch() as browser:
+                        if args.only in (None,"quick-seed"):
+                            verify_quick_seed_modes(browser, url, args.screenshots)
                         if args.only in (None,"disclosures"):
                             verify_calculation_disclosures(browser,url)
                         if args.only in (None,"layout"):
