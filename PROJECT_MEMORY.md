@@ -176,6 +176,11 @@ The centralized [UI design standard](DESIGN_SYSTEM.md) is mandatory for all rema
 - Updated the Saved Orders regression to assert that the list is visible inside the approved unified Line 3 panel. The affected suite passed all seven profiles.
 - The Build 61 upgrade test now waits for the update navigation to finish before asserting the Build 63 release title. Both English and Spanish profiles passed with saved data and offline reopening verified. The archived Build 63 baseline passed all four Build 61 and 62 profiles. The earlier Spanish offline timeout did not recur in these targeted profiles; its cause remains unconfirmed and it is recorded as an observation for native iPhone testing, not a confirmed resolved application defect. No application change was made.
 
+### Build 64 TEST release candidate
+
+- Release metadata, cache version and bilingual What’s New prepared locally for the seven approved standardization phases. Build 64 has not been committed or deployed; TEST remains Build 63 pending deployment approval.
+- Build 63 to 64 upgrade smoke checks passed in English and Spanish, including cache replacement, saved data and offline reopening. The earlier Spanish offline timeout did not recur; its cause remains unconfirmed and is an observation for native iPhone testing.
+
 ### Pending verification
 
 Phase 2.1 added the existing Line 1 regression script and syntax checks for `brain.js` and `sw.js` to the Node.js 22 CI job. All six commands passed locally on Build 51, including 29 reported regression scenarios. PR #13 merged at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`, and the post-merge push run completed successfully. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)

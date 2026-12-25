@@ -1,4 +1,4 @@
-"""Exercise Build 63 on loopback with Playwright and Chromium."""
+"""Exercise Build 64 on loopback with Playwright and Chromium."""
 import argparse
 import json
 import io
@@ -18,8 +18,9 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-63-disclosures-v1"
+BASE = "production-calculator-v25-test-build-64-standardization-v1"
 UPGRADE_BASELINES = (
+    (63, "7f40c99261dfb97ded8fbb0a5ce47f57f73d8381", "production-calculator-v25-test-build-63-disclosures-v1"),
     (61, "307d95110c22c7662b1cf203cf2623313cbb0bd8", "production-calculator-v25-test-build-61-line4-v1"),
     (62, "d98520653b72b52ad8f2f9f57cc2ca5091956dbc", "production-calculator-v25-test-build-62-leg-v1"),
 )
@@ -59,7 +60,7 @@ def start(page, url):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
-        expect(select(page, "whatsNewTitle")).to_contain_text("Build 63")
+        expect(select(page, "whatsNewTitle")).to_contain_text("Build 64")
         release.click()
 
 
@@ -1557,7 +1558,7 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 previous = storage()
                 assert all(previous)
                 draft_keys = ["production-calculator-line3-draft-v1-pack"]
-                if source_build == 62:
+                if source_build >= 62:
                     draft_keys.extend(("production-calculator-line4-draft-v1-pack", "production-calculator-leg-draft-v1-pack"))
                 drafts = lambda: page.evaluate("keys=>keys.map(key=>localStorage.getItem(key))", draft_keys)
                 previous_drafts = drafts()
@@ -1567,10 +1568,10 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 with page.expect_navigation(wait_until="load"):
                     select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 63" if lang=="es" else "What's New · TEST Build 63"
+                    "Novedades · TEST Build 64" if lang=="es" else "What's New · TEST Build 64"
                 )
                 expect(select(page,"whatsNewItems")).to_contain_text(
-                    "¿Cómo se calculó?" if lang=="es" else "How Was This Calculated?"
+                    "Quick Seed" if lang=="es" else "Quick Seed"
                 )
                 select(page,"whatsNewClose").click()
                 page.wait_for_function("async ([old,key])=>navigator.serviceWorker.controller && (await caches.has(key)) && !(await caches.has(old))",
@@ -1623,7 +1624,7 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 expect(select(page,"condition")).to_have_value("treated")
                 expect(select(page,"prod-run-0-start")).to_have_value("")
                 assert storage()==previous
-                print(f"PASS Build {source_build} to 63 upgrade, storage and offline reopen ({lang})",flush=True)
+                print(f"PASS Build {source_build} to 64 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
             state["offline"] = False

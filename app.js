@@ -1057,7 +1057,7 @@ Object.assign(translations,{
 Object.assign(translations,{'Home':'Inicio','Reset':'Restablecer','Line 1 · Treat Only':'Línea 1 · Solo tratamiento','Saved on this browser/device. Not synchronized between devices.':'Guardado únicamente en este dispositivo.'});
 function translateReleaseShortcuts(spanish){
  for(const id of ['whatsNewPrefs','whatsNewOpen']){
-  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 63':" What's New · v2.5 TEST · Build 63";
+  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 64':" What's New · v2.5 TEST · Build 64";
  }
 }
 function translateLine1Inputs(spanish){
@@ -1996,15 +1996,15 @@ $('samplesToggle').onclick=()=>{$('samplesBody').hidden=!$('samplesBody').hidden
 ['crop','seedType','condition','packSize','packUnit','pc','regular','tare','productionOverpack'].forEach(id=>$(id).addEventListener('input',calculate));$('ea').addEventListener('input',()=>{extraManual=false;calculate();});$('tareUnit').addEventListener('change',changeTareUnit);$('tareUnit').dataset.previous='KG';home();
 // TEST release notes: each TEST build has its own seen key.
 // Increment the build and update the notes with every future TEST release.
-const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-63';
+const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-64';
 const releaseNotes={
- en:{title:"What's New · TEST Build 63",items:[
-  "Calculation Breakdown and How Was This Calculated? stay available on Line 1, Line 3, Line 4, and Leg.",
-  "Both sections show instructions when an order is incomplete or invalid and update with the current details when it is valid."
+ en:{title:"What's New · TEST Build 64",items:[
+  "Quick Seed, Line 1, Line 3, Line 4 and Leg now use more consistent inputs, results and saved orders.",
+  "Quick Calculator and PO Weight Calculator received interface and language consistency updates."
  ],note:"TEST VERSION — NOT FOR PRODUCTION. Verify calculations before use.",close:"Continue"},
- es:{title:"Novedades · TEST Build 63",items:[
-  "Desglose del cálculo y ¿Cómo se calculó? siguen disponibles en Línea 1, Línea 3, Línea 4 y Leg.",
-  "Ambas secciones muestran instrucciones si la orden está incompleta o no es válida y se actualizan con los datos del cálculo cuando es válida."
+ es:{title:"Novedades · TEST Build 64",items:[
+  "Quick Seed, Línea 1, Línea 3, Línea 4 y Leg ahora tienen entradas, resultados y órdenes guardadas más consistentes.",
+  "La Calculadora rápida y la Calculadora de peso de PO recibieron mejoras de interfaz y traducción."
  ],note:"VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN. Verifica los cálculos antes de usar.",close:"Continuar"}
 };
 let whatsNewPreviouslyFocused=null;
@@ -2077,7 +2077,7 @@ try{if(localStorage.getItem(RELEASE_KEY)!=='seen')showWhatsNew()}catch{showWhats
 
 // TEST build update discovery: version.json is fetched from the network, not local storage.
 // A build is advertised only after the hosting server returns a different build id.
-const LOCAL_TEST_BUILD='v2.5-test-build-63';
+const LOCAL_TEST_BUILD='v2.5-test-build-64';
 const updateCopy={
  en:{title:'Update Available',description:'A newer TEST build is available.',button:'Update Now',working:'Installing update…',retry:'Could not finish updating. Check your connection and try again.'},
  es:{title:'Actualización disponible',description:'Hay una versión más reciente de TEST.',button:'Actualizar ahora',working:'Instalando actualización…',retry:'No se pudo completar la actualización. Revisa tu conexión e inténtalo de nuevo.'}

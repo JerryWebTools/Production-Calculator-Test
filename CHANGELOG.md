@@ -7,6 +7,11 @@ For the active candidate and open verification, see [Project Memory](PROJECT_MEM
 - The user approved the local visual review on the Build 63 baseline. Treating Only hides chemical, tare and packing-only results and ignores stored chemical or tare. Weight-unit orders ignore stored PC. Returning to an applicable operation or unit restores the entered values.
 - Restored the final total step in the Treating Only guide and aligned Quick Seed’s bilingual field names and pre-chemical results wording. Reused the existing layout, cards, navigation and manual sample entry. Formula, rounding, Pack All basis and storage behavior are preserved. [Project Memory](PROJECT_MEMORY.md#build-64-phase-1-quick-seed-candidate)
 
+## Build 64 TEST — local candidate
+
+- Standardized Quick Seed, Line 1, Line 3, Line 4, Leg, Quick Calculator and PO Weight Calculator through the seven approved phases.
+- Build 63 upgrade smoke checks passed in English and Spanish with cache replacement, saved data and offline reopening. Native iPhone verification remains pending; the earlier Spanish offline timeout remains an observation with unconfirmed cause.
+
 ## Build 64 Phase 2 candidate — Line 1
 
 - Line 1 uses one Saved Orders panel matching Quick Seed’s heading, count, label, device notice, and empty/list presentation. Save, open, duplicate confirmation, delete, and existing records use the original Line 1 paths.
