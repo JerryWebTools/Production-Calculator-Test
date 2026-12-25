@@ -133,6 +133,14 @@ The centralized [UI design standard](DESIGN_SYSTEM.md) is mandatory for all rema
 
 - The user approved the local visual review and authorized committing Phase 1 separately and proceeding to Line 1.
 
+### Build 64 Phase 2 Line 1 candidate
+
+- The user approved proceeding from Quick Seed’s local visual reference. Line 1 now uses its Saved Orders composition within the same order screen, including one heading, count, optional order label, local-storage notice and empty/list state. The existing length limit, automatic names, date and operation metadata, storage keys, input snapshots, open/save, and replace/delete confirmations remain compatible. Shared list nodes return to their prior location when leaving Line 1 for other production calculators.
+- Existing seed type buttons, Pack Size and unit, conditional PC and Order EA, editable Overpack and samples, Production Details and Pack All retain their behavior. The Breakdown no longer shows an irrelevant stored PC for weight-only orders. Unit and seed type groups use visible bilingual accessible names.
+- Local checks passed 282 calculation scenarios, 34 timing checks, 12 JavaScript syntax checks, Saved Orders at 320, 390 and 1280 CSS px, the 28 disclosure checks, Production Details layout and persistence, Line 3/4/Leg browser lifecycle checks, and bilingual offline upgrades to the Build 63 baseline. The new 390 px Spanish Dark/Blue case verified aligned Save controls, conditional PC for pack and sample units, Pack All, and list restoration after switching calculators. Native iPhone verification remains pending.
+- Phase 2 is local and awaiting approval. The release marker stays at Build 63. Other calculators, TEST hosting and PRODUCTION are outside this candidate.
+- The user approved Line 1 Phase 2 and authorized a separate local commit. Work stops at this checkpoint. The release marker remains Build 63.
+
 ### Pending verification
 
 Phase 2.1 added the existing Line 1 regression script and syntax checks for `brain.js` and `sw.js` to the Node.js 22 CI job. All six commands passed locally on Build 51, including 29 reported regression scenarios. PR #13 merged at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`, and the post-merge push run completed successfully. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)
