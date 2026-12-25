@@ -1564,7 +1564,8 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 assert all(previous_drafts)
                 state["root"] = ROOT
                 page.evaluate("window.dispatchEvent(new Event('online'))")
-                select(page,"updateNowBtn").click()
+                with page.expect_navigation(wait_until="load"):
+                    select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
                     "Novedades · TEST Build 63" if lang=="es" else "What's New · TEST Build 63"
                 )
@@ -1954,12 +1955,61 @@ def verify_quick_seed_modes(browser, url, screenshots):
             print(f"PASS Quick Seed appearance · {theme}/{accent} · EN/ES at 390 and 1280px", flush=True)
 
 
+def verify_po_weight(browser, url):
+    cases = (
+        ("single box", "8", (("12", "2"),), "10.0 KG", ("8.0 KG", "2.0 KG"), None),
+        ("multiple boxes", "12", (("9", "1"), ("7", "2")), "13.0 KG", ("4.0 KG", "1.0 KG"), None),
+        ("exact required weight", "13", (("9", "1"), ("7", "2")), "13.0 KG", ("5.0 KG", "0.0 KG"), None),
+        ("insufficient inventory", "15", (("9", "1"), ("7", "2")), "13.0 KG", (), "Short 2.0 KG / 4.4 LB"),
+        ("remaining boxes excluded", "8", (("9", "1"), ("7", "2")), "13.0 KG", ("8.0 KG", "0.0 KG"), None),
+        ("tare and display rounding", "9.5", (("10.24", "0.66"),), "9.5 KG", ("9.5 KG", "0.0 KG"), None),
+        ("missing tare", "8", (("12", ""),), "", (), "Each entered box needs valid Gross and Tare"),
+        ("tare exceeds gross", "8", (("2", "3"),), "", (), "Tare cannot exceed Gross"),
+        ("nonnumeric gross", "8", (("bad", "1"),), "", (), "Each entered box needs valid Gross and Tare"),
+        ("negative tare", "8", (("12", "-1"),), "", (), "Each entered box needs valid Gross and Tare"),
+    )
+    with browser.new_context(ignore_https_errors=True) as context:
+        page = context.new_page()
+        start(page, url)
+        select(page, "boxSplitHome").click()
+        for name, required, weights, total, allocation, error in cases:
+            select(page, "splitReset").click()
+            select(page, "splitConfirmReset").click()
+            select(page, "splitTarget").fill(required)
+            for index, (gross, tare) in enumerate(weights):
+                inputs = page.locator("#splitRows .splitRow").nth(index).locator("input")
+                inputs.nth(0).fill(gross)
+                if tare:
+                    inputs.nth(1).fill(tare)
+                    inputs.nth(1).blur()
+            results = select(page, "splitResults")
+            if total:
+                expect(select(page, "splitTotal").locator(".splitTotalKg")).to_have_text(total)
+            else:
+                expect(select(page, "splitTotal")).to_be_empty()
+            expect(results.locator(".splitCards .number")).to_have_text(list(allocation))
+            if error:
+                expect(results.locator(".error")).to_contain_text(error)
+            if name == "multiple boxes":
+                expect(results).to_contain_text("Box 2")
+                expect(results).to_contain_text("Gross on scale: 6.0 KG")
+                expect(results).to_contain_text("Return Gross: 3.0 KG")
+            if name == "remaining boxes excluded":
+                expect(results).to_contain_text("Additional boxes after the PO is filled")
+            if name == "tare and display rounding":
+                inputs = page.locator("#splitRows .splitRow").first.locator("input")
+                expect(inputs.nth(0)).to_have_value("10.2")
+                expect(inputs.nth(1)).to_have_value("0.7")
+                expect(results).to_contain_text("Gross on scale: 10.2 KG")
+            print(f"PASS PO Weight · {name}", flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium", default=which("chromium"),
                         help="Chromium executable (defaults to system Chromium or Playwright Chromium)")
     parser.add_argument("--screenshots", type=Path)
-    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting","line3","line3-lifecycle","line4","line4-lifecycle","leg","leg-lifecycle","disclosures","quick-seed"))
+    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting","line3","line3-lifecycle","line4","line4-lifecycle","leg","leg-lifecycle","disclosures","quick-seed","po-weight"))
     parser.add_argument("--webkit",action="store_true",help="Run the checklist regression on Playwright WebKit")
     args = parser.parse_args()
     if args.webkit and args.only not in (None,"checklist","formatting"):
@@ -1988,6 +2038,8 @@ if __name__ == "__main__":
                     with launch() as browser:
                         if args.only in (None,"quick-seed"):
                             verify_quick_seed_modes(browser, url, args.screenshots)
+                        if args.only in (None,"po-weight"):
+                            verify_po_weight(browser,url)
                         if args.only in (None,"disclosures"):
                             verify_calculation_disclosures(browser,url)
                         if args.only in (None,"layout"):

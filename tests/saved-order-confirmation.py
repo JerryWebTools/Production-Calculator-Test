@@ -319,7 +319,7 @@ def exercise_line1_reference_panel(page, screenshots):
     page.locator("#homeShortcut").click()
     page.locator('[data-line="3"]').click()
     page.locator('[data-mode="treat"]').click()
-    expect(page.locator("#saved > #savedList")).to_be_attached()
+    expect(page.locator("#calc.line3Layout .qsSavedPanel #savedList")).to_be_visible()
     page.locator("#homeShortcut").click()
     page.locator('[data-line="1"]').click()
     expect(panel.locator("#savedList strong")).to_have_text("PO-10264")

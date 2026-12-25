@@ -166,6 +166,16 @@ The centralized [UI design standard](DESIGN_SYSTEM.md) is mandatory for all rema
 
 - Localized the accessible labels for box gross, tare, net, removal and Add Box in Spanish. Chromium checked both languages, a representative allocation and the mobile screenshot at 390 px in Spanish Dark/Blue. The user approved Phase 7 for a separate local commit. A dedicated PO Weight regression suite remains pending for final Build 64 validation.
 
+### Build 64 Phase 8 integration validation
+
+- Confirmed all seven approved commits through `1b10b1a`. Passed 282 calculation scenarios including the 16 corrected-result cases, 12 supplemental checks, 34 timing cases, 28 disclosure profiles and 10 new PO Weight regressions. Bilingual navigation, offline reopen, and historical-rate and saved-order compatibility checks passed.
+- Release validation remains open. The original Saved Orders suite expects the former Line 3 list container. A focused run using the approved unified panel passed. The Build 61 upgrade intermittently failed to show the expected release title, and a diagnostic rerun timed out reopening offline in Spanish. The archived Build 63 baseline passed all four upgrade profiles. Application behavior and the original failing assertions were preserved for review.
+
+### Build 64 Phase 8.1 targeted validation
+
+- Updated the Saved Orders regression to assert that the list is visible inside the approved unified Line 3 panel. The affected suite passed all seven profiles.
+- The Build 61 upgrade test now waits for the update navigation to finish before asserting the Build 63 release title. Both English and Spanish profiles passed with saved data and offline reopening verified. The archived Build 63 baseline passed all four Build 61 and 62 profiles. The earlier Spanish offline timeout did not recur in these targeted profiles; its cause remains unconfirmed and it is recorded as an observation for native iPhone testing, not a confirmed resolved application defect. No application change was made.
+
 ### Pending verification
 
 Phase 2.1 added the existing Line 1 regression script and syntax checks for `brain.js` and `sw.js` to the Node.js 22 CI job. All six commands passed locally on Build 51, including 29 reported regression scenarios. PR #13 merged at `d0e1a433facdcedf2b5a6a4fb32436306df1ec9f`, and the post-merge push run completed successfully. [Actions run #277](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/48413121510)
