@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>Prod Calc TEST · v2.5</title><link rel="stylesheet" href="styles.css?v=94-test-build68"><link rel="stylesheet" href="brain.css?v=94-test-build68"><link rel="manifest" href="manifest.webmanifest?v=94-test-build68"><link rel="apple-touch-icon" sizes="180x180" href="assets/prod-calc-test-180.png"><meta name="apple-mobile-web-app-title" content="Prod Calc TEST"></head><body><main class="app">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>Prod Calc TEST · v2.5</title><link rel="stylesheet" href="styles.css?v=95-test-build69"><link rel="stylesheet" href="brain.css?v=95-test-build69"><link rel="manifest" href="manifest.webmanifest?v=95-test-build69"><link rel="apple-touch-icon" sizes="180x180" href="assets/prod-calc-test-180.png"><meta name="apple-mobile-web-app-title" content="Prod Calc TEST"></head><body><main class="app">
 <div class="testEnvironmentBanner" role="status"><span data-icon="flask-conical"></span> <span data-l1-en="TEST VERSION — NOT FOR PRODUCTION" data-l1-es="VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN">TEST VERSION — NOT FOR PRODUCTION</span></div>
 <header class="compactHeader appNavigation">
   <div class="brandFooter"><img src="assets/js-studio.png" alt="JS Studio logo"><span>JS Studio</span></div>
@@ -34,43 +34,51 @@
  <div id="splitResetConfirm" class="splitConfirm" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="splitConfirmTitle"><h2 id="splitConfirmTitle">Reset this calculation?</h2><p>All entered box weights and the required PO NET will be cleared.</p><div class="actions"><button id="splitCancelReset" type="button" class="secondary">Cancel</button><button id="splitConfirmReset" type="button" class="primary">Reset</button></div></div></div>
 </section>
 <section id="bulkCalc" hidden>
-<div class="qsPanel bulkPanel">
- <div class="qsOrderHeading"><h2>Enter Order Details</h2><button id="bulkQuickShortcut" class="qsReset" type="button"><span data-icon="calculator"></span> Quick Calculator</button></div>
- <p class="qsExamples bulkIntro">Bulk Line — Pack Only · Fill targets in KG · No tote tare</p>
- <div class="qsFields">
-  <label class="qsField">Crop<select id="bulkCrop"><option value="peas">Peas</option><option value="beans">Beans</option><option value="normalCorn">Normal Corn</option><option value="shrunkenCorn">Shrunken Corn</option><option value="spinach">Spinach</option></select></label>
-  <label class="qsField">Order Type<select id="bulkOrderType"><option value="export">Export</option><option value="domestic">Domestic</option><option value="count">Seed Count (KS/MS)</option></select></label>
-  <label class="qsField">Order Basis<select id="bulkBasis"><option value="total">Total PO NET</option><option value="per">NET per Tote</option></select></label>
-  <label class="qsField">Seed Type<select id="bulkSeed"><option value="commercial">Commercial</option><option value="parent">Parent / Basic</option></select></label>
-  <label class="qsField">Condition<select id="bulkCondition"><option value="untreated">Untreated</option><option value="treated">Treated</option></select></label>
+ <div class="qsPanel bulkPanel" id="bulkOrderPanel">
+  <div class="qsOrderHeading"><h2 data-l1-en="Enter Order Details" data-l1-es="Ingresar detalles de orden">Enter Order Details</h2><button id="bulkReset" class="qsReset" type="button"><span data-icon="rotate-ccw"></span> <span data-l1-en="Reset" data-l1-es="Restablecer">Reset</span></button></div>
+  <div id="bulkChoices"></div>
+  <div id="bulkPoFields" class="qsPackRow" hidden>
+   <label class="qsField"><span data-l1-en="Total PO NET" data-l1-es="Neto total del PO">Total PO NET</span><input id="bulkPoWeight" type="number" min="0" step="any" inputmode="decimal"></label>
+   <div id="bulkPoUnitChoices"></div>
+  </div>
+  <div id="bulkToteFields">
+   <div id="bulkPresetChoices"></div>
+   <div class="qsPackRow">
+    <label class="qsField"><span data-l1-en="NET per Tote" data-l1-es="Neto por contenedor">NET per Tote</span><input id="bulkSize" type="number" min="0" step="any" inputmode="decimal"></label>
+    <div id="bulkUnitChoices"></div>
+   </div>
+  </div>
+  <label class="qsField" id="bulkDistributionField" hidden><span data-l1-en="Available Seed (KG)" data-l1-es="Semilla disponible (KG)">Available Seed (KG)</span><input id="bulkDistributionWeight" type="number" min="0" step="any" inputmode="decimal"><span class="qsExamples" data-l1-en="Samples are reserved first. Reference fill is 700 KG per tote." data-l1-es="Primero se reservan las muestras. El llenado de referencia es de 700 KG por contenedor.">Samples are reserved first. Reference fill is 700 KG per tote.</span></label>
+  <div class="qsFields bulkFollowupFields">
+   <label class="qsField" id="bulkPcField" hidden><span data-l1-en="Seed Count (PC)" data-l1-es="Conteo de semillas (PC)">Seed Count (PC)</span><input id="bulkPc" type="number" min="0" step="any" inputmode="decimal" placeholder="3896"></label>
+   <label class="qsField" id="bulkEaField" hidden><span data-l1-en="Quantity (EA)" data-l1-es="Cantidad (EA)">Quantity (EA)</span><input id="bulkEa" type="number" min="1" step="1" inputmode="numeric"></label>
+   <label class="qsField" id="bulkOverField"><span data-l1-en="Overpack (%)" data-l1-es="Sobreempaque (%)">Overpack (%)</span><input id="bulkOver" type="number" min="0" max="100" step="any" inputmode="decimal" aria-describedby="bulkOverHelp"><span id="bulkOverHelp" class="qsExamples"></span></label>
+   <label class="qsField" id="bulkChemField"><span data-l1-en="Chemical Weight (%)" data-l1-es="Peso del químico (%)">Chemical Weight (%)</span><input id="bulkChem" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="0" aria-describedby="bulkChemHelp"><span id="bulkChemHelp" class="qsExamples" data-l1-en="Default: 0%. Domestic overpack already includes the treatment allowance. Enter only additional chemical weight." data-l1-es="Predeterminado: 0%. El sobreempaque nacional ya incluye la asignación del tratamiento. Ingresa solo el peso adicional del químico.">Default: 0%. Domestic overpack already includes the treatment allowance. Enter only additional chemical weight.</span></label>
+  </div>
+  <div class="l1Compact">
+   <label class="qsField"><span data-l1-en="Regular Sample (KG)" data-l1-es="Muestra regular (KG)">Regular Sample (KG)</span><input id="bulkSamples" type="number" min="0" step="any" inputmode="decimal" placeholder="5"><span class="qsExamples" data-l1-en="Default: 5 KG" data-l1-es="Predeterminado: 5 KG">Default: 5 KG</span></label>
+   <div class="qsField"><span data-l1-en="Additional Samples" data-l1-es="Muestras adicionales">Additional Samples</span><button type="button" id="bulkSamplesToggle" class="qsReset l1SampleToggle" aria-controls="bulkSamplesBody" aria-expanded="false">+ Add sample</button><span class="qsExamples" id="bulkSamplesStatus"></span></div>
+  </div>
+  <div id="bulkSamplesBody" class="l1SampleCard" hidden>
+   <div class="l1SampleHead"><strong data-l1-en="Additional Samples" data-l1-es="Muestras adicionales">Additional Samples</strong><button type="button" id="bulkAddSample" class="qsReset"><span data-icon="plus"></span> <span data-l1-en="Add sample" data-l1-es="Agregar muestra">Add sample</span></button></div>
+   <div id="bulkSampleRows"></div><div id="bulkSampleTotals" class="l1SampleTotals"></div>
+   <button type="button" class="qsReset l1Done" id="bulkSamplesDone" data-l1-en="Done" data-l1-es="Listo">Done</button>
+  </div>
+  <p id="bulkError" class="qsError" hidden role="alert"></p>
  </div>
- <div class="qsPackRow bulkPackRow">
-  <label class="qsField" id="bulkSizeLabel"><span id="bulkSizeText">NET / Tote</span><input id="bulkSize" type="number" min="0" step="any" value="1000" inputmode="decimal"></label>
-  <div class="qsUnitField"><div class="qsUnitTitle">Select Unit</div><div class="qsUnitButtons" role="group" aria-label="Select Bulk Unit">
-   <button type="button" class="qsUnitButton qsUnitActive" data-bulk-unit="KG" aria-pressed="true">KG</button>
-   <button type="button" class="qsUnitButton" data-bulk-unit="LB" aria-pressed="false">LB</button>
-   <button type="button" class="qsUnitButton" data-bulk-unit="KS" aria-pressed="false">KS</button>
-   <button type="button" class="qsUnitButton" data-bulk-unit="MS" aria-pressed="false">MS</button>
-  </div><input id="bulkUnit" type="hidden" value="KG"></div>
+ <div class="qsPanel bulkResultsPanel"><div class="qsResultHeading"><h2 data-l1-en="Results" data-l1-es="Resultados">Results</h2><button id="bulkQuickShortcut" class="qsReset" type="button"><span data-icon="calculator"></span> <span data-l1-en="Quick Calculator" data-l1-es="Calculadora rápida">Quick Calculator</span></button></div><div id="bulkOutput" aria-live="polite"></div></div>
+ <div class="qsPanel qsPackAllPanel" id="bulkPackAll"><h2 data-l1-en="Pack All Calculator" data-l1-es="Calculadora de empaque total">Pack All Calculator</h2><p class="qsExamples" data-l1-en="Use inventory in the selected condition. Samples are reserved first." data-l1-es="Usa inventario en la condición seleccionada. Primero se reservan las muestras.">Use inventory in the selected condition. Samples are reserved first.</p>
+  <label class="qsField"><span id="bulkAvailableLabel">Available Seed (KG)</span><input id="bulkAvailable" type="number" min="0" step="any" inputmode="decimal"></label><div id="bulkAllOutput" aria-live="polite"></div>
  </div>
- <div class="qsFields bulkFollowupFields">
-  <label class="qsField" id="bulkFullNetField">Standard NET / Full Tote <select id="bulkTotePreset"><option value="1000">1,000 KG · Export</option><option value="2000lb">2,000 LB · Domestic</option><option value="2500lb">2,500 LB · Domestic</option><option value="1134">1,134 KG · Domestic</option><option value="custom">Custom NET</option></select><input id="bulkFullNet" type="number" min="0" step="any" value="1000" inputmode="decimal"><span class="qsExamples">Editable NET in KG; overpack is added separately</span></label>
-  <label class="qsField">Quantity (EA)<span class="bulkEaStepper"><button id="bulkEaMinus" type="button" aria-label="Decrease tote quantity by one">−</button><input id="bulkEa" type="number" min="1" step="1" value="30" inputmode="numeric" aria-label="Tote quantity"><button id="bulkEaPlus" type="button" aria-label="Increase tote quantity by one">+</button></span><span class="qsExamples">Estimated totes · use − / + to adjust</span></label>
-  <label class="qsField" id="bulkPcField" hidden>Seed Count (PC)<input id="bulkPc" type="number" min="1" step="any" placeholder="3896" inputmode="decimal"><span class="qsExamples">Seeds per pound · KS/MS only</span></label>
-  <label class="qsField">Overpack (%)<input id="bulkOver" type="number" min="0" step="any" value="0.5" inputmode="decimal"></label>
-  <label class="qsField">Chemical Weight (%)<input id="bulkChem" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
-  <label class="qsField">Samples (KG)<input id="bulkSamples" type="number" min="0" step="any" value="5" inputmode="decimal"></label>
+ <details id="bulkBreakdownDetails" class="qsDisclosure qsInfoCard"><summary><span class="qsInfoIcon" data-icon="list"></span><span class="qsInfoHeading"><strong data-l1-en="Calculation Breakdown" data-l1-es="Desglose del cálculo">Calculation Breakdown</strong></span></summary><div id="bulkBreakdown"></div></details>
+ <details id="bulkGuideDetails" class="qsDisclosure qsInfoCard"><summary><span class="qsInfoIcon" data-icon="book-open"></span><span class="qsInfoHeading"><strong data-l1-en="How Was This Calculated?" data-l1-es="¿Cómo se calculó?">How Was This Calculated?</strong></span></summary><div id="bulkGuide"></div></details>
+ <div class="qsPanel qsSavedPanel" id="bulkSavedPanel">
+  <div class="qsSavedHead"><h2 data-l1-en="Saved Orders" data-l1-es="Órdenes guardadas">Saved Orders</h2><span id="bulkSavedCount"></span></div>
+  <label class="qsField" for="bulkOrderName" data-l1-en="Order name or number (optional)" data-l1-es="Nombre o número de orden (opcional)">Order name or number (optional)</label>
+  <div class="qsSaveRow"><input id="bulkOrderName" maxlength="50" type="text" placeholder="PO 123456"><button type="button" id="bulkSave"><span data-icon="save"></span> <span data-l1-en="Save" data-l1-es="Guardar">Save</span></button></div>
+  <p class="qsExamples" data-l1-en="Saved on this device only." data-l1-es="Guardadas únicamente en este dispositivo.">Saved on this device only.</p><p class="qsExamples" id="bulkSaveMessage" role="status"></p><div id="bulkSavedOrders"></div>
  </div>
-</div>
-<div id="bulkError" class="error qsError" hidden></div>
-<div class="qsPanel bulkResultsPanel"><div class="qsResultHeading"><h2>Results</h2><button type="button" id="bulkReset" class="qsReset"><span data-icon="rotate-ccw"></span> Reset</button></div><div id="bulkOutput" aria-live="polite"></div></div>
-<div class="qsPanel bulkPanel"><h2>Pack All — Available Seed</h2><p class="qsExamples">Optional · Enter available seed to expand</p>
-<label class="qsField">Available Seed (KG)<input id="bulkAvailable" type="number" min="0" step="any" placeholder="Enter available KG" inputmode="decimal"></label>
-<div id="bulkAllInputs" hidden><div class="qsFields bulkFollowupFields">
-<label class="qsField">Fill Weight / Tote (KG)<input id="bulkSuggested" type="number" min="1" step="any" value="700" inputmode="decimal"></label>
-<label class="qsField">Operator Tote Count (optional)<input id="bulkManualEa" type="number" min="1" step="1" placeholder="Auto" inputmode="numeric"></label>
-</div><button id="bulkRestore" type="button" class="qsReset">Restore Auto Suggestion</button><p class="qsExamples">Suggested fill is an estimate. Confirm tote capacity before packing.</p><div id="bulkAllOutput" aria-live="polite"></div></div>
-</div></section>
+</section>
 <section id="coming" class="card center" hidden><div class="bigemoji">🚧🌱</div><h2>Bulk Line — Coming Soon!</h2><p>Our calculator is still under construction.</p><p class="muted">The seeds are ready... the math is still growing! 😄</p><button class="primary" id="comingBack"><span data-icon="arrow-left"></span> Back to Lines</button></section>
 <section id="modeScreen" class="card" hidden><h2>Choose a mode</h2><div class="lines"><button data-mode="treat">Treat Only <small>Seed to Treat</small></button><button data-mode="pack">Treat &amp; Pack <small>Seed to Treat + Bag Target</small></button></div></section>
 <div id="l1Controls" hidden><label><span data-l1-en="Overpack (%)" data-l1-es="Sobreempaque (%)">Overpack (%)</span><select id="l1OverMode"><option value="auto">Auto</option><option value="custom">Custom</option><option value="zero">0%</option></select><input id="l1OverCustom" type="number" min="0" max="100" step="any" placeholder="%" aria-label="Custom overpack percentage" hidden></label></div>
@@ -260,13 +268,13 @@
   <div class="installQr"><img src="assets/prod-calc-qr.png" width="176" height="176" alt="QR code for the official Prod Calc website"><div><strong id="installQrTitle">Scan to open Prod Calc</strong><p class="muted tiny" id="installQrNote">This QR code opens the official app (not the test version).</p><a href="https://jerrywebtools.github.io/Production-Calculator/" target="_blank" rel="noopener noreferrer" id="installLink">Open official Prod Calc</a><button type="button" class="secondary small" id="installCopy">Copy link</button><span id="installCopyStatus" class="muted tiny" role="status" aria-live="polite"></span></div></div>
 </div>
 <div class="appRefreshSection"><h3 id="refreshHeading">Refresh App</h3><p class="muted tiny" id="refreshHelp">Reload Prod Calc to get the latest published files. Requires internet. Your saved calculations and settings stay on this device.</p><button id="refreshAppBtn" type="button" class="secondary"><span data-icon="refresh-cw"></span> Refresh App</button><p id="refreshAppStatus" class="muted tiny" role="status" aria-live="polite"></p></div>
-<button id="whatsNewPrefs" type="button" class="secondary"><span data-icon="sparkles"></span> What's New · v2.5 TEST · Build 68</button></section>
-<section id="settings" class="card" hidden><div class="brandSettings"><img src="assets/js-studio.png" alt="JS Studio logo"><div><strong>JS Studio</strong><p>Prod Calc · v2.5 TEST · Build 68</p></div></div><button id="whatsNewOpen" type="button" class="secondary"><span data-icon="sparkles"></span> What's New · v2.5 TEST · Build 68</button><div class="sectionhead"><h2><span data-icon="settings"></span> Formula Settings</h2><button id="closeSettings" class="secondary small">Close</button></div><p id="formulaSettingsNotice" class="muted tiny">Settings are saved on this device only. Changing them will not alter past saved calculations.</p><div class="grid"><label>Crop<select id="settingCrop"></select></label><label>Seed Type<select id="settingSeed"><option value="commercial">Commercial</option><option value="parent">Parent / Basic</option></select></label><label>Overpack %<input id="settingOver" type="number" min="0" max="100" step="any"></label><label>Chemical Weight %<input id="settingChem" type="number" min="0" max="100" step="any"></label></div><p class="muted tiny" id="settingNote"></p><div class="actions"><button id="applySettings" class="primary">Apply Changes</button><button id="restoreSettings" class="secondary">Restore Defaults</button></div></section>
+<button id="whatsNewPrefs" type="button" class="secondary"><span data-icon="sparkles"></span> What's New · v2.5 TEST · Build 69</button></section>
+<section id="settings" class="card" hidden><div class="brandSettings"><img src="assets/js-studio.png" alt="JS Studio logo"><div><strong>JS Studio</strong><p>Prod Calc · v2.5 TEST · Build 69</p></div></div><button id="whatsNewOpen" type="button" class="secondary"><span data-icon="sparkles"></span> What's New · v2.5 TEST · Build 69</button><div class="sectionhead"><h2><span data-icon="settings"></span> Formula Settings</h2><button id="closeSettings" class="secondary small">Close</button></div><p id="formulaSettingsNotice" class="muted tiny">Settings are saved on this device only. Changing them will not alter past saved calculations.</p><div class="grid"><label>Crop<select id="settingCrop"></select></label><label>Seed Type<select id="settingSeed"><option value="commercial">Commercial</option><option value="parent">Parent / Basic</option></select></label><label>Overpack %<input id="settingOver" type="number" min="0" max="100" step="any"></label><label>Chemical Weight %<input id="settingChem" type="number" min="0" max="100" step="any"></label></div><p class="muted tiny" id="settingNote"></p><div class="actions"><button id="applySettings" class="primary">Apply Changes</button><button id="restoreSettings" class="secondary">Restore Defaults</button></div></section>
 <section id="saved" class="card" hidden><div class="sectionhead"><h2>Saved Calculations</h2><span class="muted tiny" id="savedCount"></span></div><p class="muted tiny">Saved on this browser/device. Not synchronized between devices.</p><div id="savedList"></div></section>
 <footer><span id="brainSecretTrigger" tabindex="0" role="button" aria-label="Production Calculator version" data-l1-en="Production Calculator · v2.5" data-l1-es="Calculadora de producción · v2.5">Production Calculator · v2.5</span><br><span data-l1-en="Designed &amp; Developed by Jerry Sanchez" data-l1-es="Diseñada y desarrollada por Jerry Sanchez">Designed &amp; Developed by Jerry Sanchez</span><br><span data-l1-en="© 2026 · All Rights Reserved" data-l1-es="© 2026 · Todos los derechos reservados">© 2026 · All Rights Reserved</span></footer></main><div id="whatsNewModal" class="whatsNewBackdrop" hidden>
   <div class="whatsNewDialog" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
     <div class="whatsNewBrand"><img src="assets/js-studio.png" alt="JS Studio"><span>JS Studio</span></div>
-    <div class="whatsNewVersion">PROD CALC · v2.5 TEST · Build 68</div>
+    <div class="whatsNewVersion">PROD CALC · v2.5 TEST · Build 69</div>
     <h2 id="whatsNewTitle">What's New</h2>
     <ul id="whatsNewItems"></ul>
     <p id="whatsNewNote" class="whatsNewNote"></p>
@@ -307,4 +315,4 @@
  <h3 id="quickNotesSavedTitle" data-note-copy="savedNotes">Saved Notes</h3>
  <div class="quickNotesList" tabindex="0" role="region" aria-labelledby="quickNotesSavedTitle"></div>
 </dialog>
-<script src="icons.js?v=94-test-build68"></script><script src="production-details.js?v=94-test-build68"></script><script src="quick-notes.js?v=94-test-build68"></script><script src="app.js?v=94-test-build68"></script><script src="brain.js?v=94-test-build68"></script></body></html>
+<script src="icons.js?v=95-test-build69"></script><script src="production-details.js?v=95-test-build69"></script><script src="quick-notes.js?v=95-test-build69"></script><script src="app.js?v=95-test-build69"></script><script src="brain.js?v=95-test-build69"></script></body></html>

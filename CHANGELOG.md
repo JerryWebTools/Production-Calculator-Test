@@ -2,6 +2,12 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## v2.5 TEST Build 69 — Bulk Line
+
+- Standardized the existing Bulk packing screen with bilingual order inputs, samples, Production Details, disclosures and Saved Orders.
+- Total PO weight allows a calculated partial. Specific tote counts and KS/MS orders use full totes. Corn equal-weight plans reserve samples and rank alternatives by proximity to 700 KG without exceeding stock.
+- Added TL and operator-approved export/domestic defaults. Parent Overpack and additional Chemical Weight policy remain pending confirmation. Local review is pending.
+
 ## v2.5 TEST Build 68 — Standalone
 
 - Standardized the manual Standalone packing workflow with Leg's shared order, timing, results, disclosure and saved-order components.

@@ -11,15 +11,16 @@ const fmt=(x,d)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maxim
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const validPositive=x=>Number.isFinite(x)&&x>0;
 const icon=name=>window.ProdIcons.render(name);
-const persist=(key,obj)=>{try{localStorage.setItem(key,JSON.stringify(obj));return true}catch{alert(key===SAVED_KEY&&(line==='1'||hasOperationDrafts(line))&&prefs.language==='es'?'No se pudo guardar. Revisa el almacenamiento.':'Unable to save on this device. Check browser storage settings.');return false}};
+const persist=(key,obj)=>{try{localStorage.setItem(key,JSON.stringify(obj));return true}catch{alert(key===SAVED_KEY&&(line==='1'||line==='bulk'||hasOperationDrafts(line))&&prefs.language==='es'?'No se pudo guardar. Revisa el almacenamiento.':'Unable to save on this device. Check browser storage settings.');return false}};
 function show(view){
  if(view==='modeScreen')layoutLine3(false);
+ if(view==='calc'||view==='bulkCalc')bulkMountProduction(view==='bulkCalc');
  if(typeof quickFloatOrigin!=='undefined'&&quickFloatOrigin)closeQuickFloat();
  ['home','modeScreen','coming','bulkCalc','calc','settings','saved','quick','quickSeed','boxSplit','preferences','brain'].forEach(id=>$(id).hidden=id!==view);
  const header=document.querySelector('header');
  const isHome=view==='home';
  header.dataset.view=view;
- globalThis.ProdDetails?.setVisible(view==='calc'&&(line==='1'||hasOperationDrafts(line)));
+ globalThis.ProdDetails?.setVisible(view==='bulkCalc'||view==='calc'&&(line==='1'||hasOperationDrafts(line)));
  if(view==='calc'){
   syncProductionLayout();
   if(hasOperationDrafts(line))renderSaved();
@@ -41,9 +42,9 @@ function show(view){
  if($('installBanner'))$('installBanner').hidden=view!=='home'||window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true||(()=>{try{return localStorage.getItem('production-calculator-install-banner-dismissed')==='yes'}catch{return false}})();document.body.classList.toggle('brain-active',view==='brain');
 }
 
-function title(name,sub){const tr=v=>prefs.language==='es'?(v==='Line 1'?'Línea 1':translations[v]||v):v;const label=(document.querySelector('#calc:not([hidden])')&&sub&&['Treat & Pack','Treat Only','Pack Only'].includes(sub))?name+' · '+sub:name;$('title').textContent=tr(label);$('subtitle').textContent=tr(sub);}
+function title(name,sub){const tr=v=>prefs.language==='es'?(v==='Line 1'?'Línea 1':translations[v]||v):v;const label=((document.querySelector('#calc:not([hidden])')||!$('bulkCalc').hidden)&&sub&&['Treat & Pack','Treat Only','Pack Only'].includes(sub))?name+' · '+sub:name;$('title').textContent=tr(label);$('subtitle').textContent=tr(sub);}
 function home(){line=null;mode=null;show('home');title('Production Calculator','Choose a production line.');}
-function openLine(v){line=v;if(v==='bulk'){show('bulkCalc');title('Bulk Line','Pack Only · TEST');bulkDefaults();return;}openCalc(['1','3','4'].includes(v)?'treat':'standalone');}
+function openLine(v){line=v;if(v==='bulk'){openBulk();return;}openCalc(['1','3','4'].includes(v)?'treat':'standalone');}
 function cropOptions(select,items){select.innerHTML=items.map(c=>`<option value="${c}">${NAMES[c]}</option>`).join('');}
 function defaults(l,c,s){return {over:(c==='spinach'&&(l==='3'||l==='standalone'||l==='leg')?0.5:s==='commercial'?1:0.5),chem:(l==='3'||l==='standalone'||l==='leg')?(c==='normalCorn'?1:c==='shrunkenCorn'?1.2:0):0};}
 function settingKey(l,c,s){return `${l}|${c}|${s}`;}
@@ -147,7 +148,7 @@ function restoreOperationDraft(){
 }
 const productionText=(en,es)=>prefs.language==='es'?es:en;
 function saveLineDraft(){if(line!=='1'||restoringDraft||!$('l1Regular'))return;try{localStorage.setItem(draftKey,JSON.stringify({fields:Object.fromEntries(draftIds.map(id=>[id,$(id).value])),samples:sampleRows(),production:globalThis.ProdDetails?.snapshot()}));}catch{}}
-globalThis.ProdDetails?.wire(()=>{saveLineDraft();saveOperationDraft();});
+globalThis.ProdDetails?.wire(()=>{if(line==='bulk')bulkSaveDraft();else{saveLineDraft();saveOperationDraft();}});
 function restoreLineDraft(){const d=read(draftKey,null);if(!d)return;globalThis.ProdDetails?.restore(d.production);for(const id of draftIds)if(d.fields?.[id]!=null)$(id).value=d.fields[id];$('sampleRows').replaceChildren();(d.samples||[]).forEach(addSample);}
 function confirmLineReset(){openResetConfirmation('line1');}
 function renderLine1OverpackStatus(seed,spanish){
@@ -190,8 +191,11 @@ function finishCustomSamples(){
  translateUI();
 }
 function updateSampleToggle(){
- const closed=$('samplesBody').hidden,button=$('samplesToggle');
- const hasSamples=sampleRows().some(row=>row.weight!==''||!['','1'].includes(row.qty));
+ setSampleToggle($('samplesToggle'),$('samplesBody'),sampleRows());
+}
+function setSampleToggle(button,editor,rows){
+ const closed=editor.hidden;
+ const hasSamples=rows.some(row=>row.weight!==''||!['','1'].includes(row.qty));
  button.textContent=!closed?productionText('Hide samples','Ocultar muestras'):
   hasSamples?productionText('Edit samples','Editar muestras'):productionText('+ Add sample','+ Agregar muestra');
  button.setAttribute('aria-expanded',String(!closed));
@@ -237,8 +241,27 @@ function lineQuantity(value){
 }
 // Exact operands are transient. lastResult is cloned into JSON-backed saved orders.
 let linePackFractions=null;
-function sampleRows(){return [...document.querySelectorAll('.sample-row')].map(el=>({qty:el.querySelector('.sampleQty').value,weight:el.querySelector('.sampleWeight').value,unit:el.querySelector('.sampleUnit').value}));}
-function addSample(row={qty:'1',weight:'',unit:'KG'},update=true){if($('sampleRows').children.length>=20)return;const div=document.createElement('div');div.className='sample-row';div.innerHTML=`<label>Quantity<input class="sampleQty" type="number" min="1" step="1" value="${esc(row.qty)}"></label><label>Weight each<input class="sampleWeight" type="number" min="0" step="any" value="${esc(row.weight)}"></label><label>Unit<select class="sampleUnit">${['KG','G','LB','KS','MS'].map(u=>`<option ${row.unit===u?'selected':''}>${u}</option>`).join('')}</select></label><button class="secondary removeSample" type="button" aria-label="Remove sample">${icon('trash-2')}</button>`;if((line==='1'||hasOperationDrafts(line))){const labels=div.querySelectorAll('label');const [qty,size,unit]=labels;qty.firstChild.nodeValue='EA';unit.firstChild.replaceWith(Object.assign(document.createElement('span'),{textContent:'Unit'}));unit.firstChild.dataset.l1En='Unit';unit.firstChild.dataset.l1Es='Unidad';size.firstChild.nodeValue='Sample Size';size.firstChild.replaceWith(Object.assign(document.createElement('span'),{textContent:'Sample Size'}));size.firstChild.dataset.l1En='Sample Size';size.firstChild.dataset.l1Es='Tamaño';if(line==='1')unit.querySelector('select').innerHTML=['KS','MS','KG','LB'].map(u=>`<option ${row.unit===u?'selected':''}>${u}</option>`).join('');div.prepend(size,unit,qty);const total=document.createElement('div');total.className='l1RowTotal';total.innerHTML='<span data-l1-en="Weight" data-l1-es="Peso">Weight</span><strong>—</strong>';div.insertBefore(total,div.querySelector('button'));} $('sampleRows').append(div);div.querySelector('.removeSample').onclick=()=>{div.remove();calculate();};div.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calculate));if(update){calculate();if((line==='1'||hasOperationDrafts(line)))translateUI();}}
+function readSampleRows(container){
+ return [...container.children].map(element=>({
+  qty:element.querySelector('.sampleQty').value,
+  weight:element.querySelector('.sampleWeight').value,
+  unit:element.querySelector('.sampleUnit').value
+ }));
+}
+function sampleRows(){return readSampleRows($('sampleRows'));}
+function makeSampleRow(row,compact,units){
+ const div=document.createElement('div');div.className='sample-row';div.innerHTML=`<label>Quantity<input class="sampleQty" type="number" min="1" step="1" value="${esc(row.qty)}"></label><label>Weight each<input class="sampleWeight" type="number" min="0" step="any" value="${esc(row.weight)}"></label><label>Unit<select class="sampleUnit">${units.map(u=>`<option ${row.unit===u?'selected':''}>${u}</option>`).join('')}</select></label><button class="secondary removeSample" type="button" aria-label="Remove sample">${icon('trash-2')}</button>`;if(compact){const labels=div.querySelectorAll('label');const [qty,size,unit]=labels;qty.firstChild.nodeValue='EA';unit.firstChild.replaceWith(Object.assign(document.createElement('span'),{textContent:'Unit'}));unit.firstChild.dataset.l1En='Unit';unit.firstChild.dataset.l1Es='Unidad';size.firstChild.nodeValue='Sample Size';size.firstChild.replaceWith(Object.assign(document.createElement('span'),{textContent:'Sample Size'}));size.firstChild.dataset.l1En='Sample Size';size.firstChild.dataset.l1Es='Tamaño';div.prepend(size,unit,qty);const total=document.createElement('div');total.className='l1RowTotal';total.innerHTML='<span data-l1-en="Weight" data-l1-es="Peso">Weight</span><strong>—</strong>';div.insertBefore(total,div.querySelector('button'));}
+ return div;
+}
+function addSample(row={qty:'1',weight:'',unit:'KG'},update=true){
+ if($('sampleRows').children.length>=20)return;
+ const compact=line==='1'||hasOperationDrafts(line);
+ const div=makeSampleRow(row,compact,line==='1'?['KS','MS','KG','LB']:['KG','G','LB','KS','MS']);
+ $('sampleRows').append(div);
+ div.querySelector('.removeSample').onclick=()=>{div.remove();calculate();};
+ div.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calculate));
+ if(update){calculate();if(compact)translateUI();}
+}
 function renderLineSampleSummary(reg,custom,pc){const es=prefs.language==='es',t=(a,b)=>es?b:a;let groups=0;for(const el of $('sampleRows').children){const out=el.querySelector('.l1RowTotal strong');if(!out)continue;const q=Number(el.querySelector('.sampleQty').value),w=Number(el.querySelector('.sampleWeight').value),u=el.querySelector('.sampleUnit').value;const kg=unitKg(w,u,pc)*q;const ok=Number.isInteger(q)&&q>0&&w>0&&Number.isFinite(kg);out.textContent=ok?fmt(kg,3)+' KG':'—';out.title=out.textContent;if(ok)groups++;}if($('l1SampleIndicator'))$('l1SampleIndicator').textContent=groups?groups+' '+(groups===1?t('group','grupo'):t('groups','grupos'))+' · '+fmt(custom,3)+' KG':t('Optional','Opcional');if($('l1SampleTotals'))$('l1SampleTotals').innerHTML=[[t('Regular Sample','Muestra regular'),reg],[t('Custom Samples','Muestras adicionales'),custom],[t('Total Samples','Total de muestras'),reg+custom]].map(([a,b])=>`<div class="detailrow"><span>${a}</span><strong>${fmt(b,3)} KG</strong></div>`).join('');$('addSample').disabled=$('sampleRows').children.length>=20;}
 function updateExtra(){if($('extraPanel').hidden)return;const ea=Number($('ea').value),suggested=validPositive(ea)?1+Math.ceil(ea/100):0;$('extraSuggested').textContent=`${hasOperationDrafts(line)?productionText('Suggested','Sugerencia'):'Suggested'}: +${suggested} EA`;$('eaSummary').textContent=`${hasOperationDrafts(line)?productionLabel('Calculated EA'):'Calculated EA'}: ${validPositive(ea)?Math.floor(ea)+Math.max(0,Number($('extra').value)||0):'—'}`;}
 function calculate(){updateSampleToggle();if(hasOperationDrafts(line))saveOperationDraft();if(line==='1'){syncLine1();saveLineDraft();}lastResult=null;linePackFractions=null;$('error').hidden=true;const size=Number($('packSize').value),order=Number($('ea').value),pc=Number($('pc').value),unit=$('packUnit').value,seed=$('seedType').value,crop=$('crop').value,condition=$('condition').value;const countPack=['KS','MS'].includes(unit),sampleUsesPC=sampleRows().some(r=>['KS','MS'].includes(r.unit)&&r.weight!==''&&r.qty!=='');$('pcField').hidden=!(countPack||sampleUsesPC);if($('l1PcField'))$('l1PcField').hidden=!(countPack||sampleUsesPC);updateExtra();const r=rates(line,crop,seed);
@@ -1285,12 +1308,12 @@ Object.assign(translations,{
  'Line 4 · Treat Only':'Línea 4 · Solo tratamiento','Line 4 · Treat & Pack':'Línea 4 · Tratar y empacar',
  'Line 3 · Treat Only':'Línea 3 · Solo tratamiento','Line 3 · Treat & Pack':'Línea 3 · Tratar y empacar',
  'Choose a calculation mode.':'Selecciona un modo de cálculo.','Weight':'Peso','Add Sample':'Agregar muestra',
- 'Leg · Pack Only':'Leg · Solo empaque','Standalone · Pack Only':'Independiente · Solo empaque','Calculation Formula':'Fórmula de cálculo','Pack unit':'Unidad de empaque'
+ 'Bulk Line · Pack Only':'Línea a granel · Solo empaque','Leg · Pack Only':'Leg · Solo empaque','Standalone · Pack Only':'Independiente · Solo empaque','Calculation Formula':'Fórmula de cálculo','Pack unit':'Unidad de empaque'
 });
 Object.assign(translations,{'Home':'Inicio','Reset':'Restablecer','Line 1 · Treat Only':'Línea 1 · Solo tratamiento','Saved on this browser/device. Not synchronized between devices.':'Guardado únicamente en este dispositivo.'});
 function translateReleaseShortcuts(spanish){
  for(const id of ['whatsNewPrefs','whatsNewOpen']){
-  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 68':" What's New · v2.5 TEST · Build 68";
+  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 69':" What's New · v2.5 TEST · Build 69";
  }
 }
 function translateLine1Inputs(spanish){
@@ -1301,9 +1324,9 @@ function translateLine1Inputs(spanish){
   button.setAttribute('aria-label',spanish?'Eliminar muestra':'Remove sample');
  });
 }
-function translateUI(){globalThis.ProdDetails?.localize(prefs.language);globalThis.QuickNotes?.localize(prefs.language);const spanish=prefs.language==='es';translateReleaseShortcuts(spanish);document.querySelector('#quick [data-key="⌫"]').setAttribute('aria-label',spanish?'Borrar último dígito':'Backspace');$('globalNav').setAttribute('aria-label',spanish?'Navegación':'Navigation');$('brainSecretTrigger').setAttribute('aria-label',spanish?'Versión de la calculadora de producción':'Production Calculator version');if(line==='1'&&$('l1Regular'))translateLine1Inputs(spanish);document.querySelectorAll('[data-l1-en]').forEach(e=>e.textContent=spanish?e.dataset.l1Es:e.dataset.l1En);document.querySelectorAll('button, label, h1, h2, strong, summary, .eyebrow, .pill, small, #preferences .prefVisualGroup h3, #preferences .prefVisualGroup p, #boxSplit .splitHead span, #boxSplit .boxSplitPanel > p, #boxSplit .splitColumns strong').forEach(el=>{if(el.closest('#quickHistory,#packAllOutput,#savedList,#breakdown,[data-l1-en]'))return;for(const node of el.childNodes){if(node.nodeType!==3)continue;if(!originalText.has(node))originalText.set(node,node.nodeValue);const base=originalText.get(node);const trimmed=base.trim();if(!trimmed)continue;const clean=trimmed.replace(/^[←▦⚙️💾]+\s*/u,'');const t=translations[clean];if(t)node.nodeValue=spanish?base.replace(clean,t):base;}});const qs=$('quickSeed');if(qs){qs.querySelectorAll('*').forEach(el=>{if(el.closest('#qsBreakdown,#qsGuide')||el.matches('#qsOperationHelp,#qsChemHelp,#qsTotalHeading,#qsPackAllStatus,#qsPackAllDifferenceMessage,#qsError,#qsPackAllError,#qsTotalCard .qsMeaning'))return;for(const node of el.childNodes){if(node.nodeType!==3)continue;if(!originalText.has(node))originalText.set(node,node.nodeValue);const base=originalText.get(node),trimmed=base.trim();const translated=translations[trimmed];if(translated)node.nodeValue=spanish?base.replace(trimmed,translated):base;}});}document.querySelectorAll('#quick .toolLabel,#quick .quickPanelTitle,#quick .quickActiveMark,#quick .quickFieldLabel,#quick .quickMiniUseLabel,#quick .quickOverlay p:not([id]),#quick .unitAnswer > span:not([id]),#quick button,#quick h2,#quick label,#quick summary,#quickSeed button,#quickSeed h2,#quickSeed h3,#quickSeed summary,#quickSeed .qsExamples,#quickSeed summary *').forEach(el=>{for(const n of el.childNodes){if(n.nodeType!==3)continue;const raw=n.nodeValue,trim=raw.trim();const en=Object.keys(translations).find(k=>k===trim)||Object.keys(translations).find(k=>translations[k]===trim);if(en){n.nodeValue=raw.replace(trim,spanish?translations[en]:en);continue;}const clean=trim.replace(/^[←⌂↶↻↺⟲⚖🌱💾▦]+\s*/u,'');if(translations[clean])n.nodeValue=spanish?raw.replace(clean,translations[clean]):raw;else if(!spanish){const k=Object.keys(translations).find(k=>translations[k]===clean);if(k)n.nodeValue=raw.replace(clean,k);}}});if($('qsOrderName')){$('qsOrderName').placeholder='PO 123456';$('qsSaveLabel').textContent=spanish?'Nombre o número de orden':'Order name or number';$('qsSaveOrder').innerHTML=icon('save')+(spanish?' Guardar':' Save');$('qsSaveLocal').textContent=spanish?'Guardadas únicamente en este dispositivo.':'Saved on this device only.';}const pageTitle=$('title'),pageSubtitle=$('subtitle');for(const el of [pageTitle,pageSubtitle]){if(!el)continue;const current=el.textContent;const english=Object.entries(translations).find(([en,sp])=>sp===current)?.[0]||current;const translated=translations[english];if(translated)el.textContent=spanish?translated:english;}const splitTarget=$('splitTarget');if(splitTarget)splitTarget.placeholder=spanish?'Ingresa el peso neto requerido':'Enter required NET';const splitAdd=$('splitAdd');if(splitAdd)splitAdd.innerHTML=icon('plus')+(spanish?' Agregar caja':' Add Box');document.querySelectorAll('option').forEach(el=>{if(!el.dataset.originalLabel)el.dataset.originalLabel=el.textContent;const t=translations[el.dataset.originalLabel];el.textContent=spanish&&t?t:el.dataset.originalLabel;});translateFormulaSettings();translateProductionLayout();updateSampleToggle();}
-function openPrefs(){prefReturn=document.querySelector('#quick:not([hidden])')?'quick':document.querySelector('#quickSeed:not([hidden])')?'quickSeed':document.querySelector('#boxSplit:not([hidden])')?'boxSplit':document.querySelector('#calc:not([hidden])')?'calc':document.querySelector('#settings:not([hidden])')?'settings':hasOperationDrafts(line)&&!$('modeScreen').hidden?'modeScreen':'home';show('preferences');title('Settings','Language, theme and button color');applyPrefs();}
-function closePrefs(){show(prefReturn==='settings'?'calc':prefReturn);if(prefReturn==='home')home();else if(prefReturn==='quick')title('Quick Calculator','Calculator + Unit Converter');else if(prefReturn==='quickSeed'){title('Quick Seed Calculator','Manual seed and bag weight calculation');renderQuickSeed();}else if(prefReturn==='boxSplit'){title(splitT('PO Weight Calculator','Calculadora de peso del PO'),splitT('Gross / Tare / Net','Bruto / Tara / Neto'));splitRender();}else if(prefReturn==='modeScreen')title(lineName(line),'Choose a calculation mode.');else if((line==='1'||hasOperationDrafts(line))){title(lineName(line),isPackOnly()?'Pack Only':hasOperationDrafts(line)&&mode==='pack'?'Treat & Pack':'Treat Only');renderSaved();}
+function translateUI(){globalThis.ProdDetails?.localize(prefs.language);globalThis.QuickNotes?.localize(prefs.language);const spanish=prefs.language==='es';translateReleaseShortcuts(spanish);document.querySelector('#quick [data-key="⌫"]').setAttribute('aria-label',spanish?'Borrar último dígito':'Backspace');$('globalNav').setAttribute('aria-label',spanish?'Navegación':'Navigation');$('brainSecretTrigger').setAttribute('aria-label',spanish?'Versión de la calculadora de producción':'Production Calculator version');if(line==='1'&&$('l1Regular'))translateLine1Inputs(spanish);document.querySelectorAll('[data-l1-en]').forEach(e=>e.textContent=spanish?e.dataset.l1Es:e.dataset.l1En);document.querySelectorAll('button, label, h1, h2, strong, summary, .eyebrow, .pill, small, #preferences .prefVisualGroup h3, #preferences .prefVisualGroup p, #boxSplit .splitHead span, #boxSplit .boxSplitPanel > p, #boxSplit .splitColumns strong').forEach(el=>{if(el.closest('#quickHistory,#packAllOutput,#savedList,#breakdown,[data-l1-en]'))return;for(const node of el.childNodes){if(node.nodeType!==3)continue;if(!originalText.has(node))originalText.set(node,node.nodeValue);const base=originalText.get(node);const trimmed=base.trim();if(!trimmed)continue;const clean=trimmed.replace(/^[←▦⚙️💾]+\s*/u,'');const t=translations[clean];if(t)node.nodeValue=spanish?base.replace(clean,t):base;}});const qs=$('quickSeed');if(qs){qs.querySelectorAll('*').forEach(el=>{if(el.closest('#qsBreakdown,#qsGuide')||el.matches('#qsOperationHelp,#qsChemHelp,#qsTotalHeading,#qsPackAllStatus,#qsPackAllDifferenceMessage,#qsError,#qsPackAllError,#qsTotalCard .qsMeaning'))return;for(const node of el.childNodes){if(node.nodeType!==3)continue;if(!originalText.has(node))originalText.set(node,node.nodeValue);const base=originalText.get(node),trimmed=base.trim();const translated=translations[trimmed];if(translated)node.nodeValue=spanish?base.replace(trimmed,translated):base;}});}document.querySelectorAll('#quick .toolLabel,#quick .quickPanelTitle,#quick .quickActiveMark,#quick .quickFieldLabel,#quick .quickMiniUseLabel,#quick .quickOverlay p:not([id]),#quick .unitAnswer > span:not([id]),#quick button,#quick h2,#quick label,#quick summary,#quickSeed button,#quickSeed h2,#quickSeed h3,#quickSeed summary,#quickSeed .qsExamples,#quickSeed summary *').forEach(el=>{for(const n of el.childNodes){if(n.nodeType!==3)continue;const raw=n.nodeValue,trim=raw.trim();const en=Object.keys(translations).find(k=>k===trim)||Object.keys(translations).find(k=>translations[k]===trim);if(en){n.nodeValue=raw.replace(trim,spanish?translations[en]:en);continue;}const clean=trim.replace(/^[←⌂↶↻↺⟲⚖🌱💾▦]+\s*/u,'');if(translations[clean])n.nodeValue=spanish?raw.replace(clean,translations[clean]):raw;else if(!spanish){const k=Object.keys(translations).find(k=>translations[k]===clean);if(k)n.nodeValue=raw.replace(clean,k);}}});if($('qsOrderName')){$('qsOrderName').placeholder='PO 123456';$('qsSaveLabel').textContent=spanish?'Nombre o número de orden':'Order name or number';$('qsSaveOrder').innerHTML=icon('save')+(spanish?' Guardar':' Save');$('qsSaveLocal').textContent=spanish?'Guardadas únicamente en este dispositivo.':'Saved on this device only.';}const pageTitle=$('title'),pageSubtitle=$('subtitle');for(const el of [pageTitle,pageSubtitle]){if(!el)continue;const current=el.textContent;const english=Object.entries(translations).find(([en,sp])=>sp===current)?.[0]||current;const translated=translations[english];if(translated)el.textContent=spanish?translated:english;}const splitTarget=$('splitTarget');if(splitTarget)splitTarget.placeholder=spanish?'Ingresa el peso neto requerido':'Enter required NET';const splitAdd=$('splitAdd');if(splitAdd)splitAdd.innerHTML=icon('plus')+(spanish?' Agregar caja':' Add Box');document.querySelectorAll('option').forEach(el=>{if(!el.dataset.originalLabel)el.dataset.originalLabel=el.textContent;const t=translations[el.dataset.originalLabel];el.textContent=spanish&&t?t:el.dataset.originalLabel;});translateFormulaSettings();translateProductionLayout();updateSampleToggle();if(!$('bulkCalc').hidden){bulkUpdate();bulkRenderSaved();}}
+function openPrefs(){$('formulaSettings').hidden=line==='bulk';prefReturn=document.querySelector('#quick:not([hidden])')?'quick':document.querySelector('#quickSeed:not([hidden])')?'quickSeed':document.querySelector('#boxSplit:not([hidden])')?'boxSplit':document.querySelector('#calc:not([hidden])')?'calc':!$('bulkCalc').hidden?'bulkCalc':document.querySelector('#settings:not([hidden])')?'settings':hasOperationDrafts(line)&&!$('modeScreen').hidden?'modeScreen':'home';show('preferences');title('Settings','Language, theme and button color');applyPrefs();}
+function closePrefs(){show(prefReturn==='settings'?'calc':prefReturn);if(prefReturn==='home')home();else if(prefReturn==='bulkCalc'){title('Bulk Line','Pack Only');bulkUpdate();}else if(prefReturn==='quick')title('Quick Calculator','Calculator + Unit Converter');else if(prefReturn==='quickSeed'){title('Quick Seed Calculator','Manual seed and bag weight calculation');renderQuickSeed();}else if(prefReturn==='boxSplit'){title(splitT('PO Weight Calculator','Calculadora de peso del PO'),splitT('Gross / Tare / Net','Bruto / Tara / Neto'));splitRender();}else if(prefReturn==='modeScreen')title(lineName(line),'Choose a calculation mode.');else if((line==='1'||hasOperationDrafts(line))){title(lineName(line),isPackOnly()?'Pack Only':hasOperationDrafts(line)&&mode==='pack'?'Treat & Pack':'Treat Only');renderSaved();}
 else title(lineName(line),'Calculator');}
 let quickFloatOrigin=null,quickFloatFocus=null;
 function openQuick(from){
@@ -1478,151 +1501,440 @@ function quickUseMini(){
   $('converterPair').value=target==='KG'?'kg-lb':'lb-kg';
   renderQuick();
 }
-// Bulk Line calculator. All scale targets are KG; treated chemical is an existing weight factor.
-let bulkEaManual=false;
-function bulkAutoEa(){
- const crop=$('bulkCrop').value;
- if(crop!=='normalCorn'&&crop!=='shrunkenCorn')return null;
- if($('bulkBasis').value!=='total')return null;
- const size=Number($('bulkSize').value),pc=Number($('bulkPc').value),unit=$('bulkUnit').value;
- const net=unitKg(size,unit,pc),over=Number($('bulkOver').value)/100;
- const chem=$('bulkCondition').value==='treated'?Number($('bulkChem').value)/100:0;
- const factor=(1+over)*(1+chem);
- if(!(net>0)||!Number.isFinite(net)||!(factor>0))return null;
- return Math.max(1,Math.round(net*factor/700));
+// Bulk scale targets share the exact weight and sample conversion helpers.
+function bulkWeight(value,unit,pc){
+ const [num,den]=lineWeight(value,unit==='TL'?'LB':unit,pc);
+ return unit==='TL'?[num*1000n,den]:[num,den];
 }
-function bulkSyncEa(){
- const ea=bulkAutoEa();
- if(ea!==null&&!bulkEaManual)$('bulkEa').value=String(ea);
+function bulkScale([num,den]){
+ return (num+den-1n)/den;
+}
+function bulkPlan({basis,unit,size,pc,poWeight,poUnit,ea,over,chem,samples,distribution}){
+ if(basis==='equal'){
+  if(distribution===''||!Number.isFinite(Number(distribution))||Number(distribution)<0)return null;
+  const inventory=lineDecimal(distribution);
+  const usable=lineAdd(inventory,[-samples[0],samples[1]]);
+  const [num,den]=usable;
+  if(num<=0n)return {inventory,usable,options:[]};
+  const max=num*2n/den;
+  const center=num/(700n*den);
+  const first=center>4n?center-4n:1n;
+  const options=[];
+  // Quantized fill is monotone in EA. Five candidates on either side
+  // of the 700 KG crossing suffice to find the five nearest fills.
+  for(let count=first;count<=max&&count<=center+5n;count++){
+   const halfKg=num*2n/(den*count);
+   options.push({count,halfKg,remaining:lineAdd(usable,[-count*halfKg,2n])});
+  }
+  const distance=value=>value<1400n?1400n-value:value-1400n;
+  options.sort((a,b)=>Number(distance(a.halfKg)-distance(b.halfKg)));
+  return {inventory,usable,options:options.slice(0,5)};
+ }
+ if(!validPositive(Number(size))||(['KS','MS'].includes(unit)&&!validPositive(Number(pc))))return null;
+ const net=bulkWeight(size,unit,pc);
+ const fill=lineWithRate(lineWithRate(net,over),chem);
+ if(fill[0]<=0n)return null;
+ const scale=bulkScale(fill);
+ let full,partial=[0n,1n];
+ if(basis==='total'){
+  if(!validPositive(Number(poWeight)))return null;
+  const [num,den]=bulkWeight(poWeight,poUnit);
+  full=(num*net[1])/(den*net[0]);
+  partial=lineAdd([num,den],[-full*net[0],net[1]]);
+ }else{
+  const count=Number(ea);
+  if(!Number.isSafeInteger(count)||count<1)return null;
+  full=BigInt(count);
+ }
+ const partialFill=lineWithRate(lineWithRate(partial,over),chem);
+ const partialScale=bulkScale(partialFill);
+ const totalFill=full*scale+partialScale;
+ return {net,fill,scale,full,partial,partialFill,partialScale,totalFill,
+  required:lineAdd([totalFill,1n],samples)};
+}
+
+const BULK_DRAFT_KEY='production-calculator-bulk-draft-v1';
+const bulkFields=['bulkPoWeight','bulkDistributionWeight','bulkPc','bulkEa','bulkOver','bulkChem','bulkSamples','bulkAvailable','bulkOrderName'];
+const bulkInitial={crop:'peas',type:'export',basis:'total',seed:'commercial',condition:'treated',poUnit:'KG'};
+const bulkGroupLabels={
+ crop:['Crop','Cultivo'],type:['Order Type','Tipo de orden'],basis:['Order Basis','Base de la orden'],
+ seed:['Seed Type','Tipo de semilla'],condition:['Seed Condition','Condición de semilla'],
+ unit:['Select Unit','Seleccionar unidad'],poUnit:['Select Unit','Seleccionar unidad'],
+ preset:['Standard NET per Tote','Neto estándar por contenedor']
+};
+const bulkUnits=['KG','LB','TL'];
+let bulkChoices={...bulkInitial},bulkTotes={},bulkSelected='',bulkResult=null;
+
+const bulkCorn=()=>['normalCorn','shrunkenCorn'].includes(bulkChoices.crop);
+const bulkLegume=()=>['peas','beans'].includes(bulkChoices.crop);
+const bulkTreated=()=>bulkChoices.type!=='export'&&bulkChoices.condition==='treated';
+const bulkOverPreset=()=>bulkChoices.type==='export'?0:bulkChoices.seed==='parent'?0.5:1;
+const bulkToteKey=()=>[bulkChoices.crop,bulkChoices.type,bulkChoices.basis].join('|');
+function bulkDefaultsForTote(){
+ if(bulkLegume())return bulkChoices.type==='export'?{size:'1000',unit:'KG'}:{size:'2000',unit:'LB'};
+ if(bulkChoices.basis==='per'&&(bulkCorn()||bulkChoices.crop==='spinach'))return {size:bulkCorn()?'5':'',unit:'MS'};
+ return {size:'',unit:'KG'};
+}
+function bulkTote(){
+ return bulkTotes[bulkToteKey()]||bulkDefaultsForTote();
+}
+function bulkMountProduction(active){
+ const panel=$('productionDetails');
+ const anchor=active?$('bulkPackAll'):$('packAll');
+ if(panel.nextElementSibling!==anchor)anchor.before(panel);
+}
+function bulkReadRows(){
+ return readSampleRows($('bulkSampleRows'));
+}
+function bulkSnapshot(){
+ return {fields:Object.fromEntries(bulkFields.map(id=>[id,$(id).value])),
+  choices:bulkChoices,totes:bulkTotes,selected:bulkSelected,samples:bulkReadRows(),
+  production:globalThis.ProdDetails?.snapshot()};
+}
+function bulkSaveDraft(){
+ if($('bulkCalc').hidden)return;
+ try{localStorage.setItem(BULK_DRAFT_KEY,JSON.stringify(bulkSnapshot()));}catch{}
+}
+function bulkAddRow(row={qty:'1',weight:'',unit:'KG'}){
+ if($('bulkSampleRows').children.length>=20)return;
+ const element=makeSampleRow(row,true,['KG','G','LB','KS','MS']);
+ element.querySelector('.removeSample').setAttribute('aria-label',productionText('Remove sample','Eliminar muestra'));
+ element.querySelector('.removeSample').onclick=()=>{element.remove();bulkUpdate();};
+ element.querySelectorAll('input,select').forEach(control=>control.addEventListener('input',bulkUpdate));
+ $('bulkSampleRows').append(element);
+}
+function bulkRestore(state={}){
+ bulkChoices={...bulkInitial,...state.choices};
+ bulkTotes=state.totes||{};
+ bulkSelected=state.selected||'';
+ bulkFields.forEach(id=>{$(id).value=state.fields?.[id]??'';});
+ $('bulkSampleRows').replaceChildren();
+ $('bulkSamplesBody').hidden=true;
+ (state.samples||[]).forEach(bulkAddRow);
+ $('bulkSaveMessage').textContent='';
+ globalThis.ProdDetails?.restore(state.production);
  bulkUpdate();
+ bulkRenderSaved();
 }
-function bulkSetUnit(unit){
- $('bulkUnit').value=unit;
- document.querySelectorAll('[data-bulk-unit]').forEach(b=>{const selected=b.dataset.bulkUnit===unit;b.classList.toggle('qsUnitActive',selected);b.setAttribute('aria-pressed',String(selected));});
+function openBulk(){
+ show('bulkCalc');
+ title('Bulk Line','Pack Only');
+ globalThis.ProdDetails?.setOperation('packing');
+ bulkRestore(read(BULK_DRAFT_KEY,{}));
 }
-function bulkOrderDefaults(){
- const crop=$('bulkCrop').value,type=$('bulkOrderType').value;
- const corn=crop==='normalCorn'||crop==='shrunkenCorn';
- const orderType=$('bulkOrderType');
- const cornOption=orderType.querySelector('[value="weight"]');
- if(corn&&!cornOption){const option=document.createElement('option');option.value='weight';option.textContent='Corn · Equal Tote Fill';orderType.prepend(option);}
- if(!corn&&cornOption)cornOption.remove();
- orderType.value=corn?'weight':type==='weight'?'export':type;
- const selectedType=$('bulkOrderType').value;
- const count=selectedType==='count',domestic=selectedType==='domestic';
- const preset=$('bulkTotePreset');
- preset.replaceChildren();
- const options=domestic?[['2000lb','2,000 LB'],['2500lb','2,500 LB'],['1134','1,134 KG'],['custom','Custom NET']]:[['1000','1,000 KG'],['custom','Custom NET']];
- options.forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;preset.append(option);});
- $('bulkFullNetField').hidden=corn;
- $('bulkBasis').value=count?'per':'total';
- $('bulkSize').value=count?'5':domestic?'2000':corn?'2500':'30000';
- bulkSetUnit(count?'MS':domestic?'LB':'KG');
- bulkEaManual=false;
- $('bulkEa').value=corn?String(Math.max(1,Math.round(2500*1.01/700))):'30';
- bulkTotePreset();
- bulkDefaults();
- bulkSyncEa();
+function bulkChoicesUI(){
+ const t=productionText, b=bulkChoices;
+ const massUnits=bulkUnits.map(unit=>[unit,unit]);
+ const choices={
+  crop:CROPS.standalone.map(crop=>[crop,formulaSettingsCropName(crop)]),
+  type:[['export',t('Export','Exportación')],['domestic',t('Domestic','Nacional')]],
+  basis:[['total',t('Total PO weight','Peso total del PO')],['per',t('Specific EA','Cantidad en EA')],
+   ...(bulkCorn()?[['equal',t('Equal-weight totes','Contenedores de igual peso')]]:[])],
+  seed:[['commercial',formulaSettingsSeedName('commercial')],['parent',formulaSettingsSeedName('parent')]],
+  condition:[['treated',t('Treated','Tratada')],['untreated',t('Untreated','Sin tratar')]],
+  poUnit:massUnits,unit:massUnits.concat(b.basis==='per'?[['KS','KS'],['MS','MS']]:[]),
+  preset:b.type==='export'?[['1000','1,000 KG']]:[['2000','2,000 LB'],['2500','2,500 LB']]
+ };
+ const tote=bulkTote();
+ const presetUnit=b.type==='export'?'KG':'LB';
+ const selection={...b,unit:tote.unit,preset:tote.unit===presetUnit?tote.size:''};
+ for(const [key,options] of Object.entries(choices)){
+  const id='bulkChoice-'+key;
+  let group=$(id);
+  if(!group){
+   group=document.createElement('div');
+   group.id=id;
+   group.className=['unit','poUnit'].includes(key)?'bulkUnitChoice':'qsOperation bulkChoice';
+   ($(key==='unit'?'bulkUnitChoices':key==='poUnit'?'bulkPoUnitChoices':key==='preset'?'bulkPresetChoices':'bulkChoices')).append(group);
+  }
+  group.hidden=key==='condition'&&b.type==='export'||key==='preset'&&!bulkLegume();
+  const label=t(...bulkGroupLabels[key]);
+  const units=['unit','poUnit'].includes(key);
+  const markup=`<div class="qsUnitTitle" id="${id}-label">${label}</div><div class="${units?'qsUnitButtons':'qsOperationButtons'}" role="group" aria-labelledby="${id}-label">${options.map(([value,caption])=>`<button type="button" class="${units?'qsUnitButton':''}" data-bulk-choice="${key}" data-choice="${value}">${esc(caption)}</button>`).join('')}</div>`;
+  if(group.dataset.options!==markup){group.innerHTML=markup;group.dataset.options=markup;}
+  for(const button of group.querySelectorAll('button')){
+   const selected=selection[key]===button.dataset.choice;
+   button.classList.toggle(units?'qsUnitActive':'qsOperationActive',selected);
+   button.setAttribute('aria-pressed',String(selected));
+  }
+ }
+ if($('bulkSize').value!==tote.size)$('bulkSize').value=tote.size;
+ $('bulkPoFields').hidden=b.basis!=='total';
+ $('bulkToteFields').hidden=b.basis==='equal';
+ $('bulkDistributionField').hidden=b.basis!=='equal';
+ $('bulkEaField').hidden=b.basis!=='per';
+ // Equal distribution divides existing physical inventory; allowances are already in that inventory.
+ $('bulkOverField').hidden=b.basis==='equal';
+ $('bulkChemField').hidden=b.basis==='equal'||!bulkTreated();
+ $('bulkPackAll').hidden=b.basis==='equal';
+ $('bulkAvailableLabel').textContent=bulkTreated()?t('Available Treated Seed (KG)','Semilla tratada disponible (KG)'):t('Available Untreated Seed (KG)','Semilla sin tratar disponible (KG)');
+ const preset=String(bulkOverPreset());
+ $('bulkOver').placeholder=preset;
+ $('bulkOverHelp').textContent=t('Default: ','Predeterminado: ')+preset+'%'+
+  (b.type==='domestic'&&b.seed==='parent'?t(' (provisional)',' (provisional)'):'');
 }
-function bulkTotePreset(){
- const preset=$('bulkTotePreset').value;
- if(preset!=='custom')$('bulkFullNet').value=preset==='2000lb'?String(2000/F):preset==='2500lb'?String(2500/F):preset;
- bulkUpdate();
+const bulkKg=([num,den])=>qsFormatRemainingKg(num,den);
+const bulkLb=([num,den])=>fmt(Number(num)/Number(den)*F,2)+' LB';
+function bulkRenderSamples(rows,regular,custom,pc){
+ const t=productionText;
+ const editor=$('bulkSamplesBody'),toggle=$('bulkSamplesToggle');
+ setSampleToggle(toggle,editor,rows);
+ const elements=$('bulkSampleRows').children;
+ for(const [index,row] of rows.entries()){
+  const kg=Number(row.qty)*unitKg(Number(row.weight),row.unit,Number(pc));
+  elements[index].querySelector('.l1RowTotal strong').textContent=row.weight!==''&&validPositive(kg)?fmt(kg,3)+' KG':'—';
+  elements[index].querySelector('.removeSample').setAttribute('aria-label',t('Remove sample','Eliminar muestra'));
+ }
+ $('bulkAddSample').disabled=rows.length>=20;
+ const total=lineAdd(regular,custom);
+ $('bulkSamplesStatus').textContent=custom[0]>0n?bulkKg(custom):t('Optional','Opcional');
+ $('bulkSampleTotals').innerHTML=[
+  [t('Regular Sample','Muestra regular'),bulkKg(regular)],[t('Additional Samples','Muestras adicionales'),bulkKg(custom)],
+  [t('Total Samples','Total de muestras'),bulkKg(total)]
+ ].map(([label,value])=>calculationDetailRow(label,value)).join('');
+}
+function bulkSampleWeights(rows,pc){
+ let custom=[0n,1n];
+ let invalid=false;
+ for(const {weight,qty,unit} of rows){
+  if(weight===''&&['','1'].includes(qty))continue;
+  if(!validPositive(Number(weight))||!Number.isSafeInteger(Number(qty))||Number(qty)<1||
+      (['KS','MS'].includes(unit)&&!validPositive(Number(pc)))){
+   invalid=true;
+   continue;
+  }
+  const [num,den]=lineWeight(weight,unit,pc);
+  custom=lineAdd(custom,[num*lineQuantity(qty),den]);
+ }
+ return {custom,invalid};
 }
 function bulkUpdate(){
- const g=id=>$(id),n=id=>Number(g(id).value),crop=g('bulkCrop').value,seed=g('bulkSeed').value,condition=g('bulkCondition').value,basis=g('bulkBasis').value,unit=g('bulkUnit').value;
- const isCorn=crop==='normalCorn'||crop==='shrunkenCorn',isCount=['KS','MS'].includes(unit),samples=n('bulkSamples'),over=n('bulkOver')/100,chem=condition==='treated'?n('bulkChem')/100:0,pc=n('bulkPc'),factor=(1+over)*(1+chem);
- g('bulkPcField').hidden=!isCount;g('bulkFullNetField').hidden=isCorn||basis!=='total'||isCount;g('bulkSizeText').textContent=basis==='total'?'Total PO NET':'NET / Tote';
- const err=g('bulkError'),out=g('bulkOutput'),all=g('bulkAllOutput'),availableRaw=g('bulkAvailable').value.trim();
- g('bulkAllInputs').hidden=availableRaw==='';err.hidden=true;all.replaceChildren();
- const fail=s=>{err.textContent=s;err.hidden=false;out.replaceChildren();};
- const weight=x=>fmt(x,3)+' KG / '+fmt(x*F,2)+' LB';
- const row=(a,b)=>`<div class="detailrow"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`;
- if([over,chem,samples].some(x=>!Number.isFinite(x)||x<0)||['bulkOver','bulkChem','bulkSamples'].some(id=>g(id).value===''))return fail('Enter valid overpack, existing chemical weight, and sample amounts.');
- const size=n('bulkSize'),orderEa=n('bulkEa');if(g('bulkSize').value.trim()===''||g('bulkEa').value.trim()===''||!(size>0)||!Number.isInteger(orderEa)||orderEa<1||(isCount&&(!(pc>0)||g('bulkPc').value.trim()==='')))return fail('Enter a positive NET amount, whole tote count, and PC for KS/MS.');
- 
- const net=unitKg(size,unit,pc),totalNet=basis==='total'?net:net*orderEa;
- const fullNet=basis==='total'&&!isCorn?n('bulkFullNet'):net;if(!(fullNet>0)||basis==='total'&&!isCorn&&g('bulkFullNet').value.trim()==='')return fail('Enter a positive standard NET / Full Tote.');
- // Total-PO orders: allow final partial tote when the total is not evenly divisible by the standard net/tote target.
- const referenceFullCount=basis==='total'?Math.floor((totalNet+1e-7)/fullNet):orderEa;
- const referenceLeftover=basis==='total'?totalNet-referenceFullCount*fullNet:0;
- const referencePartial=basis==='total'&&Math.abs(referenceLeftover)>1e-7?Math.max(0,referenceLeftover):0;
- // Preserve a full/partial order only when its EA matches that arrangement.
- // Otherwise, distribute total PO NET evenly across the operator's requested EA.
- const mixed=!isCorn&&basis==='total'&&referenceFullCount+(referencePartial>1e-8?1:0)===orderEa;
- const uniform=basis==='total'&&!mixed;
- const toteNet=uniform?totalNet/orderEa:fullNet;
- const exactFull=uniform?orderEa:referenceFullCount;
- const partialNet=uniform?0:referencePartial;
- const rawFill=toteNet*factor,scale=Math.ceil(rawFill-1e-9);
- const partialFill=partialNet>1e-8?Math.ceil(partialNet*factor-1e-9):0;
- const packedNet=uniform?totalNet:exactFull*toteNet+partialNet;
- const totalFill=exactFull*scale+partialFill,required=totalFill+samples;
- const primaryScale=exactFull>0?scale:partialFill;
- const partialOnly=exactFull===0&&partialNet>0;
- const recommendedEa=isCorn&&basis==='total'&&!isCount?Math.max(1,Math.round(totalNet*factor/700)):null;
- const recommendedNet=recommendedEa?totalNet/recommendedEa:null;
- const recommendedFill=recommendedEa?Math.ceil(recommendedNet*factor-1e-9):null;
- const recommendedTotal=recommendedEa?recommendedEa*recommendedFill+samples:null;
- const breakdown=[
-  ['Net Seed Weight / Tote',weight(partialOnly?partialNet:toteNet)],
-  ['Overpack',fmt(over*100,2)+'%'],
-  ['Chemical Weight',fmt(chem*100,2)+'%'],
-  ['Order EA',String(orderEa)],
-  ['Full Totes',String(exactFull)],...(uniform?[['Distribution','Equal NET per tote']]:[]),
-  ...(partialNet>1e-8?[['Partial Tote NET',weight(partialNet)],['Partial Tote Fill Weight',weight(partialFill)]]:[]),
-  ['Total NET Packed',weight(packedNet)],
-  ['Total Fill Weight',weight(totalFill)],
-  ['Samples',weight(samples)],
-  ['Final rounded total',weight(required)]
+ if($('bulkCalc').hidden)return;
+ bulkChoicesUI();
+ const t=productionText,b=bulkChoices,tote=bulkTote(),rows=bulkReadRows(),pc=$('bulkPc').value;
+ const basis=b.basis,equal=basis==='equal';
+ const usesPc=basis==='per'&&['KS','MS'].includes(tote.unit)||
+  rows.some(row=>row.weight!==''&&['KS','MS'].includes(row.unit));
+ $('bulkPcField').hidden=!usesPc;
+ const regularRaw=$('bulkSamples').value||'5';
+ const validRegular=!$('bulkSamples').validity.badInput&&Number.isFinite(Number(regularRaw))&&Number(regularRaw)>=0;
+ const regular=validRegular?lineDecimal(regularRaw):[0n,1n];
+ const {custom,invalid}=bulkSampleWeights(rows,pc);
+ const samples=lineAdd(regular,custom);
+ bulkRenderSamples(rows,regular,custom,pc);
+ const over=!equal?$('bulkOver').value||String(bulkOverPreset()):'0';
+ const chem=!equal&&bulkTreated()?$('bulkChem').value||'0':'0';
+ const invalidRates=!equal&&($('bulkOver').validity.badInput||(bulkTreated()&&$('bulkChem').validity.badInput)||
+  ![over,chem].every(value=>Number(value)>=0&&Number(value)<=100));
+ const message=t('Enter the order details to calculate.','Ingresa los datos de la orden para calcular.');
+ const plan=validRegular&&!invalid&&!invalidRates?bulkPlan({basis,...tote,pc,poWeight:$('bulkPoWeight').value,poUnit:b.poUnit,
+  ea:$('bulkEa').value,over,chem,samples,distribution:$('bulkDistributionWeight').value}):null;
+ bulkResult=null;
+ $('bulkError').hidden=validRegular&&!invalid&&!invalidRates;
+ $('bulkError').textContent=$('bulkError').hidden?'':t(
+  'Check the sample inputs, PC for KS/MS and percentages from 0 to 100.',
+  'Verifica las muestras, el PC para KS/MS y los porcentajes de 0 a 100.');
+ $('bulkOutput').innerHTML=`<p class="qsExamples">${message}</p>`;
+ $('bulkBreakdown').innerHTML=$('bulkGuide').innerHTML=`<p>${message}</p>`;
+ $('bulkAllOutput').replaceChildren();
+ if(plan){
+  const rendered=equal?bulkRenderDistribution(plan,samples):bulkRenderOrder(plan,{over,chem,regular,custom,samples});
+  if(rendered)bulkResult=rendered;
+ }
+ $('bulkSave').disabled=!bulkResult;
+ bulkSaveDraft();
+}
+function bulkCard(title,weight){
+ return `<div class="qsSmallCard"><span>${title}</span><div class="qsSmallNumber">${bulkKg(weight)}</div><div class="qsLb">${bulkLb(weight)}</div></div>`;
+}
+function bulkGuideSteps(steps){
+ $('bulkGuide').innerHTML=steps.map(([title,help,math],index)=>
+  `<section class="guideStep"><div class="guideStepTitle"><span class="guideNum">${index+1}</span><strong>${esc(title)}</strong></div><p>${esc(help)}</p><div class="guideMath">${esc(math)}</div></section>`).join('');
+}
+function bulkRenderDistribution(plan,samples){
+ const t=productionText;
+ if(!plan.options.length){
+  $('bulkOutput').innerHTML=`<p class="qsExamples">${t('There is not enough seed for one tote after reserving samples.','No hay suficiente semilla para un contenedor después de reservar las muestras.')}</p>`;
+  return null;
+ }
+ const recommended=plan.options[0];
+ const selected=plan.options.find(option=>String(option.count)===bulkSelected)||recommended;
+ const {count,halfKg,remaining}=selected;
+ const label=t('Equal-weight tote plan','Plan de contenedores de igual peso');
+ const summary=`${count} EA × ${bulkKg([halfKg,2n])}`;
+ $('bulkOutput').innerHTML=`<div class="qsTotalCard"><strong>${label}</strong><div class="qsTotalNumber">${summary}</div><div class="qsLb">${t('Remaining Seed','Semilla restante')}: ${bulkKg(remaining)}</div></div>
+  <div class="bulkOptions" role="group" aria-label="${t('Tote count alternatives','Alternativas de cantidad de contenedores')}">${plan.options.map((option,index)=>`<button type="button" class="qsReset bulkOption" data-bulk-option="${option.count}" aria-pressed="${option===selected}"><strong>${option.count} EA × ${bulkKg([option.halfKg,2n])}</strong><span>${t('Remaining Seed','Semilla restante')}: ${bulkKg(option.remaining)}${index===0?' · '+t('Recommended','Recomendada'):''}</span></button>`).join('')}</div>`;
+ const details=[
+  [t('Available Seed','Semilla disponible'),bulkKg(plan.inventory)],[t('Samples Reserved','Muestras reservadas'),bulkKg(samples)],
+  [t('Usable Seed','Semilla utilizable'),bulkKg(plan.usable)],[t('Totes and fill weight','Contenedores y peso de llenado'),summary],
+  [t('Remaining Seed','Semilla restante'),bulkKg(remaining)]
  ];
- out.innerHTML=`${recommendedEa!==null?`<div class="qsTotalCard bulkRecommendation"><strong>RECOMMENDED CORN TOTE PLAN · NEAR 700 KG</strong><div class="qsTotalNumber">${recommendedEa} EA × ${fmt(recommendedFill,0)} KG</div><div class="qsLb">NET / Tote: ${fmt(recommendedNet,3)} KG · Total Seed Required: ${fmt(recommendedTotal,0)} KG</div><button type="button" id="bulkApplyRecommendation" class="qsReset">Use ${recommendedEa} totes</button></div>`:''}<div class="qsTotalCard"><strong>TOTAL SEED REQUIRED</strong><div class="qsTotalNumber">${fmt(required,0)} KG</div><div class="qsLb">${fmt(required*F,2)} LB · ${orderEa} EA · ${fmt(samples,3)} KG samples included</div></div><div class="qsSmallCards"><div class="qsSmallCard"><span>Net Seed Weight / Tote</span><div class="qsSmallNumber">${fmt(partialOnly?partialNet:toteNet,3)} KG</div><div class="qsLb">${fmt((partialOnly?partialNet:toteNet)*F,2)} LB</div></div><div class="qsSmallCard"><span>Fill Weight / Tote</span><div class="qsSmallNumber">${fmt(primaryScale,0)} KG</div><div class="qsLb">${fmt(primaryScale*F,2)} LB</div></div></div>${partialNet>1e-8?row('Partial Tote Fill Weight',weight(partialFill)):''}<details class="qsDisclosure"><summary>'+splitT('Calculation Breakdown','Desglose del cálculo')+'</summary><div class="bulkBreakdown">${breakdown.map(([label,value])=>row(label,value)).join('')}<p class="muted tiny">NET × (1 + Overpack) × (1 + Chemical Weight) = Fill Weight. Bulk Line rounds each tote fill target UP to a whole KG; samples are added once.</p></div></details>`;
- const applyRecommendation=$('bulkApplyRecommendation');
- if(applyRecommendation)applyRecommendation.addEventListener('click',()=>{bulkEaManual=false;bulkSyncEa();});
- if(!availableRaw)return;
- const available=n('bulkAvailable'),suggest=n('bulkSuggested'),manualRaw=g('bulkManualEa').value.trim(),manual=manualRaw?Number(manualRaw):null;
- if(!Number.isFinite(available)||available<0||g('bulkSuggested').value.trim()===''||!(suggest>=1)||manual!==null&&(!Number.isInteger(manual)||manual<1)){all.innerHTML='<p class="error">Enter valid available seed, fill target, and optional whole tote count.</p>';return;}
- if(available<samples){all.innerHTML='<p class="error">Available seed is less than the sample reserve.</p>';return;}
- const usable=available-samples,fill=Math.floor(suggest),autoEa=Math.floor((usable+1e-9)/fill);
- const ea=manual===null?autoEa:manual,used=ea*fill,remaining=usable-used,delta=ea-orderEa,possibleAtOrderEa=orderEa>0?Math.floor(usable/orderEa):0,orderShortfall=available-required,orderCanPack=orderShortfall>=-1e-9,selectedFillMeetsPO=fill>=(exactFull>0?scale:partialFill),selectedEaMeetsPO=ea>=orderEa,selectedSeedFits=remaining>=-1e-9,selectedPlanMeetsPO=selectedFillMeetsPO&&selectedEaMeetsPO&&selectedSeedFits&&orderCanPack&&!((partialNet>1e-8)&&exactFull>0);
- all.innerHTML=`<h2>${manual===null?'Auto Suggestion':'Operator Adjusted'}</h2><div class="huge">${ea} EA × ${fmt(fill,0)} KG</div>${row('Samples Reserved',weight(samples))}${row('PO Order EA',String(orderEa))}${row('PO Required (including samples)',weight(required))}${row('PO Seed Status',orderCanPack?'Enough seed for PO':'Short '+weight(-orderShortfall))}${row('Selected Plan vs PO',selectedPlanMeetsPO?'Meets basic PO checks':'Review / Does not meet PO checks')}${partialNet>1e-8&&exactFull>0?'<p class="error">This PO contains a partial tote. Pack All assumes equal fill weight for all totes, so its EA suggestion cannot confirm this mixed full/partial order. Use Order Results for the PO target.</p>':''}${row('Selected Fill vs PO Tote Target',selectedFillMeetsPO?'Meets reference tote target':'Below reference target by '+weight((exactFull>0?scale:partialFill)-fill))}${row('Selected EA vs PO',selectedEaMeetsPO?'Meets order EA':'Short '+String(orderEa-ea)+' EA')}${!selectedFillMeetsPO?'<p class="error">Selected fill weight is below the calculated PO full-tote target. This plan does not meet the PO NET/overpack requirement.</p>':''}${row('Suggested KG / Tote for PO EA',weight(possibleAtOrderEa))}${row('Full Totes',String(ea))}${row('EA Difference', (delta>0?'+':'')+delta)}${remaining>=0?row('Unused Seed After Full Totes',weight(remaining)):row('Seed Shortfall at Selected Fill',weight(-remaining))}${remaining<0?'<p class="error">Not enough seed for the selected number of totes at this fill weight.</p>':''}<p class="muted tiny">Scale fill suggestion rounded DOWN; confirm first tote capacity. Remaining seed excludes reserved samples.</p>`;
+ $('bulkBreakdown').innerHTML=details.map(([label,value])=>calculationDetailRow(label,value)).join('');
+ bulkGuideSteps([
+  [t('Reserve samples','Reservar muestras'),t('Subtract the sample reserve from available inventory.','Resta la reserva de muestras del inventario disponible.'),`${bulkKg(plan.inventory)} − ${bulkKg(samples)} = ${bulkKg(plan.usable)}`],
+  [t('Calculate equal fill per tote','Calcular el llenado uniforme por contenedor'),t('Round each fill down to the nearest 0.5 KG. The recommended plan is closest to 700 KG.','Redondea cada llenado hacia abajo al múltiplo de 0.5 KG. El plan recomendado es el más cercano a 700 KG.'),`${bulkKg(plan.usable)} ÷ ${count} → ${bulkKg([halfKg,2n])}`],
+  [t('Calculate remaining seed','Calcular la semilla restante'),t('Subtract the weight used for all selected totes.','Resta el peso utilizado en todos los contenedores seleccionados.'),`${bulkKg(plan.usable)} − ${bulkKg([halfKg*count,2n])} = ${bulkKg(remaining)}`]
+ ]);
+ return {summary,orderEa:String(count)};
 }
-function bulkDefaults(){
- const crop=$('bulkCrop').value,seed=$('bulkSeed').value,condition=$('bulkCondition').value;
- $('bulkOver').value=seed==='parent'?'0.5':(crop==='normalCorn'||crop==='shrunkenCorn'?'1':'0.5');
- $('bulkChem').value=condition==='treated'?(crop==='normalCorn'?'1':crop==='shrunkenCorn'?'1.2':'0'):'0';
- $('bulkSamples').value=seed==='parent'?'1.5':'5';$('bulkSuggested').value=(crop==='normalCorn'||crop==='shrunkenCorn')?'700':'1005';$('bulkManualEa').value='';bulkSyncEa();
+function bulkRenderOrder(plan,rates){
+ const t=productionText;
+ const {net,fill,scale,full,partial,partialFill,partialScale,totalFill,required}=plan;
+ const {over,chem,regular,custom,samples}=rates;
+ const hasPartial=partial[0]>0n,orderEa=full+(hasPartial?1n:0n),requiredText=bulkKg(required);
+ const netLabel=t('Net Seed Weight / Tote','Peso neto de semilla / contenedor');
+ const fillLabel=t('Target Fill Weight / Tote','Peso objetivo de llenado / contenedor');
+ const fullLabel=t('Full Totes','Contenedores completos');
+ const partialLabel=t('Partial Tote','Contenedor parcial');
+ const totalLabel=t('Total Seed Required','Semilla total requerida');
+ $('bulkOutput').innerHTML=`<div class="qsTotalCard"><strong>${totalLabel}</strong><div class="qsTotalNumber">${requiredText}</div><div class="qsLb">${bulkLb(required)} · ${orderEa} EA · ${bulkKg(samples)} ${t('samples included','de muestras incluidas')}</div></div>
+  ${full>0n?`<div class="qsSmallCards">${bulkCard(netLabel,net)}${bulkCard(fillLabel,[scale,1n])}</div>`:''}
+  ${calculationDetailRow(fullLabel,full+' EA')}${hasPartial?calculationDetailRow(partialLabel,bulkKg(partial)+' '+t('NET','neto')+' · '+bulkKg([partialScale,1n])+' '+t('fill','llenado')):''}`;
+ const details=[
+  [t('Overpack','Sobreempaque'),over+'%'],...(bulkTreated()?[[t('Chemical Weight','Peso del químico'),chem+'%']]:[]),
+  [fullLabel,full+' EA'],...(full>0n?[[netLabel,bulkKg(net)],[fillLabel,bulkKg([scale,1n])]]:[]),
+  ...(hasPartial?[[partialLabel,bulkKg(partial)+' '+t('NET','neto')+' → '+bulkKg([partialScale,1n])+' '+t('fill','llenado')]]:[]),
+  [t('Total Fill Weight','Peso total de llenado'),bulkKg([totalFill,1n])],
+  [t('Regular Sample','Muestra regular'),bulkKg(regular)],[t('Additional Samples','Muestras adicionales'),bulkKg(custom)],
+  [totalLabel,requiredText]
+ ];
+ $('bulkBreakdown').innerHTML=details.map(([label,value])=>calculationDetailRow(label,value)).join('');
+ const allowances=bulkTreated()?` × (1 + ${chem}%)`:'';
+ const fillMath=(base,unrounded,rounded)=>`${bulkKg(base)} × (1 + ${over}%)${allowances} = ${bulkKg(unrounded)} → ${bulkKg([rounded,1n])}`;
+ const tote=bulkTote(),pc=$('bulkPc').value;
+ const toKg=(amount,unit)=>{
+  if(unit==='KG')return amount+' KG';
+  if(unit==='TL')return `${amount} TL × 1,000 ÷ ${F} = ${bulkKg(bulkWeight(amount,unit,pc))}`;
+  if(unit==='KS'||unit==='MS')return `${amount} ${unit} × ${unit==='KS'?'1,000':'1,000,000'} ÷ ${pc} PC ÷ ${F} = ${bulkKg(bulkWeight(amount,unit,pc))}`;
+  return `${amount} LB ÷ ${F} = ${bulkKg(bulkWeight(amount,unit,pc))}`;
+ };
+ const orderBasis=bulkChoices.basis==='total'
+  ?`${toKg($('bulkPoWeight').value,bulkChoices.poUnit)} · ${full} EA ${t('full','completos')}${hasPartial?' + '+bulkKg(partial)+' '+t('partial','parcial'):''}`
+  :`${tote.size} ${tote.unit} × ${orderEa} EA = ${fmt(Number(tote.size)*Number(orderEa),3)} ${tote.unit}`;
+ bulkGuideSteps([
+  [t('Convert the net tote weight','Convertir el peso neto por contenedor'),t('Use kilograms for the scale target.','Usa kilogramos para el objetivo de la báscula.'),toKg(tote.size,tote.unit)+' / EA'],
+  [t('Determine the order quantities','Determinar las cantidades de la orden'),t('Use the entered EA or calculate full and partial totes from the total PO weight.','Usa la cantidad en EA ingresada o calcula los contenedores completos y parciales a partir del peso total del PO.'),orderBasis],
+  [t('Calculate fill targets','Calcular los objetivos de llenado'),t('Apply the order rates and round each target up to whole KG (displayed weights may be rounded).','Aplica los porcentajes de la orden y redondea cada objetivo hacia arriba a KG enteros (los pesos mostrados pueden estar redondeados).'),
+   [full>0n?fillMath(net,fill,scale):'',hasPartial?fillMath(partial,partialFill,partialScale):''].filter(Boolean).join('\n')],
+  [t('Add the sample reserve','Agregar la reserva de muestras'),t('Add samples once to the total fill weight.','Suma las muestras una sola vez al peso total de llenado.'),`${bulkKg([totalFill,1n])} + ${bulkKg(samples)} = ${requiredText}`]
+ ]);
+ bulkRenderPackAll(scale,samples,orderEa,required,partialScale);
+ return {summary:requiredText,orderEa:String(orderEa)};
 }
-['bulkBasis','bulkSize','bulkUnit','bulkPc','bulkOver','bulkChem'].forEach(id=>$(id).addEventListener('input',bulkSyncEa));
-$('bulkEa').addEventListener('input',()=>{bulkEaManual=true;bulkUpdate();});
-function bulkStepEa(change){
- const current=Number($('bulkEa').value);
- $('bulkEa').value=String(Math.max(1,(Number.isInteger(current)&&current>=1?current:1)+change));
- bulkEaManual=true;
- bulkUpdate();
+function bulkRenderPackAll(scale,samples,orderEa,required,partialScale){
+ const raw=$('bulkAvailable').value;
+ if(raw==='')return;
+ const t=productionText,out=$('bulkAllOutput');
+ if(!Number.isFinite(Number(raw))||Number(raw)<0){
+  out.textContent=t('Enter a valid available weight.','Ingresa un peso disponible válido.');
+  return;
+ }
+ const inventory=lineDecimal(raw),usable=lineAdd(inventory,[-samples[0],samples[1]]);
+ if(usable[0]<0n){
+  out.textContent=t('Available seed is less than the sample reserve.','La semilla disponible es menor que la reserva de muestras.');
+  return;
+ }
+ const quotient=[usable[0],usable[1]*scale],count=quotient[0]/quotient[1];
+ const used=count*scale,remaining=lineAdd(usable,[-used,1n]);
+ const enough=lineAdd(inventory,[-required[0],required[1]])[0]>=0n;
+ const hasPartial=partialScale>0n;
+ const afterPoFull=hasPartial?lineAdd(usable,[-(orderEa-1n)*scale,1n]):[0n,1n];
+ const allocated=afterPoFull[0]<=0n?[0n,1n]:
+  afterPoFull[0]>=partialScale*afterPoFull[1]?[partialScale,1n]:afterPoFull;
+ const formula=packFormula({available:inventory,reserve:samples,usable,perBag:[scale,1n],quotient},count,t);
+ out.innerHTML=`<div class="qsPackAllHero"><strong>${t('FULL TOTES POSSIBLE','CONTENEDORES COMPLETOS POSIBLES')}</strong><div class="qsPackAllEa">${count} EA</div>${formula}</div>
+  <div class="qsSmallCards">${bulkCard(hasPartial?t('Seed remaining after all possible full totes','Semilla restante tras todos los completos posibles'):t('Remaining Seed','Semilla restante'),remaining)}${bulkCard(t('Total Fill Weight','Peso total de llenado'),[used,1n])}</div>
+  ${calculationDetailRow(t('PO Quantity','Cantidad del PO'),orderEa+' EA')}
+  ${hasPartial?calculationDetailRow(t('Allocated to the required PO partial','Asignado al parcial requerido del PO'),bulkKg(allocated)+' / '+bulkKg([partialScale,1n]))+
+    `<p class="qsExamples">${t('The partial allocation uses the stock left after the full totes required by the PO.','La asignación del parcial usa la semilla que queda después de los contenedores completos requeridos por el PO.')}</p>`:''}
+  <p class="qsExamples">${enough?t('Enough stock for this order.','Hay suficiente semilla para esta orden.'):t('Insufficient stock for this order.','No hay suficiente semilla para esta orden.')}</p>`;
 }
-$('bulkEaMinus').addEventListener('click',()=>bulkStepEa(-1));
-$('bulkEaPlus').addEventListener('click',()=>bulkStepEa(1));
-['bulkSamples','bulkAvailable','bulkSuggested','bulkManualEa','bulkFullNet'].forEach(id=>$(id).addEventListener('input',bulkUpdate));
-['bulkSeed','bulkCondition'].forEach(id=>$(id).addEventListener('change',bulkDefaults));
-$('bulkCrop').addEventListener('change',()=>{
- const crop=$('bulkCrop').value,corn=crop==='normalCorn'||crop==='shrunkenCorn';
- const select=$('bulkOrderType');
- if(corn){if(!select.querySelector('[value="weight"]')){const opt=document.createElement('option');opt.value='weight';opt.textContent='Corn · Equal Tote Fill';select.prepend(opt);}select.value='weight';}
- else{select.querySelector('[value="weight"]')?.remove();select.value='export';}
- bulkOrderDefaults();
+function bulkRenderSaved(){
+ const t=productionText,records=saved.filter(item=>item.line==='bulk');
+ $('bulkSavedCount').textContent=records.length+' '+(records.length===1?t('order','orden'):t('orders','órdenes'));
+ $('bulkSavedOrders').innerHTML=records.length?records.map(item=>`<article class="qsSavedItem">
+  <div class="qsSavedInfo"><strong>${esc(item.label)}</strong><small>${esc(item.summary??(item.totalKg==null?'':fmt(item.totalKg,3)+' KG'))}</small></div>
+  <div class="qsSavedActions"><button type="button" class="secondary" data-bulk-open="${esc(item.id)}">${icon('folder-open')} ${t('Open','Abrir')}</button>
+  <button type="button" class="qsDeleteOrder" data-bulk-delete="${esc(item.id)}" aria-label="${t('Delete order','Eliminar orden')}">${icon('trash-2')}</button></div></article>`).join('')
+  :`<p class="qsExamples">${t('No saved orders yet.','Todavía no hay órdenes guardadas.')}</p>`;
+}
+async function bulkSaveOrder(){
+ if(!bulkResult)return;
+ const t=productionText,requested=$('bulkOrderName').value.trim();
+ const records=saved.filter(item=>item.line==='bulk');
+ const names=new Set(records.map(item=>item.label.toLowerCase()));
+ let sequence=records.length+1,name=requested||t('Order ','Orden ')+sequence;
+ while(!requested&&names.has(name.toLowerCase()))name=t('Order ','Orden ')+ ++sequence;
+ const existing=records.find(item=>item.label.toLowerCase()===name.toLowerCase());
+ if(existing&&!await qsConfirmSavedAction('replace',existing.label))return;
+ const record={id:existing?.id||crypto.randomUUID(),line:'bulk',label:name,savedAt:new Date().toISOString(),...bulkResult,bulk:bulkSnapshot()};
+ const updated=[record,...saved.filter(item=>item.id!==record.id)];
+ if(persist(SAVED_KEY,updated)){
+  saved=updated;
+  $('bulkOrderName').value=name;
+  $('bulkSaveMessage').textContent=t('Order saved on this device.','Orden guardada en este dispositivo.');
+  bulkSaveDraft();
+  bulkRenderSaved();
+ }
+}
+function bulkOpenSaved(record){
+ if(record.bulk){bulkRestore(record.bulk);return;}
+ // Earlier builds had no Bulk save panel. Keep any imported production-style records readable.
+ const basis=record.inputs?.bulkBasis||'per';
+ const type=record.inputs?.bulkOrderType||'domestic';
+ const crop=record.crop||bulkInitial.crop;
+ const totes={[[crop,type,basis].join('|')]:{size:String(record.packSize??''),unit:record.packUnit||'KG'}};
+ bulkRestore({choices:{crop,type,basis,condition:record.condition||'untreated',seed:record.seed||'commercial'},
+  fields:{bulkPc:record.pc,bulkEa:record.orderEa,bulkOver:record.over,bulkChem:record.chem,bulkSamples:record.regular,
+   bulkAvailable:record.availableKg,bulkOrderName:record.label},totes,samples:record.customSamples,production:record.production});
+}
+function bulkCloseSamples(){
+ const rows=bulkReadRows();
+ [...$('bulkSampleRows').children].forEach((element,index)=>{
+  if(rows[index].weight===''&&['','1'].includes(rows[index].qty))element.remove();
+ });
+ $('bulkSamplesBody').hidden=true;bulkUpdate();
+}
+$('bulkCalc').addEventListener('click',async event=>{
+ const button=event.target.closest('button');
+ if(!button)return;
+ const {bulkChoice:key,choice:value,bulkOption,bulkOpen,bulkDelete}=button.dataset;
+ if(key){
+  if(key==='unit'||key==='preset'){
+   const update=key==='unit'?{unit:value}:{size:value,unit:bulkChoices.type==='export'?'KG':'LB'};
+   bulkTotes[bulkToteKey()]={...bulkTote(),...update};
+  }else{
+   bulkChoices[key]=value;
+   if(bulkChoices.basis==='equal'&&!bulkCorn())bulkChoices.basis='total';
+  }
+  bulkSelected='';bulkUpdate();
+ }else if(bulkOption){
+  bulkSelected=bulkOption;bulkUpdate();
+  $('bulkOutput').querySelector(`[data-bulk-option="${bulkOption}"]`)?.focus();
+ }else if(bulkOpen){
+  const record=saved.find(item=>item.id===bulkOpen&&item.line==='bulk');
+  if(record){bulkOpenSaved(record);$('bulkOrderName').value=record.label;bulkSaveDraft();window.scrollTo(0,0);}
+ }else if(bulkDelete){
+  const record=saved.find(item=>item.id===bulkDelete&&item.line==='bulk');
+  if(record&&await qsConfirmSavedAction('delete',record.label)){
+   const updated=saved.filter(item=>item.id!==bulkDelete);
+   if(persist(SAVED_KEY,updated)){saved=updated;bulkRenderSaved();}
+  }
+ }
 });
-$('bulkOrderType').addEventListener('change',bulkOrderDefaults);
-$('bulkTotePreset').addEventListener('change',bulkTotePreset);
-$('bulkFullNet').addEventListener('input',()=>{$('bulkTotePreset').value='custom';});
-document.querySelectorAll('[data-bulk-unit]').forEach(button=>button.addEventListener('click',()=>{bulkSetUnit(button.dataset.bulkUnit);bulkSyncEa();}));
-$('bulkReset').addEventListener('click',()=>{
- ['bulkCrop','bulkSeed','bulkCondition'].forEach((id,i)=>$(id).value=['peas','commercial','untreated'][i]);$('bulkOrderType').value='export';
- $('bulkSize').value='1000';$('bulkEa').value='30';$('bulkFullNet').value='1000';$('bulkPc').value='';$('bulkAvailable').value='';
- document.querySelectorAll('[data-bulk-unit]').forEach(b=>{const selected=b.dataset.bulkUnit==='KG';b.classList.toggle('qsUnitActive',selected);b.setAttribute('aria-pressed',String(selected));});
- bulkOrderDefaults();
-});
-$('bulkRestore').addEventListener('click',()=>{$('bulkManualEa').value='';$('bulkSuggested').value=($('bulkCrop').value==='normalCorn'||$('bulkCrop').value==='shrunkenCorn')?'700':'1005';bulkUpdate();});
+$('bulkSize').addEventListener('input',()=>{bulkTotes[bulkToteKey()]={...bulkTote(),size:$('bulkSize').value};bulkUpdate();});
+bulkFields.filter(id=>id!=='bulkOrderName').forEach(id=>$(id).addEventListener('input',bulkUpdate));
+$('bulkOrderName').addEventListener('input',bulkSaveDraft);
+$('bulkSamplesToggle').onclick=()=>{
+ if(!$('bulkSamplesBody').hidden){bulkCloseSamples();return;}
+ $('bulkSamplesBody').hidden=false;
+ if(!$('bulkSampleRows').children.length)bulkAddRow();
+ bulkUpdate();translateUI();
+};
+$('bulkAddSample').onclick=()=>{bulkAddRow();bulkUpdate();translateUI();};
+$('bulkSamplesDone').onclick=bulkCloseSamples;
+$('bulkReset').onclick=()=>openResetConfirmation('bulk');
+$('bulkSave').onclick=bulkSaveOrder;
 function packFormula({available,reserve,usable,perBag,quotient},count,t){
  const [numerator,denominator]=quotient,full=BigInt(count),next=full+1n;
  const weights=[available,reserve,usable,perBag];
@@ -2311,9 +2623,10 @@ function renderQuickSeed(){syncQsOperation();saveQuickSeedDraft();const es=prefs
 
 $('qsAvailable').addEventListener('input',renderQuickSeed);
 $('quickSeedHome').onclick=openQuickSeed;
-let resetOrigin='quickSeed';function openResetConfirmation(origin){resetOrigin=origin;const es=prefs.language==='es';$('qsConfirmTitle').lastElementChild.textContent=es?'¿Restablecer este cálculo?':'Reset this calculation?';$('qsResetConfirm').querySelector('p').textContent=es?'Se borrarán todos los datos de la orden y los resultados actuales. Esta acción no se puede deshacer.':'All order details and current results will be cleared. This action cannot be undone.';$('qsCancelReset').textContent=es?'Cancelar':'Cancel';$('qsConfirmReset').textContent=es?'Restablecer':'Reset';$('qsResetConfirm').hidden=false;$('qsCancelReset').focus();} $('qsReset').onclick=()=>openResetConfirmation('quickSeed');$('qsCancelReset').onclick=()=>{$('qsResetConfirm').hidden=true;$(resetOrigin==='line1'?'l1Reset':resetOrigin==='line3'?'productionReset':'qsReset').focus();};
+let resetOrigin='quickSeed';function openResetConfirmation(origin){resetOrigin=origin;const es=prefs.language==='es';$('qsConfirmTitle').lastElementChild.textContent=es?'¿Restablecer este cálculo?':'Reset this calculation?';$('qsResetConfirm').querySelector('p').textContent=es?'Se borrarán todos los datos de la orden y los resultados actuales. Esta acción no se puede deshacer.':'All order details and current results will be cleared. This action cannot be undone.';$('qsCancelReset').textContent=es?'Cancelar':'Cancel';$('qsConfirmReset').textContent=es?'Restablecer':'Reset';$('qsResetConfirm').hidden=false;$('qsCancelReset').focus();} $('qsReset').onclick=()=>openResetConfirmation('quickSeed');$('qsCancelReset').onclick=()=>{$('qsResetConfirm').hidden=true;$(resetOrigin==='line1'?'l1Reset':resetOrigin==='line3'?'productionReset':resetOrigin==='bulk'?'bulkReset':'qsReset').focus();};
 $('qsConfirmReset').onclick=()=>{
  $('qsResetConfirm').hidden=true;
+ if(resetOrigin==='bulk'){bulkRestore();$('bulkReset').focus();return;}
  if(resetOrigin==='line1'||resetOrigin==='line3'){
   reset();$(resetOrigin==='line1'?'l1Reset':'productionReset').focus();return;
  }
@@ -2405,6 +2718,7 @@ $('splitConfirmReset').addEventListener('click',()=>{splitRows.splice(0,splitRow
 });$('comingBack').onclick=home;$('back').onclick=()=>{
  const view=document.querySelector('header').dataset.view;
  if(view==='calc')back();
+ else if(view==='bulkCalc')home();
  else if(view==='quick')backQuick();
  else if(view==='preferences')closePrefs();
  else if(view==='settings')$('closeSettings').click();
@@ -2425,15 +2739,15 @@ $('addSample').onclick=()=>line==='1'?addSample({qty:'1',weight:'',unit:'KG'}):a
 ['crop','seedType','condition','packSize','packUnit','pc','regular','productionOverpack'].forEach(id=>$(id).addEventListener('input',calculate));$('ea').addEventListener('input',()=>{extraManual=false;calculate();});$('tare').addEventListener('input',()=>{tareConversion=null;calculate();});$('tareUnit').addEventListener('change',changeTareUnit);$('tareUnit').dataset.previous='KG';home();
 // TEST release notes: each TEST build has its own seen key.
 // Increment the build and update the notes with every future TEST release.
-const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-68';
+const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-69';
 const releaseNotes={
- en:{title:"What's New · TEST Build 68",items:[
-  "Standalone now uses the shared packing layout, with Production Details, Pack All, calculation explanations and Saved Orders.",
-  "Chemical weight examples stay visible as references while the recommendation follows the selected crop."
+ en:{title:"What's New · TEST Build 69",items:[
+  "Bulk Line uses the shared order, sample, production time and saved-order panels.",
+  "Bulk supports total PO weight, specific tote quantities, and equal-weight corn plans. TL represents 1,000 LB."
  ],note:"TEST VERSION — NOT FOR PRODUCTION. Verify calculations before use.",close:"Continue"},
- es:{title:"Novedades · TEST Build 68",items:[
-  "Independiente ahora usa el diseño de empaque compartido, con detalles de producción, empaque total, explicaciones de cálculo y órdenes guardadas.",
-  "Los ejemplos de peso del químico se mantienen como referencia y la recomendación cambia según el cultivo seleccionado."
+ es:{title:"Novedades · TEST Build 69",items:[
+  "Línea a granel usa los paneles compartidos de orden, muestras, tiempo de producción y órdenes guardadas.",
+  "Línea a granel admite peso total del PO, cantidades específicas de contenedores y planes de igual peso para maíz. Un TL equivale a 1,000 LB."
  ],note:"VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN. Verifica los cálculos antes de usar.",close:"Continuar"}
 };
 let whatsNewPreviouslyFocused=null;
@@ -2506,7 +2820,7 @@ try{if(localStorage.getItem(RELEASE_KEY)!=='seen')showWhatsNew()}catch{showWhats
 
 // TEST build update discovery: version.json is fetched from the network, not local storage.
 // A build is advertised only after the hosting server returns a different build id.
-const LOCAL_TEST_BUILD='v2.5-test-build-68';
+const LOCAL_TEST_BUILD='v2.5-test-build-69';
 const updateCopy={
  en:{title:'Update Available',description:'A newer TEST build is available.',button:'Update Now',working:'Installing update…',retry:'Could not finish updating. Check your connection and try again.'},
  es:{title:'Actualización disponible',description:'Hay una versión más reciente de TEST.',button:'Actualizar ahora',working:'Instalando actualización…',retry:'No se pudo completar la actualización. Revisa tu conexión e inténtalo de nuevo.'}

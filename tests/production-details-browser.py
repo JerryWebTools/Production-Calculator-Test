@@ -1,4 +1,4 @@
-"""Exercise Build 68 on loopback with Playwright and Chromium."""
+"""Exercise Build 69 on loopback with Playwright and Chromium."""
 import argparse
 import json
 import io
@@ -18,8 +18,9 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-68-standalone-v1"
+BASE = "production-calculator-v25-test-build-69-bulk-v1"
 UPGRADE_BASELINES = (
+    (68, "470a487208d4e0b6111915fa3ffa9d9164869257", "production-calculator-v25-test-build-68-standalone-v1"),
     (67, "9ad4b2f03ec8c7afdb7a4b88abf26feaeecdcf38", "production-calculator-v25-test-build-67-samples-v1"),
     (66, "d4536af5a5e72094be9b37305619fb1567fa087a", "production-calculator-v25-test-build-66-operator-review-v2"),
     (65, "67716f36ac932d87485bf6c36c17eeb72c2618ee", "production-calculator-v25-test-build-65-corrections-v1"),
@@ -64,7 +65,7 @@ def start(page, url):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
-        expect(select(page, "whatsNewTitle")).to_contain_text("Build 68")
+        expect(select(page, "whatsNewTitle")).to_contain_text("Build 69")
         release.click()
 
 
@@ -1592,17 +1593,20 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                     select(page,"qsSaveOrder").click()
                     expect(select(page,"qsSavedOrders")).to_contain_text(quick_name)
                     select(page,"homeShortcut").click()
-                if source_build == 67:
+                if source_build >= 67:
                     page.locator('[data-line="standalone"]').click()
-                    select(page,"packUnit").select_option("KG")
+                    if source_build >= 68:
+                        page.locator('#productionPackUnits [data-unit="KG"]').click()
+                    else:
+                        select(page,"packUnit").select_option("KG")
                     choose_tare_unit(page,"KG")
                     for ident,value in {"packSize":"10","ea":"2","tare":"0.250",
-                                        "availableKg":"36","calcId":"Build 67 Standalone"}.items():
+                                        "availableKg":"36","calcId":f"Build {source_build} Standalone"}.items():
                         select(page,ident).fill(value)
                     expect(select(page,"totalKg")).to_have_text("26 KG")
                     expect(select(page,"secondKg")).to_have_text("10.451 KG")
                     select(page,"save").click()
-                    expect(select(page,"savedList")).to_contain_text("Build 67 Standalone")
+                    expect(select(page,"savedList")).to_contain_text(f"Build {source_build} Standalone")
                     select(page,"homeShortcut").click()
                 appearance_key = "production-calculator-quick-notes-appearance-v1"
                 appearance = "light" if lang=="en" else "dark"
@@ -1629,10 +1633,10 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 with page.expect_navigation(wait_until="load"):
                     select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 68" if lang=="es" else "What's New · TEST Build 68"
+                    "Novedades · TEST Build 69" if lang=="es" else "What's New · TEST Build 69"
                 )
                 expect(select(page,"whatsNewItems")).to_contain_text(
-                    "Independiente" if lang=="es" else "Standalone"
+                    "Línea a granel" if lang=="es" else "Bulk Line"
                 )
                 select(page,"whatsNewClose").click()
                 page.wait_for_function("""async ([old,key]) => {
@@ -1647,7 +1651,7 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 # browser profile. The cache must serve the new navigation.
                 state["offline"]=True
                 context.set_offline(True)
-                if source_build == 67:
+                if source_build >= 67:
                     response=page.reload(wait_until="domcontentloaded",timeout=20000)
                     assert response and response.from_service_worker
                     assert not page.evaluate("navigator.onLine")
@@ -1710,10 +1714,10 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                     expect(select(page,"qsTare")).to_have_value("0.250")
                     expect(select(page,"qsAvailable")).to_have_value("30")
                     expect(select(page,"qsGrossKg")).to_have_text("10.451 KG")
-                if source_build == 67:
+                if source_build >= 67:
                     select(page,"homeShortcut").click()
                     page.locator('[data-line="standalone"]').click()
-                    order=page.locator("#savedList article").filter(has_text="Build 67 Standalone")
+                    order=page.locator("#savedList article").filter(has_text=f"Build {source_build} Standalone")
                     order.locator(".load").click()
                     expect(select(page,"totalKg")).to_have_text("26 KG")
                     expect(select(page,"secondKg")).to_have_text("10.451 KG")
@@ -1722,7 +1726,7 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                     expect(select(page,"availableKg")).to_have_value("36")
                     expect(page.locator("#packAll .qsPackAllEa")).to_have_text("3 EA")
                 assert storage()==previous
-                print(f"PASS Build {source_build} to 68 upgrade, storage and offline reopen ({lang})",flush=True)
+                print(f"PASS Build {source_build} to 69 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
             state["offline"] = False
