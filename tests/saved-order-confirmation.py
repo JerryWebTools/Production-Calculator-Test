@@ -356,7 +356,7 @@ def run(browser, url, screenshots):
                 page.locator("#prefLanguage").select_option(language)
                 page.locator(f'[data-theme-choice="{theme}"]').click()
                 page.locator(f'[data-color-choice="{accent}"]').click()
-                page.locator("#prefsBack").click()
+                page.locator("#back").click()
 
                 quick_style = exercise_calculator(page, True, language, screenshots, name)
                 line_style = exercise_calculator(page, False, language, screenshots, name)
@@ -376,7 +376,7 @@ def run(browser, url, screenshots):
             page.locator("#whatsNewClose").click()
             page.locator("#settingsBtn").click()
             page.locator("#prefLanguage").select_option(language)
-            page.locator("#prefsBack").click()
+            page.locator("#back").click()
             exercise_line1_saved_layout(page, language)
             print(f"PASS 320px {language}: Line 1 Saved Orders layout", flush=True)
 
@@ -389,7 +389,7 @@ def run(browser, url, screenshots):
         page.locator("#prefLanguage").select_option("es")
         page.locator('[data-theme-choice="dark"]').click()
         page.locator('[data-color-choice="blue"]').click()
-        page.locator("#prefsBack").click()
+        page.locator("#back").click()
         exercise_line1_reference_panel(page, screenshots)
 
 

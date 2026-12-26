@@ -1537,14 +1537,17 @@ html:has(#quickNotes[open]){overflow:hidden}
 #bulkCalc .qsPanel :is(.qsExamples,.qsLb) { color:var(--accent-muted); }
 #bulkCalc :is(.qsTotalCard,.qsSmallCard,.qsReset) { border-color:var(--accent-edge); }
 #bulkCalc :is(.qsTotalCard,.qsSmallCard) { background:color-mix(in srgb,var(--accent),black 12%); }
-#bulkCalc .qsField input { background:#0b172a;color:#f8fafc; }
-#bulkCalc .qsOperationButtons button { min-width:0;min-height:48px;padding:6px;overflow-wrap:anywhere; }
+#bulkCalc .qsField input { background:#0b172a;color:#f8fafc;border-color:#364b69;font-size:16px;min-height:50px;color-scheme:dark; }
+#bulkCalc .qsOperationButtons button { min-width:0;min-height:50px;padding-inline:6px;overflow-wrap:anywhere; }
 #bulkCalc .qsUnitButtons { grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr); }
 #bulkCalc .qsUnitButton.qsUnitActive { color:#111827; }
 #bulkCalc #bulkChoice-crop .qsOperationButtons { grid-template-columns:repeat(3,minmax(0,1fr)); }
 #bulkCalc :is(#bulkChoice-type,#bulkChoice-seed,#bulkChoice-condition,#bulkChoice-preset) .qsOperationButtons { grid-template-columns:repeat(2,minmax(0,1fr)); }
 #bulkCalc #bulkChoice-basis .qsOperationButtons { grid-template-columns:repeat(auto-fit,minmax(80px,1fr)); }
-#bulkCalc .l1Compact { grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:8px; }
+#bulkCalc .bulkSampleControls { grid-template-columns:repeat(3,minmax(0,1fr)); margin:6px 0 8px; align-items:start; }
+#bulkCalc .bulkSampleControls > .qsField { min-width:0;font-size:14px;font-weight:700;line-height:1.4; }
+#bulkCalc .bulkSampleControls :is(input,button) { min-height:50px;width:100%;margin:0; }
+#bulkCalc .bulkSampleControls .qsExamples { font-size:11px;font-weight:400;overflow-wrap:anywhere; }
 #bulkCalc .l1SampleCard .sample-row { grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) minmax(0,.65fr) minmax(0,1fr) 36px;align-items:end;gap:4px; }
 #bulkCalc .sample-row :is(label,.l1RowTotal) { min-width:0;color:var(--accent-ink);font-size:11px; }
 #bulkCalc .sample-row :is(input,select) { min-height:44px;margin:4px 0 0;padding:3px;font-size:16px; }
@@ -1564,3 +1567,41 @@ html:has(#quickNotes[open]){overflow:hidden}
 #bulkCalc .qsSavedInfo { display:grid;gap:2px;min-width:0;overflow-wrap:anywhere; }
 #bulkCalc .qsSavedActions { flex-shrink:0; }
 #bulkCalc .qsDeleteOrder { background:#b91c1c;color:#fff; }
+
+/* Phase 1 compact navigation, including the iOS Home Screen inset. */
+:root{--bottom-nav-space:calc(54px + env(safe-area-inset-bottom,0px))}
+html{scroll-padding-block-end:calc(var(--bottom-nav-space) + var(--keyboard-inset,0px) + 12px)}
+main.app,.quick-active main.app{
+ margin-top:env(safe-area-inset-top,0px);
+ padding-left:max(12px,env(safe-area-inset-left,0px));
+ padding-right:max(12px,env(safe-area-inset-right,0px));
+ padding-bottom:calc(var(--bottom-nav-space) + var(--keyboard-inset,0px) + 14px);
+}
+@media(max-width:420px){
+ main.app,.quick-active main.app{
+  padding-left:max(9px,env(safe-area-inset-left,0px));
+  padding-right:max(9px,env(safe-area-inset-right,0px));
+ }
+}
+#globalNav{
+ position:fixed;inset:auto 0 var(--keyboard-inset,0px);z-index:1300;
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;
+ background:var(--panel);border-top:1px solid var(--edge);
+ padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left));
+}
+#globalNav>button,#globalNav>#quickNotesLaunch{
+ position:static;display:flex;align-items:center;justify-content:center;flex-direction:column;
+ gap:3px;width:100%;min-height:53px;height:auto;margin:0;padding:4px 2px;border:0;border-radius:0;
+ color:var(--fg);background:transparent;box-shadow:none;transform:none;font-size:11px;white-space:normal;
+}
+#globalNav>button+button{border-inline-start:1px solid var(--edge)}
+#globalNav>button:disabled{opacity:.55}
+#globalNav>button .appIcon{width:18px;height:18px;margin:0}
+#globalNav>button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#quick :is(#quickHistoryClose,#seedClose,#percentClose,#unitClose,#quickHomeButton),
+#quick:not(#quickFloatDialog #quick) #quickExit{display:none}
+#quick .quickTools button{min-width:0;display:grid;grid-template-rows:21px minmax(24px,auto);align-content:center;justify-items:center}
+#quick .quickTools .toolLabel{overflow-wrap:anywhere}
+#quickFloatDialog{max-height:calc(100dvh - var(--bottom-nav-space) - 12px)}
+.whatsNewBackdrop,#boxSplit .splitConfirm,#qsResetConfirm{z-index:1400}
+#prefsBack,#closeSettings{display:none}

@@ -23,7 +23,7 @@
     deleted:['Note deleted.','Nota eliminada.'],
     failed:['Changes could not be saved on this device.','No se pudieron guardar los cambios en este dispositivo.'],
     confirm:['Delete this note?','¿Eliminar esta nota?'],
-    line:['Line','Línea'], bulk:['Bulk Line','Línea a granel'], standalone:['Standalone','Independiente'],
+    line:['Line','Línea'], bulk:['Bulk Line','Bulk Line'], standalone:['Standalone','Standalone'],
     quick:['Quick Calculator','Calculadora rápida'], quickSeed:['Quick Seed Calculator','Calculadora rápida de semillas'],
     boxSplit:['PO Weight Calculator','Calculadora de peso del PO'],
     savedNotes:['Saved Notes','Notas guardadas'],
@@ -52,54 +52,7 @@
   const t = phrase => language[phrase][lang === 'es' ? 1 : 0];
   const icon = name => window.ProdIcons.render(name);
 
-  // Keep the launcher in a clear part of the visual viewport as the page scrolls.
-  // The in-flow shortcut remains available when there is no clear floating position.
-  const shortcut = document.getElementById('quickNotesShortcut');
-  let placementFrame = 0;
-  function placeLauncher() {
-    placementFrame = 0;
-    if (button.hidden || dialog.open) return;
-    const viewport = window.visualViewport;
-    const left = viewport?.offsetLeft ?? 0;
-    const top = viewport?.offsetTop ?? 0;
-    const right = left + (viewport?.width ?? document.documentElement.clientWidth);
-    const bottom = top + (viewport?.height ?? innerHeight);
-    const style = getComputedStyle(button);
-    const size = button.offsetWidth || 44;
-    const edge = Math.max(8, parseFloat(style.marginRight) || 0);
-    const floor = bottom - Math.max(edge, parseFloat(style.marginBottom) || 0) - size;
-    const targets = [...document.querySelectorAll('main :is(button,input,select,textarea,summary,a[href],[contenteditable=true],.sectionhead strong,h2,h3)')]
-      .filter(control => control !== button && control !== shortcut && !dialog.contains(control))
-      .map(control => control.getBoundingClientRect())
-      .filter(rect => rect.width && rect.height && rect.bottom >= top && rect.top < bottom);
-    // Try the corners first, then the nearest gaps above obstructing controls.
-    const columns = [right - edge - size, left + edge];
-    const rows = [floor, ...targets.map(rect => rect.top - size - 5), top + edge]
-      .filter(y => y >= top + edge && y <= floor).sort((a,b) => b-a);
-    for (const y of rows) {
-      const x = columns.find(left => !targets.some(rect =>
-        left < rect.right + 4 && left + size > rect.left - 4 && y < rect.bottom + 4 && y + size > rect.top - 4));
-      if (x === undefined) continue;
-      button.style.left = x + 'px';
-      button.style.top = y + 'px';
-      button.style.visibility = '';
-      shortcut.hidden = true;
-      return;
-    }
-    button.style.visibility = 'hidden';
-    shortcut.hidden = false;
-  }
-  function scheduleLauncher() {
-    if (!placementFrame) placementFrame = requestAnimationFrame(placeLauncher);
-  }
-  addEventListener('scroll', scheduleLauncher, {passive:true});
-  addEventListener('resize', scheduleLauncher);
-  window.visualViewport?.addEventListener('resize', scheduleLauncher);
-  window.visualViewport?.addEventListener('scroll', scheduleLauncher);
-  document.addEventListener('toggle', scheduleLauncher, true);
-  document.addEventListener('focusin', scheduleLauncher);
-  document.addEventListener('click', scheduleLauncher);
-  new ResizeObserver(scheduleLauncher).observe(document.querySelector('main'));
+
 
   function read() {
     try {
@@ -220,7 +173,6 @@
   function syncCopy() {
     button.setAttribute('aria-label',t('title'));
     button.title = t('title');
-    shortcut.textContent = t('title');
     for (const el of dialog.querySelectorAll('[data-note-copy]')) el.textContent = t(el.dataset.noteCopy);
     editor.dataset.placeholder = t('note');
     editor.setAttribute('aria-label',t('note'));
@@ -929,12 +881,12 @@
     }
   });
 
-  shortcut.addEventListener('click', openNotes);
+
   button.addEventListener('click', openNotes);
-  dialog.addEventListener('close', scheduleLauncher);
+
 
   window.QuickNotes = {
-    setContext(view,line,getOperation) { context = {view,line,getOperation}; button.hidden = view === 'brain'; shortcut.hidden = true; scheduleLauncher(); },
+    setContext(view,line,getOperation) { context = {view,line,getOperation}; button.hidden = view === 'brain'; },
     localize(language) { if (lang !== language) { lang = language; syncCopy(); } }
   };
   syncCopy();

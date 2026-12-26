@@ -1,23 +1,23 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>Prod Calc TEST · v2.5</title><link rel="stylesheet" href="styles.css?v=95-test-build69"><link rel="stylesheet" href="brain.css?v=95-test-build69"><link rel="manifest" href="manifest.webmanifest?v=95-test-build69"><link rel="apple-touch-icon" sizes="180x180" href="assets/prod-calc-test-180.png"><meta name="apple-mobile-web-app-title" content="Prod Calc TEST"></head><body><main class="app">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><title>Prod Calc TEST · v2.5</title><link rel="stylesheet" href="styles.css?v=95-test-build69"><link rel="stylesheet" href="brain.css?v=95-test-build69"><link rel="manifest" href="manifest.webmanifest?v=95-test-build69"><link rel="apple-touch-icon" sizes="180x180" href="assets/prod-calc-test-180.png"><meta name="apple-mobile-web-app-title" content="Prod Calc TEST"></head><body><main class="app">
 <div class="testEnvironmentBanner" role="status"><span data-icon="flask-conical"></span> <span data-l1-en="TEST VERSION — NOT FOR PRODUCTION" data-l1-es="VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN">TEST VERSION — NOT FOR PRODUCTION</span></div>
 <header class="compactHeader appNavigation">
   <div class="brandFooter"><img src="assets/js-studio.png" alt="JS Studio logo"><span>JS Studio</span></div>
   <div class="headerline compactHeaderLine">
     <div class="headerTitle"><h1 id="title">Production Calculator</h1><p id="subtitle" class="muted">Choose a production line.</p></div>
-    <nav id="globalNav" class="globalNav" aria-label="Navigation">
-      <button type="button" id="back" hidden><span data-icon="arrow-left"></span><span data-l1-en="Back" data-l1-es="Volver">Back</span></button>
-      <button type="button" id="homeShortcut" hidden><span data-icon="house"></span><span data-l1-en="Home" data-l1-es="Inicio">Home</span></button>
-      <button type="button" id="homeRefreshBtn"><span data-icon="refresh-cw"></span><span data-l1-en="Refresh" data-l1-es="Actualizar">Refresh</span></button>
-      <button type="button" id="operationsNav" disabled><span data-icon="layout-grid"></span><span data-l1-en="Operations" data-l1-es="Operaciones">Operations</span></button>
-      <button type="button" id="settingsBtn"><span data-icon="settings"></span><span data-l1-en="Settings" data-l1-es="Configuración">Settings</span></button>
-    </nav>
     <span class="pill" id="modeLabel" hidden></span>
     <button type="button" id="quickNotesShortcut" class="secondary small" hidden>Quick Notes</button>
   </div>
 </header>
+    <nav id="globalNav" class="globalNav" aria-label="Navigation">
+      <button type="button" id="back"><span data-icon="arrow-left"></span><span data-l1-en="Back" data-l1-es="Volver">Back</span></button>
+      <button type="button" id="homeShortcut"><span data-icon="house"></span><span data-l1-en="Home" data-l1-es="Inicio">Home</span></button>
+      <button type="button" id="quickNotesLaunch"><span data-icon="notebook-pen"></span><span data-l1-en="Notes" data-l1-es="Notas">Notes</span></button>
+      <button type="button" id="settingsBtn"><span data-icon="settings"></span><span data-l1-en="Settings" data-l1-es="Configuración">Settings</span></button>
+    </nav>
+
 <div id="updateBanner" class="updateBanner" hidden role="status" aria-live="polite"><div><strong id="updateBannerTitle">Update Available</strong><p id="updateBannerDescription">A newer TEST build is ready.</p></div><button id="updateNowBtn" class="primary small" type="button">Update Now</button><p id="updateBannerStatus" class="muted tiny" role="status" aria-live="polite"></p></div>
 <div id="installBanner" class="installBanner" hidden><span id="installBannerText">Want faster access? Add Prod Calc to your Home Screen.</span><div><button id="installBannerShow" class="secondary small" type="button">Show Instructions</button><button id="installBannerDismiss" class="secondary small" type="button">Not Now</button></div></div>
-<section id="home" class="lines"><button data-line="1"><span data-l1-en="Line 1" data-l1-es="Línea 1">Line 1</span> <small>Treat Only</small></button><button data-line="3">Line 3 <small>Treat / Treat &amp; Pack</small></button><button data-line="4">Line 4 <small>Treat / Treat &amp; Pack</small></button><button data-line="leg">Leg <small>Pack Only</small></button><button data-line="standalone">Standalone <small>Pack Only</small></button><button data-line="bulk">Bulk Line <small>Pack Only · TEST</small></button><button id="quickSeedHome" class="quickHome">Quick Seed Calculator <small>Treating • Treating &amp; Packing • Packing</small></button><div class="homeQuickPair"><button id="quickHome" class="quickHome"><span data-icon="calculator"></span> Quick Calculator <small>Calculator + Unit Converter</small></button><button id="boxSplitHome" class="quickHome"><span data-icon="scale"></span> PO Weight Calculator <small>Gross / Tare · Last Box</small></button></div></section>
+<section id="home" class="lines"><button data-line="1"><span data-l1-en="Line 1" data-l1-es="Línea 1">Line 1</span> <small>Treat Only</small></button><button data-line="3">Line 3 <small>Treat / Treat &amp; Pack</small></button><button data-line="4">Line 4 <small>Treat / Treat &amp; Pack</small></button><button data-line="leg">Leg <small>Pack Only</small></button><button data-line="standalone">Standalone <small>Pack Only</small></button><button data-line="bulk">Bulk Line <small data-l1-en="Pack Only · TEST" data-l1-es="Solo empaque · TEST">Pack Only · TEST</small></button><button id="quickSeedHome" class="quickHome">Quick Seed Calculator <small>Treating • Treating &amp; Packing • Packing</small></button><div class="homeQuickPair"><button id="quickHome" class="quickHome"><span data-icon="calculator"></span> Quick Calculator <small>Calculator + Unit Converter</small></button><button id="boxSplitHome" class="quickHome"><span data-icon="scale"></span> PO Weight Calculator <small>Gross / Tare · Last Box</small></button></div></section>
 <section id="boxSplit" hidden>
  <div class="card boxSplitPanel">
   <h2>PO Weight Calculator</h2><p class="muted tiny">Enter the required PO NET and each box Gross / Tare. The last box is split between the PO and Return.</p>
@@ -35,7 +35,7 @@
 </section>
 <section id="bulkCalc" hidden>
  <div class="qsPanel bulkPanel" id="bulkOrderPanel">
-  <div class="qsOrderHeading"><h2 data-l1-en="Enter Order Details" data-l1-es="Ingresar detalles de orden">Enter Order Details</h2><button id="bulkReset" class="qsReset" type="button"><span data-icon="rotate-ccw"></span> <span data-l1-en="Reset" data-l1-es="Restablecer">Reset</span></button></div>
+  <div class="qsOrderHeading"><h2 data-l1-en="Enter Order Details" data-l1-es="Ingresar detalles de la orden">Enter Order Details</h2><button id="bulkReset" class="qsReset" type="button"><span data-icon="rotate-ccw"></span> <span data-l1-en="Reset" data-l1-es="Restablecer">Reset</span></button></div>
   <div id="bulkChoices"></div>
   <div id="bulkPoFields" class="qsPackRow" hidden>
    <label class="qsField"><span data-l1-en="Total PO NET" data-l1-es="Neto total del PO">Total PO NET</span><input id="bulkPoWeight" type="number" min="0" step="any" inputmode="decimal"></label>
@@ -52,10 +52,10 @@
   <div class="qsFields bulkFollowupFields">
    <label class="qsField" id="bulkPcField" hidden><span data-l1-en="Seed Count (PC)" data-l1-es="Conteo de semillas (PC)">Seed Count (PC)</span><input id="bulkPc" type="number" min="0" step="any" inputmode="decimal" placeholder="3896"></label>
    <label class="qsField" id="bulkEaField" hidden><span data-l1-en="Quantity (EA)" data-l1-es="Cantidad (EA)">Quantity (EA)</span><input id="bulkEa" type="number" min="1" step="1" inputmode="numeric"></label>
-   <label class="qsField" id="bulkOverField"><span data-l1-en="Overpack (%)" data-l1-es="Sobreempaque (%)">Overpack (%)</span><input id="bulkOver" type="number" min="0" max="100" step="any" inputmode="decimal" aria-describedby="bulkOverHelp"><span id="bulkOverHelp" class="qsExamples"></span></label>
    <label class="qsField" id="bulkChemField"><span data-l1-en="Chemical Weight (%)" data-l1-es="Peso del químico (%)">Chemical Weight (%)</span><input id="bulkChem" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="0" aria-describedby="bulkChemHelp"><span id="bulkChemHelp" class="qsExamples" data-l1-en="Default: 0%. Domestic overpack already includes the treatment allowance. Enter only additional chemical weight." data-l1-es="Predeterminado: 0%. El sobreempaque nacional ya incluye la asignación del tratamiento. Ingresa solo el peso adicional del químico.">Default: 0%. Domestic overpack already includes the treatment allowance. Enter only additional chemical weight.</span></label>
   </div>
-  <div class="l1Compact">
+  <div class="l1Compact bulkSampleControls">
+   <label class="qsField" id="bulkOverField"><span data-l1-en="Overpack (%)" data-l1-es="Sobreempaque (%)">Overpack (%)</span><input id="bulkOver" type="number" min="0" max="100" step="any" inputmode="decimal" aria-describedby="bulkOverHelp"><span id="bulkOverHelp" class="qsExamples"></span></label>
    <label class="qsField"><span data-l1-en="Regular Sample (KG)" data-l1-es="Muestra regular (KG)">Regular Sample (KG)</span><input id="bulkSamples" type="number" min="0" step="any" inputmode="decimal" placeholder="5"><span class="qsExamples" data-l1-en="Default: 5 KG" data-l1-es="Predeterminado: 5 KG">Default: 5 KG</span></label>
    <div class="qsField"><span data-l1-en="Additional Samples" data-l1-es="Muestras adicionales">Additional Samples</span><button type="button" id="bulkSamplesToggle" class="qsReset l1SampleToggle" aria-controls="bulkSamplesBody" aria-expanded="false">+ Add sample</button><span class="qsExamples" id="bulkSamplesStatus"></span></div>
   </div>
@@ -290,7 +290,7 @@
     <button type="button" id="formulaSettingsConfirmAccept" class="primary"></button>
   </div>
 </dialog>
-<div id="qsResetConfirm" class="splitConfirm" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="qsConfirmTitle"><h2 id="qsConfirmTitle"><span class="qsWarningIcon" aria-hidden="true"><span data-icon="triangle-alert"></span></span><span>Reset this calculation?</span></h2><p>All order details and current results will be cleared. This action cannot be undone.</p><div class="actions"><button type="button" id="qsCancelReset" class="secondary">Cancel</button><button type="button" id="qsConfirmReset" class="primary">Reset</button></div></div></div><button id="quickNotesLaunch" type="button" aria-label="Quick Notes"><span data-icon="notebook-pen"></span></button>
+<div id="qsResetConfirm" class="splitConfirm" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="qsConfirmTitle"><h2 id="qsConfirmTitle"><span class="qsWarningIcon" aria-hidden="true"><span data-icon="triangle-alert"></span></span><span>Reset this calculation?</span></h2><p>All order details and current results will be cleared. This action cannot be undone.</p><div class="actions"><button type="button" id="qsCancelReset" class="secondary">Cancel</button><button type="button" id="qsConfirmReset" class="primary">Reset</button></div></div></div>
 <dialog id="quickNotes" class="card" aria-labelledby="quickNotesTitle">
  <div class="sectionhead"><h2 id="quickNotesTitle" data-note-copy="title">Quick Notes</h2><div class="quickNotesHeaderActions"><button id="quickNotesAppearance" class="secondary small" type="button" aria-label="Switch notes to light appearance"><span data-icon="sun"></span></button><button id="quickNotesClose" autofocus class="secondary small" type="button" data-note-copy="close">Close</button></div></div>
  <p class="muted tiny" data-note-copy="privacy"></p>
