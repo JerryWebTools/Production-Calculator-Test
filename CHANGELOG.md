@@ -2,6 +2,13 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## v2.5 TEST Build 67 — C16–C18
+
+- Additional sample buttons reflect the editor state in English and Spanish across calculators that share the editor.
+- Lines 3 and 4 preserve manually entered samples when switching operations. Line 4 also carries editable overpack.
+- Chemical examples follow Quick Seed references and the selected crop. No pea- or bean-specific reference rate was added.
+- Approved for TEST deployment. Native iPhone verification is pending.
+
 ## v2.5 TEST Build 66 — Desktop review corrections
 
 - Added pre-treatment Pack All to Line 3 and Line 4 Treating Only. Packing modes show total fill weight and combine equivalent weights into one card when appropriate.

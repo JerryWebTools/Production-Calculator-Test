@@ -2,7 +2,7 @@
 
 ## Current decision and verification status
 
-**Build 66 is approved for TEST deployment.** C07–C15 are approved, including the Quick Seed follow-up. Build 65 is the deployment baseline. Native iPhone verification is pending. [Build 66 release](#build-66-test-release--c07c15) · [TEST](https://jerrywebtools.github.io/Production-Calculator-Test/)
+**Build 66 is deployed to TEST.** C07–C15 are approved, including the Quick Seed follow-up. Native iPhone verification is pending. [Build 66 deployment](#build-66-test-deployment) · [TEST](https://jerrywebtools.github.io/Production-Calculator-Test/)
 
 The following release records are historical.
 
@@ -263,6 +263,28 @@ Quick Seed verification passed all 52 calculation regressions and three targeted
 The release uses `v2.5-test-build-66`, asset marker `92-test-build66`, cache `production-calculator-v25-test-build-66-operator-review-v2` and bilingual What's New. Native iPhone verification remains pending, including updating the installed TEST app and reopening it offline in Spanish.
 
 The final Build 65 → 66 release smoke passed in English and Spanish with cache replacement, localized What's New, and offline reopening. Saved orders and drafts were retained, including pre-C15 Quick Seed records entered in KG. All six application syntax checks and the release identifier and precache consistency checks passed.
+
+### Build 66 TEST deployment
+
+- On 2026-12-26, [PR #28](https://github.com/JerryWebTools/Production-Calculator-Test/pull/28) merged release commit `53a4f1709c9deb78a6418dc2c4f13595107f3917` into TEST main as `d4536af5a5e72094be9b37305619fb1567fa087a`. The Git trees match exactly. [PR CI](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/51908620254) and [post-merge CI](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/51909151083) passed, including rendered calculation disclosures and cross-calculator comparisons.
+- [GitHub Pages](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/51909149833) reported deployment `8857329025` successful at 06:27:56 UTC for the merge SHA. Its artifact `17897420215` matched the published archive digest and all 16 deployed app files matched the approved commit. The artifact contains `v2.5-test-build-66`, asset marker `92-test-build66`, cache `production-calculator-v25-test-build-66-operator-review-v2` and bilingual What's New. The Cloud proxy denied the direct public HTTP request to the [TEST site](https://jerrywebtools.github.io/Production-Calculator-Test/), so the identifier was verified in the deployment artifact.
+- Native iPhone verification remains pending. Check the update from an installed Build 65, the Build 66 identifier and localized What's New, and the Spanish offline reopen with existing saved orders and drafts. The earlier Spanish offline timeout remains an observation with unconfirmed cause.
+
+### Build 67 TEST release · C16–C18
+
+Build 66 remains deployed to TEST. In the reported Build 66 manual checks, Quick Seed and Leg passed the mode-value check. Line 4 Treating & Packing → Treating Only changed a manually entered regular sample from 5.5 KG to 5 KG and reduced required seed from 16 KG to 15 KG. These are the reported findings for this scope.
+
+| Correction | Local implementation |
+| --- | --- |
+| C16 | The shared additional-samples button on Line 1, Line 3, Line 4, Leg and Standalone shows Add, Edit or Hide according to editor state and existing samples, in both languages. Empty starter rows do not count as samples. |
+| C17 | An explicit switch from an entered order on Lines 3 and 4 carries its current regular sample, additional sample rows and editable Line 4 overpack into the target operation. Switching from a fresh or reset screen restores the target draft. Order inputs, packing-only fields, timing and saved records keep their operation-specific behavior. Directly opening a saved order restores that record. Quick Seed and Leg retain their existing mode or condition behavior. |
+| C18 | Line 3 and Leg show the matching Quick Seed chemical reference for normal or shrunken corn. All three lines may show the general 0% untreated reference. Line 4 shows no pea- or bean-specific example until rates are established. Existing recommendations, manual entry and Quick Seed examples are preserved. |
+
+Targeted Chromium checks passed on all five editor screens in both languages. They verified the Line 4 switch with 5.5 KG and a retained 16 KG result, sample button states, saved-order reopening, deletion and Reset. The Line 3 and Line 4 lifecycle checks passed, including independent drafts, historical rates and offline reopening. All 203 production calculation cases and the affected Line 1 calculation and display checks passed.
+
+The user approved C16–C18 for TEST deployment. The release uses `v2.5-test-build-67`, asset marker `93-test-build67`, cache `production-calculator-v25-test-build-67-samples-v1` and bilingual What's New. Native iPhone verification is pending.
+
+The Build 66 → 67 Chromium smoke passed in English and Spanish. It checked the replacement worker and cache, saved orders and independent drafts, and offline reopening with the Line 3 5.5 KG regular sample and an additional sample, plus Quick Seed KG tare. An initial offline navigation timed out before the bilingual rerun passed with identical application code. Its cause remains unconfirmed.
 
 ### Pending verification
 

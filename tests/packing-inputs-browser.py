@@ -36,7 +36,7 @@ def verify(page, url, line, lang, screenshots):
     expect(chemical).to_be_editable()
     expect(chemical).to_have_value("")
     expect(recommendation).to_have_text(("Recomendado: " if spanish else "Recommended: ") + recommended + "%")
-    expect(get("productionChemicalExample")).to_contain_text("1.2")
+    expect(get("productionChemicalExample")).to_contain_text("0%")
     expect(status).to_be_hidden()
     expect(lb).to_have_attribute("aria-pressed", "true")
     expect(get("productionTareExample")).to_contain_text("0.250 LB")
