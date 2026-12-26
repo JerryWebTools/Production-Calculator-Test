@@ -2,6 +2,15 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## v2.5 TEST Build 66 — Desktop review corrections
+
+- Added pre-treatment Pack All to Line 3 and Line 4 Treating Only. Packing modes show total fill weight and combine equivalent weights into one card when appropriate.
+- Aligned secondary weight cards with the operation and corrected singular/plural wording. Line 3 retains a read-only Overpack field with the shared dark input treatment.
+- Added crop and seed condition buttons where applicable. Placed the additional sample editor under its controls, paired chemical weight with bag tare, and moved Additional EA below the primary result on Lines 3 and 4.
+- Line 3, Line 4 and Leg now show an editable chemical percentage when applicable, with the recommended rate, examples and a custom value notice. Bag tare starts and resets in LB. LB/KG buttons keep the physical weight when switching units. Saved orders retain both inputs.
+- Quick Seed's packing modes also show chemical rate recommendations and custom-rate notices while keeping manual entry. Tare starts and resets in LB, switches between LB and KG without changing the calculation weight, and preserves the meaning of older saved KG entries.
+- C07–C15 approved for TEST deployment. Native iPhone verification is pending.
+
 ## v2.5 TEST Build 65 — C01–C06
 
 - Standardized the operational KG/LB factor to 2.2046 and preserved the SAP formulas.

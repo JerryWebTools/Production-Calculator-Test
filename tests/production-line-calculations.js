@@ -23,7 +23,7 @@ const calculator = new vm.Script([
   between('async function capture(', 'function row('),
   between('function load(r)', 'function settingsFor('),
   between('function qsFormatRemainingKg(', '// Pack All works'),
-  between('function changeTareUnit(', 'function updateRegular('),
+  between('function matchingTareConversion(', 'function updateRegular('),
   between('function renderOperationalGuide(', 'function renderPackAll('),
   between('function packFormula(', "$('quickHome').onclick"),
   between("// Navigation\n", '// TEST release notes:'),
@@ -200,7 +200,9 @@ function readout(test, inputs) {
 // at the rounding boundary use exact decimal arithmetic in the reference.
 const approved = 'approved';
 const current = 'characterization';
-const kg = (packSize, ea, more = {}) => ({ packUnit: 'KG', packSize, ea, ...more });
+const kg = (packSize, ea, more = {}) => ({
+  packUnit: 'KG', packSize, ea, ...('tare' in more && !('tareUnit' in more) ? { tareUnit: 'KG' } : {}), ...more
+});
 const packOnly = line => line === 'leg' || line === 'standalone';
 const packMode = line => line === '3' || line === '4' ? 'pack' : undefined;
 const crop = line => line === '4' ? 'peas' : 'normalCorn';
@@ -236,8 +238,12 @@ for (const line of ['3', '4']) {
   add(line, approved, 'Treat Only uses order EA, excludes chemical and tare', {
     mode: 'treat', fields: kg(10, 2, { tare: 1, extra: 4 }),
     overrides: { [line + '|' + crop(line) + '|commercial']: { over: 1, chem: 3 } }
-  }, { cropShown: false, bagShown: false, packShown: false, calculatedEa: 2, chem: 0, tareKg: 0,
+  }, { cropShown: false, bagShown: true, packShown: true, calculatedEa: 2, chem: 0, tareKg: 0,
     regular: 5, rawTotalKg: 25.2, total: '26 KG' });
+  add(line, approved, 'Treat Only Pack All uses untreated inventory, ignores Extra EA and floors at the boundary', {
+    mode: 'treat', fields: kg('.1', 3, { availableKg: '.29999999999', regular: 'none', extra: 2 }),
+    overrides: { [line + '|' + crop(line) + '|commercial']: { over: 0, chem: 10 } }
+  }, { packShown: true, calculatedEa: 3, chem: 0, full: '2 EA', remaining: '0.100 KG', difference: '-1 EA' });
   add(line, current, 'Treat & Pack applies entered extras only to treatment total', {
     mode: 'pack', fields: kg(10, 100, { extra: 2, tare: 0.2 }),
     overrides: { [line + '|' + crop(line) + '|commercial']: { over: 1, chem: 2 } }
@@ -281,7 +287,7 @@ for (const line of ['leg', 'standalone']) {
   }, { over: 0.5, chem: 0, pcShown: true, samples: 4.5, rawTotalKg: 105, total: '105 KG' });
   add(line, approved, 'Tare unit switch uses preserved legacy factor', {
     fields: kg(10, 2, { tare: 1.25 }), edit: { tareUnit: 'LB' }
-  }, { tareKg: 1.250113399256101, grossDisplay: '11.451 KG', total: '26 KG' });
+  }, { tareKg: line === 'standalone' ? 1.250113399256101 : 1.25, grossDisplay: '11.451 KG', total: '26 KG' });
 }
 add('standalone', current, 'Historical shrunken corn example using Standalone rounding', {
   fields: { crop: 'shrunkenCorn', packUnit: 'MS', packSize: 5, pc: 3896, ea: 60 }
@@ -342,8 +348,13 @@ for (const line of Object.keys(lines)) {
       mode, fields, edit: { tare: -0.01 }
     }, { hasResult: false, total: '—', grossDisplay: '—' });
     corrected(line, 'Reset and reselect LB tare after a previous LB selection', {
-      mode, fields: { tareUnit: 'LB' }, reset: true, edit: kg(10, 2, { tare: 1, tareUnit: 'LB' })
-    }, { tareEntry: '2.205', tareKg: 1.0001814388097614 }, { tareEntry: '1', tareKg: 0.4535970244035199 });
+      mode, fields: { tareUnit: 'LB' }, reset: true,
+      actions(test) {
+        assert.equal(test.get('tareUnit').value, line === 'standalone' ? 'KG' : 'LB');
+        test.set(kg(10, 2, { tare: 1 }));
+        test.set({ tareUnit: 'LB' });
+      }
+    }, { tareEntry: '2.205', tareKg: line === 'standalone' ? 1.0001814388097614 : 1 }, { tareEntry: '1', tareKg: 0.4535970244035199 });
   }
   if (mode) {
     corrected(line, 'Fractional Extra EA entered after a valid calculation', {
@@ -435,12 +446,12 @@ for (const line of Object.keys(lines)) {
       test.set({ tareUnit: 'LB' });
       test.loadSaved();
       assert.equal(test.get('tareUnit').value, 'KG');
-      assert.equal(test.get('tare').value, '1.250');
+      assert.equal(test.get('tare').value, line === 'standalone' ? '1.250' : '1.25');
       test.set({ tareUnit: 'LB' });
       assert.equal(test.get('tare').value, '2.756');
       test.set({ tareUnit: 'KG' });
     }
-  }, { tareEntry: '1.250', tareKg: 1.25 });
+  }, { tareEntry: line === 'standalone' ? '1.250' : '1.25', tareKg: 1.25 });
   add(line, coverage, 'Return through home after LB and convert KG to LB and back', {
     mode, fields: { tareUnit: 'LB' },
     actions(test) {
@@ -454,12 +465,12 @@ for (const line of Object.keys(lines)) {
       assert.equal(test.get('tare').value, '2.205');
       test.set({ tareUnit: 'KG' });
     }
-  }, { tareEntry: '1.000', tareKg: 1 });
+  }, { tareEntry: line === 'standalone' ? '1.000' : '1', tareKg: 1 });
   if (!mode) continue;
 
   add(line, coverage, 'Treat Only exact ceiling with the alternate mode selected', {
     mode: 'treat', overrides, fields: kg('7e-2', 100, { regular: 'none' })
-  }, { total: '7 KG', packShown: false });
+  }, { total: '7 KG', packShown: true });
   add(line, coverage, 'Switch to Treat Only and back after using LB tare', {
     mode, fields: { tareUnit: 'LB' },
     actions(test) {
@@ -474,7 +485,7 @@ for (const line of Object.keys(lines)) {
       }
       test.set(kg(10, 2, { tare: 1, tareUnit: 'LB' }));
     }
-  }, { tareEntry: '2.205', tareKg: 1.0001814388097614 });
+  }, { tareEntry: '2.205', tareKg: 1 });
 
   for (const extra of [-1, 0.5]) {
     add(line, coverage, 'Invalid Extra EA clears prior results, shows a disclosure notice and blocks saving: ' + extra, {
@@ -517,9 +528,11 @@ add('4', coverage, 'Enter a different production line after having used LB tare'
     test.set({ tareUnit: 'LB' });
     test.get('homeShortcut').dispatch('click');
     test.navigate('4', 'pack');
-    test.set(kg(10, 2, { tare: 1, tareUnit: 'LB' }));
+    assert.equal(test.get('tareUnit').value, 'LB');
+    test.set(kg(10, 2, { tare: 1 }));
+    test.set({ tareUnit: 'LB' });
   }
-}, { tareEntry: '2.205', tareKg: 1.0001814388097614 });
+}, { tareEntry: '2.205', tareKg: 1 });
 
 const continuous = new Set(['base', 'netBag', 'rawTotalKg', 'tareKg', 'customSampleKg', 'samples']);
 function compare(actual, expected) {

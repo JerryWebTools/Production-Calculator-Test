@@ -349,6 +349,10 @@ body{background:var(--bg);color:var(--fg)}.card{background:var(--panel);border-c
 :is(#quickSeed,#calc.line1Layout) .qsPackExamples{margin:12px 0 22px}
 :is(#quickSeed,#calc.line1Layout) .qsFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:18px}
 :is(#quickSeed,#calc.line1Layout) .qsOptional{font-size:12px;font-weight:400;color:#d7e3ff}
+#quickSeed #qsTareLabel{display:inline;color:inherit;font-size:inherit;font-weight:inherit}
+#quickSeed .qsTareRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(68px,.85fr);gap:5px}
+#quickSeed #qsTareUnits{grid-template-columns:repeat(2,minmax(0,1fr));margin:9px 0 4px}
+@media(max-width:540px){#quickSeed #qsTare{padding-inline:6px}}
 :is(#quickSeed,#calc.line1Layout) .qsResultHeading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 :is(#quickSeed,#calc.line1Layout) .qsResultHeading h2{margin:0}
 :is(#quickSeed,#calc.line1Layout) .qsReset{padding:10px 12px;border:1px solid #d5e1ff;border-radius:9px;background:transparent;color:#fff;font-size:12px}
@@ -1394,11 +1398,6 @@ html:has(#quickNotes[open]){overflow:hidden}
   width:100%;
   margin:0;
 }
-#calc.productionLayout #productionOverpack[readonly] {
-  background:color-mix(in srgb,var(--accent),black 14%);
-  border-color:var(--accent-edge);
-  color:var(--accent-ink);
-}
 #calc.productionLayout #productionRegular[aria-invalid="true"] { outline:2px solid currentColor; outline-offset:-2px; }
 #calc.productionLayout .l1SampleHead strong { color:var(--accent-ink); }
 #calc.productionLayout > .card:has(> #productionOrderHeading) .qsExamples {
@@ -1433,3 +1432,101 @@ html:has(#quickNotes[open]){overflow:hidden}
 #calc.productionLayout :is(#productionReset,.l1SampleCard .qsReset,.l1SampleToggle) { font-size:12px; }
 #calc.productionLayout .l1SampleHead strong { font-size:16px; }
 :is(#calc.line1Layout,#calc.productionLayout) .l1SampleHead #addSample { gap:4px; }
+
+#calc.productionLayout :is(#cropField,#conditionField) { display:none; }
+#calc.productionLayout .productionChoiceGroup { grid-column:1/-1; }
+#calc.line3Layout .productionChoiceGroup .qsOperationButtons {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+#calc.productionLayout #productionConditionChoices .qsOperationButtons {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#calc.productionLayout .productionChoiceGroup button {
+  min-width:0;
+  min-height:50px;
+  padding-inline:6px;
+  overflow-wrap:anywhere;
+}
+#calc.productionLayout .productionPackingFields {
+  grid-column:1/-1;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,2fr);
+  gap:10px;
+  align-items:start;
+}
+#calc.productionLayout .productionPackingFields:has(#tareField[hidden]) { display:none; }
+#calc.productionLayout .productionPackingFields:has(#productionChemicalField[hidden]) {
+  grid-template-columns:minmax(0,1fr);
+}
+#calc.productionLayout .productionPackingFields label,
+#calc.productionLayout .productionPackingFields .qsField {
+  font-size:14px;
+  font-weight:700;
+}
+#calc.productionLayout #productionChemical {
+  display:block;
+  width:100%;
+  min-height:50px;
+  margin:4px 0 0;
+  padding:10px;
+  border:1px solid #364b69;
+  border-radius:10px;
+  background:#0b172a;
+  color:#f8fafc;
+  font-size:16px;
+}
+#calc.productionLayout .productionPackingFields .inline :is(input,select) { margin:4px 0 0; }
+#calc.productionLayout .l1SampleCard { grid-column:1/-1; margin-top:0; }
+#calc.line3Layout #extraPanel { margin-top:8px; }
+#calc.line3Layout #extraPanel > .qsExamples { margin:0 0 8px; font-size:12px; }
+#calc.productionLayout #bagResults .mini > strong { font-size:13px; }
+#calc.productionLayout #bagResults .number { font-size:clamp(19px,4vw,26px); }
+#calc.productionLayout #bagResults .mini .muted { font-size:13px; }
+
+#calc.productionLayout .productionPackingFields #tareField { grid-column:auto; }
+
+#calc.productionLayout .productionPackingLabel { display:block; }
+@media (max-width:540px) {
+  #calc.productionLayout .productionPackingFields:has(#productionChemicalField:not([hidden])) .productionPackingLabel {
+    min-height:2lh;
+  }
+}
+#calc.productionLayout .productionTareControls {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(76px,.85fr);
+  gap:4px 6px;
+  align-items:end;
+  min-width:0;
+}
+#calc.productionLayout .productionTareControls #tareUnit { display:none; }
+#calc.productionLayout #productionTareUnits {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:4px;
+}
+#calc.productionLayout #productionTareUnits button {
+  min-height:50px;
+  padding:5px 2px;
+  border-radius:10px;
+  border:1px solid var(--accent-edge);
+  color:var(--accent-ink);
+  background:color-mix(in srgb,var(--accent),black 22%);
+  font-size:13px;
+  font-weight:800;
+}
+#calc.productionLayout #productionTareUnits button.qsUnitActive {
+  color:#111827;
+  background:#fff;
+  border-color:#fff;
+}
+#calc.productionLayout .productionTareControls > .qsExamples { grid-column:1/-1; margin:0; }
+#calc.productionLayout #productionTareConversion:empty { display:none; }
+#calc.productionLayout #productionChemical[aria-invalid="true"] { outline:2px solid currentColor; outline-offset:-2px; }
+:is(#calc.productionLayout #productionChemicalStatus,#quickSeed #qsChemStatus) {
+  width:fit-content;
+  padding:2px 5px;
+  border-radius:5px;
+  background:#211604;
+  color:#ffd879;
+  font-weight:700;
+}

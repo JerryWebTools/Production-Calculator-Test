@@ -25,6 +25,7 @@ const appCode = [
   sourceBetween(app, 'function formulaText(', '\n'),
   sourceBetween(app, 'function packFormula(', 'function renderLinePackAll('),
   sourceBetween(app, "let qsOperation=", 'function saveQuickSeedDraft('),
+  sourceBetween(app, 'function qsChooseTareUnit(', 'function syncQsOperation('),
   sourceBetween(app, 'function syncQsOperation(', 'const QS_ORDERS_KEY'),
   sourceBetween(app, 'function qsDecimalFraction(', '// Pack All works'),
   sourceBetween(app, 'function renderPackAll(', "$('quickSeedHome').onclick="),
@@ -52,7 +53,8 @@ function mockElement() {
 
 function runCalculator(inputs) {
   const elements = new Map();
-  const buttons = { operation: new Map(), unit: new Map() };
+  const datasetKeys = { operation: 'qsOperation', unit: 'qsUnit', 'tare-unit': 'qsTareUnit' };
+  const buttons = { operation: new Map(), unit: new Map(), 'tare-unit': new Map() };
   for (const [tag] of controls.matchAll(/<[a-z][^>]*>/gi)) {
     const id = tag.match(/\bid="([^"]+)"/)?.[1];
     if (id?.startsWith('qs')) {
@@ -61,11 +63,11 @@ function runCalculator(inputs) {
       element.hidden = /\shidden(?=\s|>)/.test(tag);
       elements.set(id, element);
     }
-    const button = tag.match(/\bdata-qs-(operation|unit)="([^"]+)"/);
+    const button = tag.match(/\bdata-qs-(operation|unit|tare-unit)="([^"]+)"/);
     if (button) {
       const [, kind, value] = button;
       const element = mockElement();
-      element.dataset[kind === 'unit' ? 'qsUnit' : 'qsOperation'] = value;
+      element.dataset[datasetKeys[kind]] = value;
       buttons[kind].set(value, element);
     }
   }
@@ -80,14 +82,15 @@ function runCalculator(inputs) {
   const document = {
     createElement: mockElement,
     querySelectorAll(selector) {
-      const kind = selector === '[data-qs-unit]' ? 'unit' : 'operation';
-      assert.equal(selector, '[data-qs-' + kind + ']');
+      const kind = Object.keys(buttons).find(key => selector === '[data-qs-' + key + ']');
+      assert.ok(kind, 'Unexpected selector: ' + selector);
       return [...buttons[kind].values()];
     }
   };
   calculator.runInNewContext({ $, document, prefs: { language: 'en' }, saveQuickSeedDraft() {} });
 
-  const { unit, operation, ...fields } = inputs;
+  const { unit, operation, tareUnit, ...fields } = inputs;
+  if (tareUnit) buttons['tare-unit'].get(tareUnit).dispatch('click');
   for (const [field, value] of Object.entries(fields)) $('qs' + field).value = String(value);
   if (unit) buttons.unit.get(unit).dispatch('click');
   if (operation) buttons.operation.get(operation).dispatch('click');
@@ -123,7 +126,7 @@ function runCalculator(inputs) {
 // rules using decimal arithmetic and 2.2046 LB/KG. Display strings include units.
 const kgLb = (kg, lb) => [kg + ' KG', lb + ' LB'];
 const noWeight = ['—', '—'];
-const standard = { Size: 100, Ea: 100, Pc: 2500, Over: 1, Chem: 1, Samples: 5, Tare: '.100' };
+const standard = { Size: 100, Ea: 100, Pc: 2500, Over: 1, Chem: 1, Samples: 5, Tare: '.100', tareUnit: 'KG' };
 const kgOrder = { unit: 'KG', Size: 10, Ea: 2, Over: 0, Chem: 0, Samples: 0 };
 const short = 'Bags short of order';
 const extra = 'Extra bags possible';
@@ -169,7 +172,7 @@ const approved = [
       net: kgLb('18.144', '40.00'), fill: kgLb('18.509', '40.80'), total: kgLb('1,838', '4,052.05')
     }],
   ['Decimal weight with custom overpack and combined sample mass',
-    { ...kgOrder, Size: '12.5', Ea: 3, Over: '1.25', Chem: '1.2', Samples: '2.75', Tare: '.125', Available: 41 }, {
+    { ...kgOrder, Size: '12.5', Ea: 3, Over: '1.25', Chem: '1.2', Samples: '2.75', Tare: '.125', tareUnit: 'KG', Available: 41 }, {
       net: kgLb('12.500', '27.56'), fill: kgLb('12.808', '28.24'), gross: kgLb('12.933', '28.51'),
       samples: '2.750 KG', raw: '40.719 KG / 89.77 LB', total: kgLb('41', '90.39'),
       pack: pack(3, 3, 0, exact, '0.281', '37.969', '38.424')
@@ -187,7 +190,7 @@ const approved = [
       Over: 1, Samples: 5, Available: 40 }, {
       total: kgLb('26', '57.32'), pcHidden: true, chemHidden: true, tareHidden: true,
       fillHidden: true, grossHidden: true, packFillHidden: true, orderError: null,
-      pack: pack(3, 2, '+1', extra, '4.700', '30.300', '30.300'),
+      pack: pack(3, 2, '+1', 'Extra bag possible', '4.700', '30.300', '30.300'),
       guideTitles: ['Calculate seed weight per pack', 'Calculate the order weight',
         'Add extra seed (overpack)', 'Add samples', 'Round up the total weight']
     }],
@@ -216,7 +219,7 @@ const approved = [
     }],
   ['Pack All near threshold uses unrounded weight per bag',
     { ...standard, Available: '1837.51' }, {
-      pack: pack(99, 100, -1, short, '18.303', '1,814.207', '1,832.349')
+      pack: pack(99, 100, -1, 'Bag short of order', '18.303', '1,814.207', '1,832.349')
     }],
   ['Pack All below sample reserve', { ...standard, Available: 3 }, {
     pack: pack(0, 100, -100, short, '0.000', '0.000', '0.000'),
@@ -292,7 +295,7 @@ const boundary = [
     { ...kgOrder, Size: '.069999999999999999', Ea: 100 }, { total: kgLb('7', '15.43') }],
   ['Pack All shortfall shares a binary Number with the exact boundary',
     { ...decimalPack, Available: '.29999999999999999' }, {
-      pack: pack(2, 3, -1, short, '0.100', '0.200', '0.200'),
+      pack: pack(2, 3, -1, 'Bag short of order', '0.100', '0.200', '0.200'),
       packRounding: 'Full bags: 2 EA',
       packBoundary: ['0.29999999999999999 KG ÷ 0.100 KG', 'Less than 3 EA']
     }],
@@ -306,7 +309,7 @@ const boundary = [
     }],
   ['Pack All genuine shortfall within 1e-9 EA',
     { ...decimalPack, Available: '.29999999999' }, {
-      pack: pack(2, 3, -1, short, '0.100', '0.200', '0.200'),
+      pack: pack(2, 3, -1, 'Bag short of order', '0.100', '0.200', '0.200'),
       packRounding: 'Full bags: 2 EA',
       packBoundary: ['0.29999999999 KG ÷ 0.100 KG', 'Less than 3 EA']
     }],
@@ -318,7 +321,7 @@ const boundary = [
     { ...kgOrder, Size: '.07', Ea: 1000000 }, { total: kgLb('70,000', '154,322.00') }],
   ['Large Pack All order with genuine shortfall',
     { ...decimalPack, Ea: 1000000, Available: '99999.999999999999' }, {
-      pack: pack('999,999', '1,000,000', -1, short, '0.100', '99,999.900', '99,999.900')
+      pack: pack('999,999', '1,000,000', -1, 'Bag short of order', '0.100', '99,999.900', '99,999.900')
     }],
   ['Fractional overpack and samples with exact Pack All',
     { ...kgOrder, Size: '.8', Ea: 100, Over: '1.25', Samples: '.1', Available: '81.1' }, {
