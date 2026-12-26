@@ -23,7 +23,7 @@
     deleted:['Note deleted.','Nota eliminada.'],
     failed:['Changes could not be saved on this device.','No se pudieron guardar los cambios en este dispositivo.'],
     confirm:['Delete this note?','¿Eliminar esta nota?'],
-    line:['Line','Línea'], bulk:['Bulk Line','Línea a granel'], standalone:['Stand-Alone','Independiente'],
+    line:['Line','Línea'], bulk:['Bulk Line','Línea a granel'], standalone:['Standalone','Independiente'],
     quick:['Quick Calculator','Calculadora rápida'], quickSeed:['Quick Seed Calculator','Calculadora rápida de semillas'],
     boxSplit:['PO Weight Calculator','Calculadora de peso del PO'],
     savedNotes:['Saved Notes','Notas guardadas'],

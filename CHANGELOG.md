@@ -2,6 +2,12 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## v2.5 TEST Build 68 — Standalone
+
+- Standardized the manual Standalone packing workflow with Leg's shared order, timing, results, disclosure and saved-order components.
+- Pack All labels the selected treated or untreated inventory basis. Tare defaults to LB and preserves physical weight when switched.
+- Fixed chemical references remain visible where applicable while recommendations follow the crop. No pea- or bean-specific rate was added.
+
 ## v2.5 TEST Build 67 — C16–C18
 
 - Additional sample buttons reflect the editor state in English and Spanish across calculators that share the editor.

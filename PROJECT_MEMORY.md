@@ -2,7 +2,7 @@
 
 ## Current decision and verification status
 
-**Build 66 is deployed to TEST.** C07–C15 are approved, including the Quick Seed follow-up. Native iPhone verification is pending. [Build 66 deployment](#build-66-test-deployment) · [TEST](https://jerrywebtools.github.io/Production-Calculator-Test/)
+**Build 67 is deployed to TEST.** C16–C18 are approved. Native iPhone verification is pending. [Build 67 deployment](#build-67-test-deployment) · [TEST](https://jerrywebtools.github.io/Production-Calculator-Test/)
 
 The following release records are historical.
 
@@ -285,6 +285,24 @@ Targeted Chromium checks passed on all five editor screens in both languages. Th
 The user approved C16–C18 for TEST deployment. The release uses `v2.5-test-build-67`, asset marker `93-test-build67`, cache `production-calculator-v25-test-build-67-samples-v1` and bilingual What's New. Native iPhone verification is pending.
 
 The Build 66 → 67 Chromium smoke passed in English and Spanish. It checked the replacement worker and cache, saved orders and independent drafts, and offline reopening with the Line 3 5.5 KG regular sample and an additional sample, plus Quick Seed KG tare. An initial offline navigation timed out before the bilingual rerun passed with identical application code. Its cause remains unconfirmed.
+
+### Build 67 TEST deployment
+
+- On 2026-12-26, [PR #29](https://github.com/JerryWebTools/Production-Calculator-Test/pull/29) merged release commit `b4df7bc41f2d4cdd3f69a0923c6c5c6b900a0c14` into TEST main as `9ad4b2f03ec8c7afdb7a4b88abf26feaeecdcf38`. The Git trees match. [Required PR CI](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/51915274139) and [post-merge CI](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/51915618535) passed.
+- [GitHub Pages](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/51915617733) reported deployment `8858077213` successful at 07:29:49 UTC. The archive digest matched artifact `17899382805`, and all 16 packaged app files matched the approved release. The Cloud proxy returned HTTP 403 for the public TEST URL, so verification used the deployed artifact.
+- Native iPhone checks remain pending for the installed update, offline reopening, sample button states, the Line 4 5.5 KG mode switch, and crop-specific examples.
+
+### Build 68 TEST release · Standalone and C18
+
+The user approved the Standalone visual layout, order inputs, chemical references, results and Pack All after manual review and authorized TEST deployment. Build 68 starts from deployed TEST Build 67 (PR #29). Standalone remains a manual packing-only operation and uses Leg's shared selectors, conditional PC before EA, order fields, sample editor, result hierarchy, calculation disclosures, Pack All, Production Details and unified Saved Orders in both languages. Existing saved orders retain their storage key and recorded percentages and tare, including older KG records. Standalone drafts have their own key.
+
+Standalone retains its own defaults and validated math with `2.2046` LB/KG. Pack All already divided by exact treated fill for treated stock, or seed plus overpack for untreated stock. The discrepancy was the legacy inventory explanation and presentation. The shared panel now labels the selected basis, reserves samples, and shows complete bags, remainder and total fill without tare. No bag-count or ceiling rule changed. Tare unit switching now preserves the entered physical weight instead of applying the rounded display value.
+
+C18 uses the fixed 1% normal corn, 1.2% shrunken corn and 0% untreated examples in Line 3, Leg and Standalone while their recommendation follows the crop. Line 4 retains the general 0% untreated reference. Pea and bean references remain pending. Quick Seed retains its existing examples.
+
+Targeted Chromium checks passed in English and Spanish at 390 px, including incomplete disclosures, applicable chemical validation, exact tare switching and LB Reset, Production Details with scheduled break deduction, drafts, saved orders and older KG tare records. With 36.1 KG available and 5.7 KG reserved, the test yields 2 treated bags or 3 untreated bags on the respective fill bases. All 203 production calculation cases, including the 16 corrected-result cases, all 52 Quick Seed cases and 25 Line 1 checks passed. The Spanish Dark/Blue screenshots were inspected in both conditions. Native iPhone verification is pending.
+
+Build 68 markers were verified together: `v2.5-test-build-68`, assets `94-test-build68`, cache `production-calculator-v25-test-build-68-standalone-v1` and bilingual What's New. The targeted Build 67 → 68 Chromium upgrade passed in English and Spanish. It verified cache replacement, retained orders and drafts, and an offline reload served by the replacement service worker. A Standalone order saved on Build 67 kept its KG tare, results and Pack All input.
 
 ### Pending verification
 
