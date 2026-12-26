@@ -1,4 +1,4 @@
-"""Exercise Build 67 on loopback with Playwright and Chromium."""
+"""Exercise Build 68 on loopback with Playwright and Chromium."""
 import argparse
 import json
 import io
@@ -18,8 +18,9 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-67-samples-v1"
+BASE = "production-calculator-v25-test-build-68-standalone-v1"
 UPGRADE_BASELINES = (
+    (67, "9ad4b2f03ec8c7afdb7a4b88abf26feaeecdcf38", "production-calculator-v25-test-build-67-samples-v1"),
     (66, "d4536af5a5e72094be9b37305619fb1567fa087a", "production-calculator-v25-test-build-66-operator-review-v2"),
     (65, "67716f36ac932d87485bf6c36c17eeb72c2618ee", "production-calculator-v25-test-build-65-corrections-v1"),
     (64, "01f8ae96a3af00ed10b5d5e1b642ace669b9d7db", "production-calculator-v25-test-build-64-standardization-v1"),
@@ -63,7 +64,7 @@ def start(page, url):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
-        expect(select(page, "whatsNewTitle")).to_contain_text("Build 67")
+        expect(select(page, "whatsNewTitle")).to_contain_text("Build 68")
         release.click()
 
 
@@ -1554,7 +1555,7 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 select(page,"homeShortcut").click()
                 open_production_operation(page,"pack")
                 enter_production_order(page,"pack")
-                if source_build == 66:
+                if source_build >= 66:
                     select(page,"productionRegular").fill("5.5")
                     select(page,"samplesToggle").click()
                     page.locator("#sampleRows .sampleWeight").fill("0.2")
@@ -1581,7 +1582,7 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 if source_build >= 65:
                     select(page,"quickSeedHome").click()
                     page.locator('[data-qs-unit="KG"]').click()
-                    if source_build == 66:
+                    if source_build >= 66:
                         page.locator('[data-qs-tare-unit="KG"]').click()
                     for ident,value in {"qsSize":"10","qsEa":"2","qsOver":"1","qsChem":"1",
                                         "qsSamples":"0","qsTare":"0.250","qsAvailable":"30",
@@ -1590,6 +1591,18 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                     expect(select(page,"qsGrossKg")).to_have_text("10.451 KG")
                     select(page,"qsSaveOrder").click()
                     expect(select(page,"qsSavedOrders")).to_contain_text(quick_name)
+                    select(page,"homeShortcut").click()
+                if source_build == 67:
+                    page.locator('[data-line="standalone"]').click()
+                    select(page,"packUnit").select_option("KG")
+                    choose_tare_unit(page,"KG")
+                    for ident,value in {"packSize":"10","ea":"2","tare":"0.250",
+                                        "availableKg":"36","calcId":"Build 67 Standalone"}.items():
+                        select(page,ident).fill(value)
+                    expect(select(page,"totalKg")).to_have_text("26 KG")
+                    expect(select(page,"secondKg")).to_have_text("10.451 KG")
+                    select(page,"save").click()
+                    expect(select(page,"savedList")).to_contain_text("Build 67 Standalone")
                     select(page,"homeShortcut").click()
                 appearance_key = "production-calculator-quick-notes-appearance-v1"
                 appearance = "light" if lang=="en" else "dark"
@@ -1616,10 +1629,10 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 with page.expect_navigation(wait_until="load"):
                     select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 67" if lang=="es" else "What's New · TEST Build 67"
+                    "Novedades · TEST Build 68" if lang=="es" else "What's New · TEST Build 68"
                 )
                 expect(select(page,"whatsNewItems")).to_contain_text(
-                    "muestras adicionales" if lang=="es" else "Additional sample"
+                    "Independiente" if lang=="es" else "Standalone"
                 )
                 select(page,"whatsNewClose").click()
                 page.wait_for_function("""async ([old,key]) => {
@@ -1634,10 +1647,15 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 # browser profile. The cache must serve the new navigation.
                 state["offline"]=True
                 context.set_offline(True)
-                release_page=page
-                page=context.new_page()
-                page.goto(url,wait_until="domcontentloaded",timeout=20000)
-                release_page.close()
+                if source_build == 67:
+                    response=page.reload(wait_until="domcontentloaded",timeout=20000)
+                    assert response and response.from_service_worker
+                    assert not page.evaluate("navigator.onLine")
+                else:
+                    release_page=page
+                    page=context.new_page()
+                    page.goto(url,wait_until="domcontentloaded",timeout=20000)
+                    release_page.close()
                 open_line(page)
                 expect(select(page,"prod-run-0-start")).to_have_value("6:30 AM")
                 expect(select(page,"productionNet")).to_have_text("2.25 HR")
@@ -1658,14 +1676,14 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 open_production_operation(page,"pack")
                 expect(select(page,"packSize")).to_have_value("10")
                 expect(select(page,"availableKg")).to_have_value("36")
-                if source_build == 66:
+                if source_build >= 66:
                     expect(select(page,"productionRegular")).to_have_value("5.5")
                     expect(select(page,"samplesToggle")).to_have_text("Editar muestras" if lang=="es" else "Edit samples")
                 page.locator("#savedList .load").click()
                 expect(select(page,"totalKg")).to_have_text("36 KG")
                 expect(select(page,"fillKg")).to_have_text("10.201 KG")
                 expect(select(page,"availableKg")).to_have_value("36")
-                if source_build == 66:
+                if source_build >= 66:
                     expect(select(page,"productionRegular")).to_have_value("5.5")
                     expect(page.locator("#sampleRows .sampleWeight")).to_have_value("0.2")
                 select(page,"homeShortcut").click()
@@ -1692,8 +1710,19 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                     expect(select(page,"qsTare")).to_have_value("0.250")
                     expect(select(page,"qsAvailable")).to_have_value("30")
                     expect(select(page,"qsGrossKg")).to_have_text("10.451 KG")
+                if source_build == 67:
+                    select(page,"homeShortcut").click()
+                    page.locator('[data-line="standalone"]').click()
+                    order=page.locator("#savedList article").filter(has_text="Build 67 Standalone")
+                    order.locator(".load").click()
+                    expect(select(page,"totalKg")).to_have_text("26 KG")
+                    expect(select(page,"secondKg")).to_have_text("10.451 KG")
+                    expect(select(page,"tare")).to_have_value("0.250")
+                    expect(select(page,"tareUnit")).to_have_value("KG")
+                    expect(select(page,"availableKg")).to_have_value("36")
+                    expect(page.locator("#packAll .qsPackAllEa")).to_have_text("3 EA")
                 assert storage()==previous
-                print(f"PASS Build {source_build} to 67 upgrade, storage and offline reopen ({lang})",flush=True)
+                print(f"PASS Build {source_build} to 68 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
             state["offline"] = False
@@ -2113,7 +2142,7 @@ def verify_samples_and_chemical(browser, url, screenshots):
                         get("productionOverpack").fill("0")
                     expect(get("totalKg")).to_have_text("16 KG")
 
-                if line in ("3","4","leg"):
+                if line in ("3","4","leg","standalone"):
                     helper = get("productionChemicalExample")
                     if line == "4":
                         for crop in ("peas","beans"):
@@ -2164,7 +2193,7 @@ def verify_samples_and_chemical(browser, url, screenshots):
                 expect(toggle).to_have_text(edit)
                 expect(page.locator("#sampleRows .sampleWeight")).to_have_value("0.2")
 
-                if line in ("3","4","leg"):
+                if line in ("3","4","leg","standalone"):
                     get("productionReset").click()
                     get("qsConfirmReset").click()
                 elif line == "1":
@@ -2176,12 +2205,130 @@ def verify_samples_and_chemical(browser, url, screenshots):
                 print(f"PASS C16–C18 {line} ({lang})",flush=True)
 
 
+def verify_standalone(browser, url, screenshots):
+    for lang in ("es", "en"):
+        es = lang == "es"
+        with browser.new_context(viewport={"width":390,"height":844},
+                                 is_mobile=True,has_touch=True,ignore_https_errors=True) as context:
+            seed_preferences(context,lang,"dark","blue")
+            page = context.new_page()
+            get = lambda ident: select(page,ident)
+            start(page,url)
+            page.locator('[data-line="standalone"]').click()
+            expect(get("title")).to_have_text("Independiente · Solo empaque" if es else "Standalone · Pack Only")
+            expect(get("subtitle")).to_have_text("Solo empaque" if es else "Pack Only")
+            expect(get("productionCropChoices").locator("button")).to_have_count(6)
+            expect(page.locator(".productionSeedChoices button")).to_have_count(2)
+            expect(get("extraPanel")).to_be_hidden()
+            expect(get("standaloneGuide")).to_be_visible()
+            get("standaloneGuide").locator("summary").click()
+            expect(get("guideContent")).to_contain_text("Ingresa los datos" if es else "Enter order details")
+            breakdown = page.locator("#calc details:has(> #breakdown)")
+            breakdown.locator("summary").click()
+            expect(get("breakdown")).to_contain_text("Ingresa los datos" if es else "Enter order details")
+            assert get("pcField").evaluate("el=>!!(el.compareDocumentPosition(document.querySelector('#ea')) & Node.DOCUMENT_POSITION_FOLLOWING)")
+            expect(get("pc")).to_be_visible()
+            page.locator('#productionPackUnits [data-unit="KG"]').click()
+            expect(get("pc")).to_be_hidden()
+            for ident,value in (("packSize","10"),("ea","2"),("productionRegular","5.5")):
+                get(ident).fill(value)
+            expect(get("productionOverpack")).to_have_value("")
+            get("productionOverpack").fill("1")
+            get("samplesToggle").click()
+            page.locator("#sampleRows .sampleWeight").fill("0.2")
+            page.locator(".l1Done").click()
+            expect(get("samplesToggle")).to_have_text("Editar muestras" if es else "Edit samples")
+            expect(page.locator('[data-tare-unit="LB"]')).to_have_attribute("aria-pressed","true")
+            get("tare").fill("0.5")
+            choose_tare_unit(page,"KG")
+            expect(get("tare")).to_have_value("0.227")
+            choose_tare_unit(page,"LB")
+            expect(get("tare")).to_have_value("0.5")
+            get("productionChemical").fill("1.8")
+            expect(get("productionChemicalStatus")).to_be_visible()
+            expect(get("fillKg")).to_have_text("10.282 KG")
+            expect(get("secondKg")).to_have_text("10.509 KG")
+            expect(get("totalKg")).to_have_text("27 KG")
+            get("availableKg").fill("36.1")
+            expect(get("packAll").locator(".qsPackAllEa")).to_have_text("2 EA")
+            expect(get("packAll").locator(".qsPackAllStatus")).to_have_text("Semilla tratada" if es else "Treated seed")
+            expect(get("packAllOutput")).to_contain_text("9.836 KG")
+            expect(get("packAllOutput")).to_contain_text("20.564 KG")
+            get("productionDetails").locator("summary").click()
+            time_row(page,"run",0,"7:00 AM","9:00 AM","Manual")
+            expect(get("productionNet")).to_have_text("1.75 HR")
+            get("calcId").fill("ST-68-T")
+            get("save").click()
+            expect(get("savedList")).to_contain_text("ST-68-T")
+            if screenshots and es:
+                page.screenshot(path=screenshots/"build68-standalone-tratada-es.png",full_page=True,animations="disabled")
+
+            get("productionChemical").fill("101")
+            expect(get("totalKg")).to_have_text("—")
+            choose_production_option(page,"condition","untreated")
+            expect(get("productionChemical")).to_be_hidden()
+            expect(get("fillKg")).to_have_text("10.100 KG")
+            expect(get("totalKg")).to_have_text("26 KG")
+            expect(get("packAll").locator(".qsPackAllEa")).to_have_text("3 EA")
+            expect(get("packAll").locator(".qsPackAllStatus")).to_have_text("Semilla sin tratar" if es else "Untreated seed")
+            expect(get("packAllOutput")).to_contain_text("0.100 KG")
+            expect(get("guideContent")).not_to_contain_text("peso del químico" if es else "chemical weight",ignore_case=True)
+            get("calcId").fill("ST-68-U")
+            get("save").click()
+            expect(get("savedList")).to_contain_text("ST-68-U")
+            if screenshots and es:
+                page.screenshot(path=screenshots/"build68-standalone-sin-tratar-es.png",full_page=True,animations="disabled")
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+
+            page.reload()
+            page.locator('[data-line="standalone"]').click()
+            expect(get("condition")).to_have_value("untreated")
+            expect(get("productionRegular")).to_have_value("5.5")
+            get("savedList").locator("article").filter(has_text="ST-68-T").locator(".load").click()
+            expect(get("productionChemical")).to_have_value("1.8")
+            expect(get("tare")).to_have_value("0.5")
+            expect(get("totalKg")).to_have_text("27 KG")
+            expect(get("prod-run-0-finish")).to_have_value("9:00 AM")
+            page.evaluate("""key=>{
+                const records=JSON.parse(localStorage.getItem(key));
+                const old={...records.find(row=>row.label==='ST-68-T'),id:'old-st',label:'ST-legacy',tareKg:0.25};
+                for(const field of ['inputs','configuredChem','configuredOver','tareConversion','production'])delete old[field];
+                localStorage.setItem(key,JSON.stringify([...records,old]));
+            }""",SAVED)
+            page.reload()
+            page.locator('[data-line="standalone"]').click()
+            get("savedList").locator("article").filter(has_text="ST-legacy").locator(".load").click()
+            expect(get("tareUnit")).to_have_value("KG")
+            expect(get("tare")).to_have_value("0.250")
+            expect(get("secondKg")).to_have_text("10.532 KG")
+            get("productionReset").click()
+            get("qsConfirmReset").click()
+            expect(get("tareUnit")).to_have_value("LB")
+            expect(get("samplesToggle")).to_have_text("+ Agregar muestra" if es else "+ Add sample")
+            expect(get("savedList")).to_contain_text("ST-legacy")
+
+            fixed = ("Ejemplos: 1% maíz normal · 1.2% maíz shrunken · 0% sin tratar" if es else
+                     "Examples: 1% normal corn · 1.2% shrunken corn · 0% untreated")
+            for line in ("standalone","3","4","leg"):
+                get("homeShortcut").click()
+                page.locator(f'[data-line="{line}"]').click()
+                if line in ("3","4"):
+                    page.locator('[data-mode="pack"]').click()
+                for crop,rate in ((("peas","0%"),("beans","0%")) if line=="4" else
+                                  (("normalCorn","1%"),("shrunkenCorn","1.2%"),("other","0%"))):
+                    choose_production_option(page,"crop",crop)
+                    expect(get("productionChemicalRecommended")).to_contain_text(rate)
+                    expect(get("productionChemicalExample")).to_have_text(
+                        ("Ejemplos: 0% sin tratar" if es else "Examples: 0% untreated") if line=="4" else fixed)
+            print(f"PASS Standalone packing and fixed C18 references ({lang})",flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium", default=which("chromium"),
                         help="Chromium executable (defaults to system Chromium or Playwright Chromium)")
     parser.add_argument("--screenshots", type=Path)
-    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting","line3","line3-lifecycle","line4","line4-lifecycle","leg","leg-lifecycle","disclosures","quick-seed","po-weight","samples-modes"))
+    parser.add_argument("--only", choices=("layout","persistence","smart","upgrade","checklist","formatting","line3","line3-lifecycle","line4","line4-lifecycle","leg","leg-lifecycle","disclosures","quick-seed","po-weight","samples-modes","standalone"))
     parser.add_argument("--upgrade-from", type=int, choices=[item[0] for item in UPGRADE_BASELINES],
                         help="Run just one source build with --only upgrade")
     parser.add_argument("--webkit",action="store_true",help="Run the checklist regression on Playwright WebKit")
@@ -2212,6 +2359,8 @@ if __name__ == "__main__":
                     launch = pw.webkit.launch if args.webkit else lambda: pw.chromium.launch(
                         executable_path=args.chromium,args=["--ignore-certificate-errors"])
                     with launch() as browser:
+                        if args.only in (None,"standalone"):
+                            verify_standalone(browser, url, args.screenshots)
                         if args.only in (None,"samples-modes"):
                             verify_samples_and_chemical(browser, url, args.screenshots)
                         if args.only in (None,"quick-seed"):

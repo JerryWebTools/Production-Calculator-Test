@@ -20,6 +20,7 @@ const appCode = [
   sourceBetween(app, 'const $=id=>', '\n').replace(/^.*F=(\d+\.\d+).*$/, 'const F=$1;'),
   sourceBetween(app, 'const esc=', '\n'),
   sourceBetween(app, 'const productionText=', '\n'),
+  sourceBetween(app, 'const isPackingLine=', '\n'),
   sourceBetween(app, 'function renderOperationalGuide(', 'function renderPackAll('),
   sourceBetween(app, 'const fmt=', '\n'),
   sourceBetween(app, 'function formulaText(', '\n'),

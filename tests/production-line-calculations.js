@@ -287,7 +287,7 @@ for (const line of ['leg', 'standalone']) {
   }, { over: 0.5, chem: 0, pcShown: true, samples: 4.5, rawTotalKg: 105, total: '105 KG' });
   add(line, approved, 'Tare unit switch uses preserved legacy factor', {
     fields: kg(10, 2, { tare: 1.25 }), edit: { tareUnit: 'LB' }
-  }, { tareKg: line === 'standalone' ? 1.250113399256101 : 1.25, grossDisplay: '11.451 KG', total: '26 KG' });
+  }, { tareKg: 1.25, grossDisplay: '11.451 KG', total: '26 KG' });
 }
 add('standalone', current, 'Historical shrunken corn example using Standalone rounding', {
   fields: { crop: 'shrunkenCorn', packUnit: 'MS', packSize: 5, pc: 3896, ea: 60 }
@@ -350,11 +350,11 @@ for (const line of Object.keys(lines)) {
     corrected(line, 'Reset and reselect LB tare after a previous LB selection', {
       mode, fields: { tareUnit: 'LB' }, reset: true,
       actions(test) {
-        assert.equal(test.get('tareUnit').value, line === 'standalone' ? 'KG' : 'LB');
+        assert.equal(test.get('tareUnit').value, 'LB');
         test.set(kg(10, 2, { tare: 1 }));
         test.set({ tareUnit: 'LB' });
       }
-    }, { tareEntry: '2.205', tareKg: line === 'standalone' ? 1.0001814388097614 : 1 }, { tareEntry: '1', tareKg: 0.4535970244035199 });
+    }, { tareEntry: '2.205', tareKg: 1 }, { tareEntry: '1', tareKg: 0.4535970244035199 });
   }
   if (mode) {
     corrected(line, 'Fractional Extra EA entered after a valid calculation', {
@@ -446,18 +446,18 @@ for (const line of Object.keys(lines)) {
       test.set({ tareUnit: 'LB' });
       test.loadSaved();
       assert.equal(test.get('tareUnit').value, 'KG');
-      assert.equal(test.get('tare').value, line === 'standalone' ? '1.250' : '1.25');
+      assert.equal(test.get('tare').value, '1.25');
       test.set({ tareUnit: 'LB' });
       assert.equal(test.get('tare').value, '2.756');
       test.set({ tareUnit: 'KG' });
     }
-  }, { tareEntry: line === 'standalone' ? '1.250' : '1.25', tareKg: 1.25 });
+  }, { tareEntry: '1.25', tareKg: 1.25 });
   add(line, coverage, 'Return through home after LB and convert KG to LB and back', {
     mode, fields: { tareUnit: 'LB' },
     actions(test) {
       test.get('homeShortcut').dispatch('click');
       test.navigate(line, mode);
-      if (line === '3' || line === '4' || line === 'leg') {
+      if (line !== '1') {
         assert.equal(test.get('tareUnit').value, 'LB');
         test.set({ tareUnit: 'KG' });
       }
@@ -465,7 +465,7 @@ for (const line of Object.keys(lines)) {
       assert.equal(test.get('tare').value, '2.205');
       test.set({ tareUnit: 'KG' });
     }
-  }, { tareEntry: line === 'standalone' ? '1.000' : '1', tareKg: 1 });
+  }, { tareEntry: '1', tareKg: 1 });
   if (!mode) continue;
 
   add(line, coverage, 'Treat Only exact ceiling with the alternate mode selected', {
@@ -479,7 +479,7 @@ for (const line of Object.keys(lines)) {
       assert.equal(test.get('tareField').hidden, true);
       test.get('back').dispatch('click');
       test.navigate(line, 'pack');
-      if (line === '3' || line === '4' || line === 'leg') {
+      if (line !== '1') {
         assert.equal(test.get('tareUnit').value, 'LB');
         test.set({ tareUnit: 'KG' });
       }
