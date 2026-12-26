@@ -1,5 +1,5 @@
 /* Offline cache for this GitHub Pages app, scoped to the current repository. */
-const CACHE='production-calculator-v25-test-build-65-corrections-v1';
+const CACHE='production-calculator-v25-test-build-66-operator-review-v2';
 const FILES=['./','./index.html','./app.js','./icons.js','./production-details.js','./quick-notes.js','./styles.css','./brain.js','./brain.css','./manifest.webmanifest','./version.json','./assets/js-studio.png','./assets/prod-calc-qr.png','./assets/prod-calc-test-180.png','./assets/prod-calc-test-192.png','./assets/prod-calc-test-512.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('production-calculator-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
@@ -12,7 +12,7 @@ self.addEventListener('fetch',event=>{
  // Versioned assets for this release already have a verified install-time copy.
  // New release tags still go to the network when an older worker controls a tab.
  const cache=caches.open(CACHE);
- const releaseAsset= url.searchParams.get('v')==='90-test-build65';
+ const releaseAsset= url.searchParams.get('v')==='92-test-build66';
  const deadline=new AbortController();
  const timeout=setTimeout(()=>deadline.abort(),4000);
  const response=(async()=>{

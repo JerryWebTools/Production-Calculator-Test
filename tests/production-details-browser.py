@@ -1,4 +1,4 @@
-"""Exercise Build 65 on loopback with Playwright and Chromium."""
+"""Exercise Build 66 on loopback with Playwright and Chromium."""
 import argparse
 import json
 import io
@@ -18,8 +18,9 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-65-corrections-v1"
+BASE = "production-calculator-v25-test-build-66-operator-review-v2"
 UPGRADE_BASELINES = (
+    (65, "67716f36ac932d87485bf6c36c17eeb72c2618ee", "production-calculator-v25-test-build-65-corrections-v1"),
     (64, "01f8ae96a3af00ed10b5d5e1b642ace669b9d7db", "production-calculator-v25-test-build-64-standardization-v1"),
     (63, "7f40c99261dfb97ded8fbb0a5ce47f57f73d8381", "production-calculator-v25-test-build-63-disclosures-v1"),
     (61, "307d95110c22c7662b1cf203cf2623313cbb0bd8", "production-calculator-v25-test-build-61-line4-v1"),
@@ -61,7 +62,7 @@ def start(page, url):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
-        expect(select(page, "whatsNewTitle")).to_contain_text("Build 65")
+        expect(select(page, "whatsNewTitle")).to_contain_text("Build 66")
         release.click()
 
 
@@ -865,6 +866,7 @@ def enter_production_order(page, operation, line="3"):
     select(page, "ea").fill("2")
     if operation == "pack":
         select(page, "extra").fill("1")
+        choose_tare_unit(page, "KG")
         select(page, "tare").fill("0.250")
         select(page, "availableKg").fill("36")
     expect(select(page, "totalKg")).to_have_text("36 KG" if operation == "pack" else "26 KG")
@@ -937,7 +939,7 @@ def verify_production_layout(browser, url, out, line):
                             select(page,"tare").fill("0.250")
                             expect(select(page,"totalKg")).to_have_text("36 KG")
                         else:
-                            expect(select(page,"packAll")).to_be_hidden()
+                            expect(select(page,"packAll")).to_be_visible()
                             expect(select(page,"tare")).to_be_hidden()
                         assert select(page,"guideSummary").evaluate("""el=>{
                           const card = el.closest('details');
@@ -1029,7 +1031,7 @@ def verify_line3_lifecycle(browser,url):
         expect(select(page,"totalKg")).to_have_text("26 KG")
         expect(select(page,"rates")).not_to_contain_text("Chemical")
         expect(select(page,"error")).to_be_hidden()
-        expect(select(page,"bagResults")).to_be_hidden()
+        expect(select(page,"bagResults")).to_be_visible()
         expect(select(page,"extraPanel")).to_be_hidden()
         page.locator('[data-mode="pack"]').click()
         expect(select(page,"tare")).to_have_value("-1")
@@ -1157,10 +1159,11 @@ def verify_line3_lifecycle(browser,url):
         select(page,"homeShortcut").click()
         page.locator('[data-line="4"]').click()
         page.locator('[data-mode="pack"]').click()
-        expect(select(page,"fillBag")).to_be_visible()
+        expect(select(page,"bagResults")).to_be_hidden()
         expect(select(page,"productionDetails")).to_be_visible()
         expect(select(page,"productionReset")).to_be_visible()
         enter_production_order(page,"pack")
+        expect(select(page,"fillBag")).to_be_visible()
         expect(select(page,"bagHeading")).to_have_text("Semilla neta / EA")
         print("PASS Line 3 drafts, historical and legacy rates, isolated settings and layouts, timing, confirmations, offline and note contrast",flush=True)
 
@@ -1212,7 +1215,7 @@ def verify_line4_lifecycle(browser, url):
         expect(get("extra")).to_have_value("1.5")
         get("tare").fill("0.250")
         get("extra").fill("1")
-        get("crop").select_option("beans")
+        choose_production_option(page, "crop", "beans")
         get("productionOverpack").fill("2")
         get("productionDetails").locator("summary").click()
         time_row(page,"run",0,"0600","1000","Pack")
@@ -1288,15 +1291,33 @@ def verify_line4_lifecycle(browser, url):
 
 def enter_leg_order(page, condition="treated"):
     get=lambda name: select(page,name)
-    get("condition").select_option(condition)
+    choose_production_option(page, "condition", condition)
     unit=page.locator('#productionPackUnits [data-unit="KG"]')
     if unit.is_visible():
         unit.click()
     else:
         get("packUnit").select_option("KG")
+    choose_tare_unit(page, "KG")
     for ident,value in {"packSize":"10","ea":"2","tare":"0.250","availableKg":"25.3"}.items():
         get(ident).fill(value)
     expect(get("totalKg")).to_have_text("26 KG")
+
+
+def choose_tare_unit(page, unit):
+    button = page.locator(f'#productionTareUnits [data-tare-unit="{unit}"]')
+    if button.is_visible():
+        button.click()
+    else:
+        select(page, "tareUnit").select_option(unit)
+
+
+def choose_production_option(page, field, value):
+    group = "productionCropChoices" if field == "crop" else "productionConditionChoices"
+    button = page.locator(f'#{group} [data-choice="{value}"]')
+    if button.is_visible():
+        button.click()
+    else:
+        select(page, field).select_option(value)
 
 
 def open_leg(page):
@@ -1326,7 +1347,7 @@ def verify_leg_layout(browser, url, out):
                     expect(get("packAllOutput")).to_contain_text("1 EA")
                     expect(get("packAllOutput")).to_contain_text("10.099 KG")
                     expect(get("availableKg").locator("..")).to_contain_text("tratada" if es else "Treated")
-                    get("condition").select_option("untreated")
+                    choose_production_option(page, "condition", "untreated")
                     expect(get("fillKg")).to_have_text("10.100 KG")
                     expect(get("packAllOutput")).to_contain_text("2 EA")
                     expect(get("packAllOutput")).to_contain_text("0.100 KG")
@@ -1335,7 +1356,7 @@ def verify_leg_layout(browser, url, out):
                         page.set_viewport_size({"width":390,"height":844})
                         page.evaluate("document.activeElement.blur();scrollTo(0,0)")
                         page.screenshot(path=out/"leg-untreated-es-dark-blue.png",full_page=True,animations="disabled")
-                    get("condition").select_option("treated")
+                    choose_production_option(page, "condition", "treated")
                     if out and (language,theme,accent)==("es","dark","blue"):
                         page.evaluate("document.activeElement.blur();scrollTo(0,0)")
                         page.screenshot(path=out/"leg-treated-es-dark-blue.png",full_page=True,animations="disabled")
@@ -1418,7 +1439,7 @@ def verify_leg_lifecycle(browser,url):
         get("save").click()
         expect(rows).to_have_count(1)
 
-        get("condition").select_option("treated")
+        choose_production_option(page, "condition", "treated")
         get("calcId").fill("packing test")
         get("save").click()
         expect(get("qsSavedConfirm")).to_be_visible()
@@ -1428,7 +1449,7 @@ def verify_leg_lifecycle(browser,url):
         get("qsSavedConfirmAccept").click()
         expect(rows).to_have_count(1)
         expect(rows.first).to_contain_text("packing test")
-        get("condition").select_option("untreated")
+        choose_production_option(page, "condition", "untreated")
         get("save").click()
         get("qsSavedConfirmAccept").click()
         expect(rows.first).to_contain_text("Untreated")
@@ -1446,12 +1467,12 @@ def verify_leg_lifecycle(browser,url):
         expect(get("availableKg")).to_have_value("25.3")
         expect(get("prod-run-0-finish")).to_have_value("8:30 AM")
         expect(get("productionNet")).to_have_text("2.00 HR")
-        get("condition").select_option("treated")
+        choose_production_option(page, "condition", "treated")
         expect(get("fillKg")).to_have_text("10.302 KG")
         get("productionOverpack").fill("")
         expect(get("fillKg")).to_have_text("10.201 KG")
         get("productionOverpack").fill("2")
-        get("condition").select_option("untreated")
+        choose_production_option(page, "condition", "untreated")
         get("back").click()
         expect(get("home")).to_be_visible()
         open_leg(page)
@@ -1473,7 +1494,7 @@ def verify_leg_lifecycle(browser,url):
         rows.filter(has_text="Older untreated Leg").locator(".load").click()
         expect(get("prod-run-0-start")).to_have_value("")
         expect(get("fillKg")).to_have_text("10.200 KG")
-        get("condition").select_option("treated")
+        choose_production_option(page, "condition", "treated")
         expect(get("rates")).to_contain_text("Missing saved rates")
         expect(get("fillKg")).to_have_text("10.710 KG")
         existing=rows.filter(has_text="Older untreated Leg")
@@ -1548,12 +1569,26 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 select(page,"save").click()
                 expect(select(page,"savedList")).to_contain_text(f"Build {source_build} Leg")
                 select(page,"homeShortcut").click()
+                quick_name = f"Build {source_build} Quick Seed"
+                if source_build == 65:
+                    select(page,"quickSeedHome").click()
+                    page.locator('[data-qs-unit="KG"]').click()
+                    for ident,value in {"qsSize":"10","qsEa":"2","qsOver":"1","qsChem":"1",
+                                        "qsSamples":"0","qsTare":"0.250","qsAvailable":"30",
+                                        "qsOrderName":quick_name}.items():
+                        select(page,ident).fill(value)
+                    expect(select(page,"qsGrossKg")).to_have_text("10.451 KG")
+                    select(page,"qsSaveOrder").click()
+                    expect(select(page,"qsSavedOrders")).to_contain_text(quick_name)
+                    select(page,"homeShortcut").click()
                 appearance_key = "production-calculator-quick-notes-appearance-v1"
                 appearance = "light" if lang=="en" else "dark"
                 page.evaluate("([key,value])=>localStorage.setItem(key,value)",[appearance_key,appearance])
                 settings_key = "production-calculator-v22-settings"
                 page.evaluate("key=>localStorage.setItem(key,JSON.stringify({'3|spinach|commercial':{over:1.5,chem:0}}))",settings_key)
                 keys = [SAVED,PREF,"production-calculator-line1-draft","production-calculator-quick-notes-v1",appearance_key,settings_key]
+                if source_build == 65:
+                    keys.append("production-calculator-quick-seed-saved-orders-v1")
                 storage = lambda: page.evaluate("keys=>keys.map(key=>localStorage.getItem(key))",keys)
                 keys.append("production-calculator-whats-new-v2.5-test-build-" + str(source_build))
                 previous = storage()
@@ -1561,6 +1596,8 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 draft_keys = ["production-calculator-line3-draft-v1-pack"]
                 if source_build >= 62:
                     draft_keys.extend(("production-calculator-line4-draft-v1-pack", "production-calculator-leg-draft-v1-pack"))
+                if source_build == 65:
+                    draft_keys.append("production-calculator-quick-seed-draft-v1")
                 drafts = lambda: page.evaluate("keys=>keys.map(key=>localStorage.getItem(key))", draft_keys)
                 previous_drafts = drafts()
                 assert all(previous_drafts)
@@ -1569,19 +1606,24 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 with page.expect_navigation(wait_until="load"):
                     select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 65" if lang=="es" else "What's New · TEST Build 65"
+                    "Novedades · TEST Build 66" if lang=="es" else "What's New · TEST Build 66"
                 )
                 expect(select(page,"whatsNewItems")).to_contain_text(
-                    "conversión de muestras adicionales" if lang=="es" else "custom sample conversions"
+                    "Solo tratamiento" if lang=="es" else "Treating Only"
                 )
                 select(page,"whatsNewClose").click()
-                page.wait_for_function("async ([old,key])=>navigator.serviceWorker.controller && (await caches.has(key)) && !(await caches.has(old))",
-                                       arg=[source_cache,BASE])
+                page.wait_for_function("""async ([old,key]) => {
+                    const controller = navigator.serviceWorker.controller;
+                    const registration = await navigator.serviceWorker.getRegistration();
+                    return controller?.state === 'activated' && registration?.active === controller &&
+                        (await caches.has(key)) && !(await caches.has(old));
+                }""", arg=[source_cache,BASE])
                 assert storage()==previous
                 assert drafts()==previous_drafts
                 # Disconnect the origin while keeping the installed worker and
                 # browser profile. The cache must serve the new navigation.
                 state["offline"]=True
+                context.set_offline(True)
                 release_page=page
                 page=context.new_page()
                 page.goto(url,wait_until="domcontentloaded",timeout=20000)
@@ -1624,8 +1666,18 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 expect(select(page,"fillKg")).to_have_text("10.201 KG")
                 expect(select(page,"condition")).to_have_value("treated")
                 expect(select(page,"prod-run-0-start")).to_have_value("")
+                if source_build == 65:
+                    select(page,"homeShortcut").click()
+                    select(page,"quickSeedHome").click()
+                    expect(page.locator('[data-qs-tare-unit="KG"]')).to_have_attribute("aria-pressed","true")
+                    expect(select(page,"qsGrossKg")).to_have_text("10.451 KG")
+                    select(page,"qsSavedOrders").get_by_role("button",name="Abrir" if lang=="es" else "Open").click()
+                    expect(select(page,"qsChem")).to_have_value("1")
+                    expect(select(page,"qsTare")).to_have_value("0.250")
+                    expect(select(page,"qsAvailable")).to_have_value("30")
+                    expect(select(page,"qsGrossKg")).to_have_text("10.451 KG")
                 assert storage()==previous
-                print(f"PASS Build {source_build} to 65 upgrade, storage and offline reopen ({lang})",flush=True)
+                print(f"PASS Build {source_build} to 66 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
             state["offline"] = False
@@ -1683,7 +1735,7 @@ def exercise_calculation_disclosures(page, url, line, operation, steps, notice, 
         else:
             page.locator(f'[data-line="{line}"]').click()
         if line == "leg":
-            select(page, "condition").select_option(operation)
+            choose_production_option(page, "condition", operation)
 
     breakdown = select(page, "breakdown")
     guide = select(page, "guideContent")
@@ -1838,6 +1890,7 @@ def verify_quick_seed_modes(browser, url, screenshots):
                 packing = mode != "treat"
                 if packing:
                     enter("qsChem", "1" if mode == "both" else "0")
+                    root.locator('[data-qs-tare-unit="KG"]').click()
                     enter("qsTare", "0.250" if mode == "both" else "")
                 for ident in ("qsChem", "qsTare"):
                     expect(get(ident)).to_be_visible() if packing else expect(get(ident)).to_be_hidden()

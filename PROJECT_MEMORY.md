@@ -2,7 +2,7 @@
 
 ## Current decision and verification status
 
-**Build 65 is the local TEST candidate.** C01–C06 are approved and closed for the reviewed scope. Deployment approval and native iPhone validation are pending. The published TEST baseline is Build 64 from PR #26. [Build 65 checkpoint](#build-65-test-release-candidate--c01c06-closed)
+**Build 66 is approved for TEST deployment.** C07–C15 are approved, including the Quick Seed follow-up. Build 65 is the deployment baseline. Native iPhone verification is pending. [Build 66 release](#build-66-test-release--c07c15) · [TEST](https://jerrywebtools.github.io/Production-Calculator-Test/)
 
 The following release records are historical.
 
@@ -228,7 +228,41 @@ The user approved all six corrections, including the comparative review of C04 i
 
 The final local integration pass succeeded: six JavaScript syntax checks and release-marker consistency, 282 calculation cases including the 16 corrected results, 12 supplemental Pack All and overpack checks, 34 timing cases, 28 disclosure lifecycle profiles, 20 calculator comparisons, seven Saved Orders profiles, the three production lifecycles, and 10 PO Weight cases. The local Build 64 → 65 upgrade passed in English and Spanish. Chromium verified the bilingual release notes, removal of the Build 64 cache, installation of `production-calculator-v25-test-build-65-corrections-v1`, preserved orders, drafts, preferences, settings and notes, and offline reopening with saved-order retrieval on all four production calculators.
 
-Native iPhone validation is pending, including the previously observed Spanish offline timeout, whose cause remains unconfirmed. TEST continues on Build 64 from `01f8ae96a3af00ed10b5d5e1b642ace669b9d7db`. Build 65 is prepared locally and awaits deployment approval.
+Native iPhone validation is pending, including the previously observed Spanish offline timeout, whose cause remains unconfirmed. The approved candidate was published to TEST only. [Build 65 deployment](#build-65-test-deployment)
+
+### Build 65 TEST deployment
+
+- On 2026-12-25, [PR #27](https://github.com/JerryWebTools/Production-Calculator-Test/pull/27) merged approved release commit `be5edf9343244282e3fa9043ebf715c411daf49a` into TEST main as `67716f36ac932d87485bf6c36c17eeb72c2618ee`. The Git trees are identical. [PR CI](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/51858981773) and [post-merge CI](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/51859301100) passed, including the comparison browser regression.
+- [GitHub Pages](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/51859299240) reported deployment `8851688337` successful at 22:44:53 UTC. The build record and artifact `17876644060` reference the approved merge SHA. The [TEST site](https://jerrywebtools.github.io/Production-Calculator-Test/) is the deployment target.
+- The deployed revision declares `v2.5-test-build-65`, asset marker `90-test-build65`, cache `production-calculator-v25-test-build-65-corrections-v1`, and bilingual Build 65 release notes. The environment proxy refused the public Pages request and artifact download, so direct inspection of the served files remains pending. Native iPhone validation is also pending. The previously approved local validation was not rerun.
+
+### Build 66 TEST release · C07–C15
+
+The user approved C07–C15 for TEST deployment, including C14 and C15 in Quick Seed. The release builds on deployed Build 65 (`67716f36ac932d87485bf6c36c17eeb72c2618ee`).
+
+| Correction | Local implementation |
+| --- | --- |
+| C07 | Line 3 and Line 4 Treating Only use Pack All on untreated inventory. The existing exact calculation reserves samples, floors complete EA using seed plus overpack and compares with the original order quantity. |
+| C08 | Treatment shows net seed and seed with overpack per EA. Packing shows net seed, fill target and gross weight when tare is present. Production lines hide secondary cards until the order has valid results. |
+| C09 | Line 3 Overpack uses the shared dark field treatment and remains read-only. |
+| C10 | Counted groups, samples, seeds and bag differences use singular/plural wording in EN/ES. |
+| C11 | Crop buttons retain each line's existing choices. Leg uses Treated and Untreated buttons. Hidden selects retain the existing input and persistence contracts. |
+| C12 | Packing modes show total fill weight for complete bags, excluding samples and tare. Treat & Pack uses pre-chemical inventory for the count and includes chemical in total fill. Leg counts its selected inventory basis and displays a single fill card when fill and seed used are equal. |
+| C13 | Custom Samples expands immediately below the sample controls. Applicable chemical weight and bag tare share a row. Additional EA follows the primary result on Lines 3 and 4 in Treating & Packing. New orders start at zero extra EA, suggestions are advisory, and saved or draft extra EA values retain their existing behavior. The final sentence of the request ended after “decide how”; the existing operator-entered EA behavior was kept. |
+| C14 | Completed locally. Chemical weight is editable per order in Line 3 and Line 4 Treating & Packing and Leg with treated seed. The field shows the recommended percentage, examples and a notice for custom values. Blank uses the recommendation. Saved orders retain the entered value and historical rate. The field is hidden and ignored where chemical weight does not apply. |
+| C15 | Completed locally. Bag tare uses LB/KG buttons and unit-specific examples in the same packing workflows, including Leg with untreated seed. New orders and Reset default to LB. Unit switching retains the physical weight at `2.2046` LB/KG while rounding only the display. Drafts and saved orders restore the unit and physical weight. Existing orders retain their saved tare. |
+
+Verification passed 203 production calculation cases, 52 Quick Seed cases, the Line 1 calculation and display checks, 20 rendered bilingual comparisons, and Line 3, Line 4 and Leg lifecycle checks. The Build 65 to 66 upgrade passed in English and Spanish on the targeted rerun after the harness waited for the replacement worker to activate and used browser offline mode in addition to disconnecting the origin. The first Spanish offline reopen timed out. Its cause is unconfirmed and native iPhone verification remains pending. No service-worker logic changed beyond the release cache identifiers.
+
+C14/C15 follow-up verification passed six targeted Chromium profiles across Line 3, Line 4 and Leg in Spanish at 390 px (Dark/Blue) and English at desktop size (Light/Yellow), plus all 203 production calculation regressions, including the 16 corrected-result scenarios. Chromium covered operation and seed condition visibility, invalid and zero chemical rates, fill and gross results, tare conversion in both directions, draft and saved-order restoration, older saved orders, and Reset from KG to LB.
+
+Quick Seed follow-up extends C14 and C15 to Treating & Packing and Packing Only. Chemical weight stays manually entered and now shows bilingual recommendations (1% for normal corn or 0% for untreated seed, according to the mode), examples and a custom-rate notice. Both fields stay hidden and are ignored in Treating Only. Tare defaults to LB on new orders and Reset. The LB/KG buttons show unit-specific examples and preserve the original entered weight at `2.2046` LB/KG. Drafts and saved orders restore the selected unit and the calculation weight. Historical records without a tare unit keep their original KG meaning. Other calculators retain their prior controls and defaults.
+
+Quick Seed verification passed all 52 calculation regressions and three targeted Chromium profiles (Spanish Dark/Blue at 320 and 390 px, English Light/Yellow at 1280 px). The browser checks covered all three operation modes, invalid chemical and tare handling, exact gross weight after conversion, draft and saved-order reopening, legacy KG orders and Reset to LB. Native iPhone verification remains pending.
+
+The release uses `v2.5-test-build-66`, asset marker `92-test-build66`, cache `production-calculator-v25-test-build-66-operator-review-v2` and bilingual What's New. Native iPhone verification remains pending, including updating the installed TEST app and reopening it offline in Spanish.
+
+The final Build 65 → 66 release smoke passed in English and Spanish with cache replacement, localized What's New, and offline reopening. Saved orders and drafts were retained, including pre-C15 Quick Seed records entered in KG. All six application syntax checks and the release identifier and precache consistency checks passed.
 
 ### Pending verification
 
