@@ -1,4 +1,5 @@
 from pathlib import Path
+from os import environ
 from runpy import run_path
 from http.server import ThreadingHTTPServer
 from tempfile import TemporaryDirectory, gettempdir
@@ -9,7 +10,7 @@ from shutil import which
 from playwright.sync_api import sync_playwright, expect
 suite=run_path(str(Path(__file__).with_name('production-details-browser.py')))
 root=Path(__file__).resolve().parents[1]
-out=Path('/workspace/attachments/quick-notes-refinements')
+out=Path(environ.get('QUICK_NOTES_SCREENSHOT_DIR',Path(gettempdir())/'quick-notes-refinements')).expanduser()
 out.mkdir(parents=True,exist_ok=True)
 key='production-calculator-quick-notes-v1'
 with TemporaryDirectory() as tmp,ThreadingHTTPServer(('127.0.0.1',0),suite['Quiet']) as server:
