@@ -2,6 +2,11 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## v2.5 TEST Build 72 — Quick Notes refinements
+
+- Added a folder browser and folder creation in the editor, expanded accessible color palettes and improved note menu, tag and mobile keyboard handling.
+- Approved for release preparation. Bilingual Build 71 upgrade and offline checks passed; native iPhone verification is pending.
+
 ## v2.5 TEST Build 71 — Quick Notes
 
 - Added a separate notes list and editor, local autosave, tags, folders, colors and compact formatting tools.

@@ -1701,3 +1701,65 @@ html.keyboard-open #globalNav{visibility:hidden;pointer-events:none}
 .notesListControls > button,.notesListControls > .notesFilters{min-height:48px;height:48px}
 .notesListControls > .notesFilters summary{height:46px;display:flex;align-items:center}
 .notesListControls > .notesFilters[open]{height:auto}
+
+#quickNotes [hidden]{display:none!important}
+#quickNotes .notesMenu[open]{position:fixed;top:12px;right:12px;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;z-index:12}
+#quickNotes .notesTagAdd input{flex:1;min-width:0;width:0}
+#quickNotes .notesTagAdd button{width:44px;min-width:44px;text-align:center}
+#quickNotes #notesNew{white-space:nowrap;font-size:12px;padding-inline:6px}
+#quickNotes .folderOptions summary,#quickNotes .notesMenu summary{list-style:none}
+#quickNotes .folderOptions summary::-webkit-details-marker,#quickNotes .notesMenu summary::-webkit-details-marker{display:none}
+#quickNotes .folderOpen{display:flex;align-items:center;gap:8px;flex:1;text-align:left}
+#quickNotes .folderOpen span{flex:1}
+#quickNotes .folderOptions{position:relative}
+#quickNotes .folderOptions summary{cursor:pointer;padding:10px}
+#quickNotes .folderOptions[open]{z-index:2;background:var(--panel)}
+#quickNotes .folderOptions button{display:block;white-space:nowrap}
+#quickNotes #editorFolderSave{width:44px;text-align:center}
+
+#notesPaper[data-note-color="gray"],#quickNotes .quickNotesList article[data-note-color="gray"]{background:#e5e7eb;color:#17212e}
+#quickNotes .notesPalette [data-color="gray"]{background:#e5e7eb}
+#notesPaper[data-note-color="cream"],#quickNotes .quickNotesList article[data-note-color="cream"]{background:#fff4dc;color:#17212e}
+#quickNotes .notesPalette [data-color="cream"]{background:#fff4dc}
+#notesPaper[data-note-color="lavender"],#quickNotes .quickNotesList article[data-note-color="lavender"]{background:#eee9fc;color:#17212e}
+#quickNotes .notesPalette [data-color="lavender"]{background:#eee9fc}
+#notesPaper[data-note-color="mint"],#quickNotes .quickNotesList article[data-note-color="mint"]{background:#d9f4ea;color:#17212e}
+#quickNotes .notesPalette [data-color="mint"]{background:#d9f4ea}
+#notesPaper[data-note-color="peach"],#quickNotes .quickNotesList article[data-note-color="peach"]{background:#ffeadc;color:#17212e}
+#quickNotes .notesPalette [data-color="peach"]{background:#ffeadc}
+#quickNotes [data-note-text-color="navy"]{color:#193b70}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="navy"]{color:#b5d3ff}
+#quickNotes #notesTextPalette [data-color="navy"]{background:#193b70}
+#quickNotes [data-note-text-color="teal"]{color:#126057}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="teal"]{color:#8de1d4}
+#quickNotes #notesTextPalette [data-color="teal"]{background:#126057}
+#quickNotes [data-note-text-color="brown"]{color:#70421c}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="brown"]{color:#f7c99c}
+#quickNotes #notesTextPalette [data-color="brown"]{background:#70421c}
+#quickNotes [data-note-text-color="rose"]{color:#8a264e}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="rose"]{color:#ffb5d0}
+#quickNotes #notesTextPalette [data-color="rose"]{background:#8a264e}
+#quickNotes [data-note-text-color="indigo"]{color:#423b8b}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="indigo"]{color:#c9c1ff}
+#quickNotes #notesTextPalette [data-color="indigo"]{background:#423b8b}
+#quickNotes [data-note-text-color="olive"]{color:#526014}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="olive"]{color:#d9e889}
+#quickNotes #notesTextPalette [data-color="olive"]{background:#526014}
+#quickNotes [data-note-text-color="slate"]{color:#475569}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="slate"]{color:#cbd5e1}
+#quickNotes #notesTextPalette [data-color="slate"]{background:#475569}
+#quickNotes [data-note-text-color="black"]{color:#161616}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="black"]{color:#f5f5f5}
+#quickNotes #notesTextPalette [data-color="black"]{background:#161616}
+#quickNotes [data-note-text-color="blue"]{color:#1557a0}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="blue"]{color:#93c5fd}
+#quickNotes #notesTextPalette [data-color="blue"]{background:#1557a0}
+#quickNotes [data-note-text-color="green"]{color:#176c39}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="green"]{color:#86efac}
+#quickNotes #notesTextPalette [data-color="green"]{background:#176c39}
+#quickNotes [data-note-text-color="red"]{color:#b3261e}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="red"]{color:#fca5a5}
+#quickNotes #notesTextPalette [data-color="red"]{background:#b3261e}
+#quickNotes [data-note-text-color="purple"]{color:#713ca1}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="purple"]{color:#d8b4fe}
+#quickNotes #notesTextPalette [data-color="purple"]{background:#713ca1}
