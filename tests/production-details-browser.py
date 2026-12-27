@@ -18,8 +18,9 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-71-bulk-v1"
+BASE = "production-calculator-v25-test-build-72-bulk-v1"
 UPGRADE_BASELINES = (
+    (71, "77af9912cd558477b0e692a3705bc6a6e4086e86", "production-calculator-v25-test-build-71-bulk-v1"),
     (70, "f4e5ace38d333d85129e2e2b2916d415de259330", "production-calculator-v25-test-build-70-bulk-v1"),
     (69, "a88fbdf026062b43d6926d1c594cccab524abdee", "production-calculator-v25-test-build-69-bulk-v1"),
     (68, "470a487208d4e0b6111915fa3ffa9d9164869257", "production-calculator-v25-test-build-68-standalone-v1"),
@@ -63,7 +64,7 @@ def select(page, ident):
     return page.locator("#" + ident)
 
 
-def start(page, url, expected_build=71):
+def start(page, url, expected_build=72):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
@@ -1553,6 +1554,17 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 select(page,"save").click()
                 expect(page.locator("#savedList strong")).to_have_text(f"Build {source_build} order")
                 select(page,"quickNotesLaunch").click()
+                if source_build >= 71:
+                    select(page,"notesFolders").click()
+                    select(page,"folderName").fill("Upgrade folder")
+                    select(page,"folderCreate").click()
+                    select(page,"notesFolders").click()
+                    select(page,"notesNew").click()
+                    select(page,"notesMenuLabel").click()
+                    select(page,"notesFolder").select_option(label="Upgrade folder")
+                    select(page,"notesTagEntry").fill("upgrade-tag")
+                    select(page,"notesTagAdd").click()
+                    select(page,"notesMenuLabel").click()
                 select(page,"quickNoteEditor").fill(f"Build {source_build} checklist")
                 select_editor_text(page,f"Build {source_build} checklist")
                 page.locator('[data-format="checklist"]').click()
@@ -1622,6 +1634,8 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 keys = [SAVED,PREF,"production-calculator-line1-draft","production-calculator-quick-notes-v1",appearance_key,settings_key]
                 if source_build >= 65:
                     keys.append("production-calculator-quick-seed-saved-orders-v1")
+                if source_build >= 71:
+                    keys.append("production-calculator-quick-notes-folders-v1")
                 storage = lambda: page.evaluate("keys=>keys.map(key=>localStorage.getItem(key))",keys)
                 keys.append("production-calculator-whats-new-v2.5-test-build-" + str(source_build))
                 previous = storage()
@@ -1651,7 +1665,7 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 with page.expect_navigation(wait_until="load"):
                     select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 71" if lang=="es" else "What's New · TEST Build 71"
+                    "Novedades · TEST Build 72" if lang=="es" else "What's New · TEST Build 72"
                 )
                 expect(select(page,"whatsNewItems")).to_contain_text(
                     "Notas rápidas" if lang=="es" else "Quick Notes"
@@ -1691,6 +1705,11 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 expect(note).to_contain_text(f"Build {source_build} checklist")
                 note.locator('[data-action="edit"]').click()
                 expect(select(page,"quickNoteEditor").get_by_role("checkbox")).to_have_attribute("aria-checked","true")
+                if source_build >= 71:
+                    select(page,"notesMenuLabel").click()
+                    expect(select(page,"notesFolder")).to_have_value(page.locator('#notesFolder option').filter(has_text='Upgrade folder').get_attribute('value'))
+                    expect(select(page,"notesTagsList").locator('input')).to_have_value('upgrade-tag')
+                    select(page,"notesMenuLabel").click()
                 expect(select(page,"quickNotes")).to_have_attribute("data-appearance",appearance)
                 assert storage()==previous
                 select(page,"quickNotesClose").click()
@@ -1760,7 +1779,7 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                         if key in {f"production-calculator-line{line}-draft-v1-{mode}"
                                    for line in ("3","4") for mode in ("treat","pack")}:
                             assert before == after, key
-                print(f"PASS Build {source_build} to 71 upgrade, storage and offline reopen ({lang})",flush=True)
+                print(f"PASS Build {source_build} to 72 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
             state["offline"] = False

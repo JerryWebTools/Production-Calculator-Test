@@ -2,6 +2,11 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## v2.5 TEST Build 72 — Quick Notes refinements
+
+- Added a folder browser and folder creation in the editor, expanded accessible color palettes and improved note menu, tag and mobile keyboard handling.
+- Approved for release preparation. Bilingual Build 71 upgrade and offline checks passed; native iPhone verification is pending.
+
 ## v2.5 TEST Build 71 — Quick Notes
 
 - Added a separate notes list and editor, local autosave, tags, folders, colors and compact formatting tools.
@@ -370,3 +375,7 @@ Compact Line 1 controls, bilingual formula, editable defaults and sample validat
 - Prepared Line 1 Corrections 01–06 and 08–14 in the local working tree. The user accepted Corrections 11–14 into this candidate pending physical iPhone verification. Retained Formula Settings Overpack for legacy Line 1 Auto drafts and deferred a Line 1-only removal. [Release readiness](LINE_1_AUDIT.md#build-54-release-readiness)
 - Synchronized the app and HTML build labels, English and Spanish release notes, version manifest, asset revision, and service worker cache. Local HTTPS Chromium passed the Build 53-to-54 update and offline Line 1 check in both languages, including cache replacement and storage preservation.
 - All 278 existing regression scenarios, two Pack All display checks, ten Overpack checks, eight syntax checks, and the Saved Orders browser suite passed. The user authorized committing and deploying the candidate to TEST through the release pull request. Hosted and physical iPhone verification remain pending.
+# Build 72 PR #34 CI correction
+
+- Replaced the hardcoded Quick Notes screenshot path with the `QUICK_NOTES_SCREENSHOT_DIR` environment setting and a system temporary-directory default. This supports local review screenshots and GitHub Actions without changing application behavior or test assertions.
+- Ran `tests/phase2-browser.py` locally with `/workspace/attachments/quick-notes-refinements` explicitly selected: all 12 English/Spanish, light/dark, mobile/desktop profiles passed. PR #34 hosted CI run 52158708569 passed, including the rendered Quick Notes check and cross-calculator comparison.
