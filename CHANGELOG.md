@@ -5,7 +5,7 @@ For the active candidate and open verification, see [Project Memory](PROJECT_MEM
 ## v2.5 TEST Build 71 — Quick Notes
 
 - Added a separate notes list and editor, local autosave, tags, folders, colors and compact formatting tools.
-- Final visual refinements render accessible color swatches, use a paint-bucket background icon and align the three notes-list toolbar controls to equal heights.
+- Final visual refinements render accessible color swatches, use a paint-bucket background icon and align the three notes-list toolbar controls to equal heights. Both palettes toggle closed, close after a selection or outside tap, and remain usable at mobile widths.
 - Preserved historical notes and checklist states. Native iPhone verification is pending.
 
 ## v2.5 TEST Build 70 — Master plan Phase 1 (F01–F08)

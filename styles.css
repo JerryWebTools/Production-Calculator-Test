@@ -1615,7 +1615,7 @@ html.keyboard-open #globalNav{visibility:hidden;pointer-events:none}
 .quickNotesList{max-height:none;overflow:visible}
 #quickNotes .notesItem{display:grid;text-align:left;gap:6px;width:100%;background:transparent;border:0;padding:4px;color:var(--fg)}
 .notesItem span,.notesItem small{color:var(--muted);overflow-wrap:anywhere}
-.notesEditorHeader{display:flex;align-items:center;gap:8px}
+.notesEditorHeader{display:flex;align-items:center;gap:8px;position:relative}
 .notesEditorHeader input{margin:0;min-width:0}
 .notesMenu{position:relative;flex:none;padding:0;border:0}
 .notesMenu summary{padding:10px;cursor:pointer}
@@ -1683,7 +1683,7 @@ html.keyboard-open #globalNav{visibility:hidden;pointer-events:none}
 #quickNotes .notesPalette{display:flex;gap:5px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px}
 #quickNotes .notesPalette[hidden]{display:none}
 #quickNotes .notesPalette button{min-width:44px;min-height:44px;padding:5px}
-#notesBackgroundPalette{position:absolute;right:10px;top:105px;z-index:4;max-width:300px}
+#notesBackgroundPalette{position:absolute;right:0;top:calc(100% + 6px);z-index:4;width:max-content;max-width:min(300px,calc(100vw - 48px))}
 #quickNotes .notesMenu #notesTagsList input{margin:0}
 #quickNotes .notesMenu #notesTagEntry{width:100%;min-width:0}
 #notesTextColorButton{font-weight:bold;text-decoration:underline}

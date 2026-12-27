@@ -420,8 +420,16 @@
   }
   for(const [button,palette] of [['notesBackgroundButton','notesBackgroundPalette'],['notesTextColorButton','notesTextPalette']]){
     dialog.querySelector('#'+button).addEventListener('pointerdown',event=>event.preventDefault());
-    dialog.querySelector('#'+button).addEventListener('click',()=>{const item=dialog.querySelector('#'+palette);item.hidden=!item.hidden;});
+    dialog.querySelector('#'+button).addEventListener('click',()=>{
+      const item=dialog.querySelector('#'+palette),wasOpen=!item.hidden;
+      dialog.querySelectorAll('.notesPalette').forEach(other=>other.hidden=true);
+      item.hidden=wasOpen;
+    });
   }
+  document.addEventListener('pointerdown',event=>{
+    if (!(event.target instanceof Element) || !event.target.closest('.notesPalette,#notesBackgroundButton,#notesTextColorButton'))
+      dialog.querySelectorAll('.notesPalette').forEach(palette=>palette.hidden=true);
+  });
   dialog.querySelector('#notesTagAdd').addEventListener('click',()=>{
     const entry=dialog.querySelector('#notesTagEntry'),tag=entry.value.trim();if(!tag)return;
     tagsInput.value=[...new Set([...tagsInput.value.split(',').map(x=>x.trim()).filter(Boolean),tag])].join(', ');

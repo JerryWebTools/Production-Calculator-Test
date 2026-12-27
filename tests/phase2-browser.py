@@ -19,7 +19,7 @@ with TemporaryDirectory() as tmp,ThreadingHTTPServer(('127.0.0.1',0),suite['Quie
  tls=SSLContext(PROTOCOL_TLS_SERVER);tls.load_cert_chain(cert,keyfile);server.socket=tls.wrap_socket(server.socket,server_side=True)
  Thread(target=server.serve_forever,daemon=True).start()
  with sync_playwright() as pw,pw.chromium.launch(executable_path=which('chromium'),args=['--ignore-certificate-errors']) as browser:
-  for lang,width in [('es',390),('en',1280)]:
+  for lang,width in [('es',320),('es',390),('en',320),('en',390),('en',1280)]:
    with browser.new_context(viewport={'width':width,'height':844},ignore_https_errors=True) as ctx:
     suite['seed_preferences'](ctx,lang,'dark' if lang=='es' else 'light','blue')
     page=ctx.new_page()
@@ -83,6 +83,11 @@ with TemporaryDirectory() as tmp,ThreadingHTTPServer(('127.0.0.1',0),suite['Quie
      assert swatch.get_attribute('aria-label')
      assert swatch.evaluate("el=>getComputedStyle(el).backgroundColor")!='rgba(0, 0, 0, 0)'
     page.locator('#notesBackgroundButton').click()
+    expect(page.locator('#notesBackgroundPalette')).to_be_hidden()
+    page.locator('#notesBackgroundButton').click()
+    page.locator('#notesMenuLabel').click()
+    expect(page.locator('#notesBackgroundPalette')).to_be_hidden()
+    page.locator('#notesMenuLabel').click()
     page.locator('#notesTextColorButton').click()
     text_swatches=page.locator('#notesTextPalette .notesSwatch')
     expect(text_swatches).to_have_count(5)
@@ -90,6 +95,11 @@ with TemporaryDirectory() as tmp,ThreadingHTTPServer(('127.0.0.1',0),suite['Quie
      assert swatch.get_attribute('aria-label')
      assert swatch.evaluate("el=>getComputedStyle(el).backgroundColor")!='rgba(0, 0, 0, 0)'
     page.locator('#notesTextColorButton').click()
+    expect(page.locator('#notesTextPalette')).to_be_hidden()
+    page.locator('#notesTextColorButton').click()
+    page.locator('#notesMenuLabel').click()
+    expect(page.locator('#notesTextPalette')).to_be_hidden()
+    page.locator('#notesMenuLabel').click()
     page.locator('#quickNoteEditor').press('End')
     page.keyboard.type(' checked')
     page.wait_for_timeout(500)
