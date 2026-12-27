@@ -113,7 +113,11 @@ const operationDraftKey=()=>sharedOrderLine()?sharedOrderKey():`production-calcu
 function activeOrderMode(){
  const active=read(sharedOrderKey(),null);
  if(active)return active.mode==='pack'?'pack':'treat';
- return !read(legacyOperationKey('treat'),null)&&read(legacyOperationKey('pack'),null)?'pack':'treat';
+ const treat=read(legacyOperationKey('treat'),null),pack=read(legacyOperationKey('pack'),null);
+ const populated=draft=>Boolean(draft&&(['packSize','pc','ea','availableKg','calcId'].some(key=>String(draft.fields?.[key]??'').trim()!=='')||(draft.samples||[]).some(sample=>String(sample.weight??'').trim()!=='')));
+ if(populated(pack)&&!populated(treat))return 'pack';
+ if(populated(treat))return 'treat';
+ return !treat&&pack?'pack':'treat';
 }
 const operationDraftIds=['crop','seedType','condition','packSize','packUnit','pc','ea','extra','regular','tare','tareUnit','availableKg','calcId'];
 // Keep the existing regular-sample storage key and its legacy auto/none values.
@@ -1324,7 +1328,7 @@ Object.assign(translations,{
 Object.assign(translations,{'Home':'Inicio','Reset':'Restablecer','Line 1 · Treat Only':'Línea 1 · Solo tratamiento','Saved on this browser/device. Not synchronized between devices.':'Guardado únicamente en este dispositivo.'});
 function translateReleaseShortcuts(spanish){
  for(const id of ['whatsNewPrefs','whatsNewOpen']){
-  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 69':" What's New · v2.5 TEST · Build 69";
+  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 70':" What's New · v2.5 TEST · Build 70";
  }
 }
 function translateLine1Inputs(spanish){
@@ -2795,15 +2799,15 @@ $('addSample').onclick=()=>line==='1'?addSample({qty:'1',weight:'',unit:'KG'}):a
 ['crop','seedType','condition','packSize','packUnit','pc','regular','productionOverpack'].forEach(id=>$(id).addEventListener('input',calculate));$('ea').addEventListener('input',()=>{extraManual=false;calculate();});$('tare').addEventListener('input',()=>{tareConversion=null;calculate();});$('tareUnit').addEventListener('change',changeTareUnit);$('tareUnit').dataset.previous='KG';home();
 // TEST release notes: each TEST build has its own seen key.
 // Increment the build and update the notes with every future TEST release.
-const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-69';
+const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-70';
 const releaseNotes={
- en:{title:"What's New · TEST Build 69",items:[
-  "Bulk Line uses the shared order, sample, production time and saved-order panels.",
-  "Bulk supports total PO weight, specific tote quantities, and equal-weight corn plans. TL represents 1,000 LB."
+ en:{title:"What's New · TEST Build 70",items:[
+  "Compact navigation and shared order switching keep your active inputs available.",
+  "Bulk Line improves tote weight precision, Pack All and equal-weight options."
  ],note:"TEST VERSION — NOT FOR PRODUCTION. Verify calculations before use.",close:"Continue"},
- es:{title:"Novedades · TEST Build 69",items:[
-  "Bulk Line usa los paneles compartidos de orden, muestras, tiempo de producción y órdenes guardadas.",
-  "Bulk Line admite peso total del PO, cantidades específicas de contenedores y planes de igual peso para maíz. Un TL equivale a 1,000 LB."
+ es:{title:"Novedades · TEST Build 70",items:[
+  "La navegación compacta y el cambio de operación conservan los datos activos de la orden.",
+  "Bulk Line mejora la precisión del peso, Empacar todo y las opciones de distribución uniforme."
  ],note:"VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN. Verifica los cálculos antes de usar.",close:"Continuar"}
 };
 let whatsNewPreviouslyFocused=null;
@@ -2876,7 +2880,7 @@ try{if(localStorage.getItem(RELEASE_KEY)!=='seen')showWhatsNew()}catch{showWhats
 
 // TEST build update discovery: version.json is fetched from the network, not local storage.
 // A build is advertised only after the hosting server returns a different build id.
-const LOCAL_TEST_BUILD='v2.5-test-build-69';
+const LOCAL_TEST_BUILD='v2.5-test-build-70';
 const updateCopy={
  en:{title:'Update Available',description:'A newer TEST build is available.',button:'Update Now',working:'Installing update…',retry:'Could not finish updating. Check your connection and try again.'},
  es:{title:'Actualización disponible',description:'Hay una versión más reciente de TEST.',button:'Actualizar ahora',working:'Instalando actualización…',retry:'No se pudo completar la actualización. Revisa tu conexión e inténtalo de nuevo.'}

@@ -1,4 +1,4 @@
-"""Exercise Build 69 on loopback with Playwright and Chromium."""
+"""Exercise Build 70 on loopback with Playwright and Chromium."""
 import argparse
 import json
 import io
@@ -18,8 +18,9 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-69-bulk-v1"
+BASE = "production-calculator-v25-test-build-70-bulk-v1"
 UPGRADE_BASELINES = (
+    (69, "a88fbdf026062b43d6926d1c594cccab524abdee", "production-calculator-v25-test-build-69-bulk-v1"),
     (68, "470a487208d4e0b6111915fa3ffa9d9164869257", "production-calculator-v25-test-build-68-standalone-v1"),
     (67, "9ad4b2f03ec8c7afdb7a4b88abf26feaeecdcf38", "production-calculator-v25-test-build-67-samples-v1"),
     (66, "d4536af5a5e72094be9b37305619fb1567fa087a", "production-calculator-v25-test-build-66-operator-review-v2"),
@@ -61,11 +62,11 @@ def select(page, ident):
     return page.locator("#" + ident)
 
 
-def start(page, url):
+def start(page, url, expected_build=70):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
-        expect(select(page, "whatsNewTitle")).to_contain_text("Build 69")
+        expect(select(page, "whatsNewTitle")).to_contain_text(f"Build {expected_build}")
         release.click()
 
 
@@ -1629,18 +1630,30 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                     draft_keys.extend(("production-calculator-line4-draft-v1-pack", "production-calculator-leg-draft-v1-pack"))
                 if source_build >= 65:
                     draft_keys.append("production-calculator-quick-seed-draft-v1")
+                if source_build == 69:
+                    draft_keys.extend(f"production-calculator-line{line}-draft-v1-treat" for line in ("3","4"))
                 drafts = lambda: page.evaluate("keys=>keys.map(key=>localStorage.getItem(key))", draft_keys)
                 previous_drafts = drafts()
                 assert all(previous_drafts)
+                if source_build == 69:
+                    legacy = dict(zip(draft_keys, map(json.loads, previous_drafts)))
+                    records = json.loads(previous[0])
+                    for line,label in (("3","Line 3"),("4","USC")):
+                        prefix = f"production-calculator-line{line}"
+                        assert legacy[f"{prefix}-draft-v1-pack"]["fields"]["packSize"] == "10"
+                        assert legacy[f"{prefix}-draft-v1-treat"]["fields"]["packSize"] == ""
+                        order = next(record for record in records if record["label"] == f"Build 69 {label}")
+                        assert order["mode"] == "pack" and order["packSize"] == 10
+                        assert page.evaluate("key=>localStorage.getItem(key)", f"{prefix}-active-order-v2") is None
                 state["root"] = ROOT
                 page.evaluate("window.dispatchEvent(new Event('online'))")
                 with page.expect_navigation(wait_until="load"):
                     select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 69" if lang=="es" else "What's New · TEST Build 69"
+                    "Novedades · TEST Build 70" if lang=="es" else "What's New · TEST Build 70"
                 )
                 expect(select(page,"whatsNewItems")).to_contain_text(
-                    "Línea a granel" if lang=="es" else "Bulk Line"
+                    "Bulk Line"
                 )
                 select(page,"whatsNewClose").click()
                 page.wait_for_function("""async ([old,key]) => {
@@ -1681,13 +1694,21 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 select(page,"quickNotesClose").click()
                 select(page,"homeShortcut").click()
                 assert drafts()==previous_drafts
-                open_production_operation(page,"pack")
+                if source_build == 69:
+                    # The populated packing draft takes priority over the blank treating draft.
+                    page.locator('[data-line="3"]').click()
+                    expect(select(page,"packSize")).to_have_value("10")
+                    page.locator("#savedList article").filter(has_text="Build 69 Line 3").locator(".load").click()
+                    expect(page.locator('#calc [data-mode="pack"]')).to_have_attribute("aria-pressed","true")
+                else:
+                    open_production_operation(page,"pack")
                 expect(select(page,"packSize")).to_have_value("10")
                 expect(select(page,"availableKg")).to_have_value("36")
                 if source_build >= 66:
                     expect(select(page,"productionRegular")).to_have_value("5.5")
                     expect(select(page,"samplesToggle")).to_have_text("Editar muestras" if lang=="es" else "Edit samples")
-                page.locator("#savedList .load").click()
+                if source_build != 69:
+                    page.locator("#savedList .load").click()
                 expect(select(page,"totalKg")).to_have_text("36 KG")
                 expect(select(page,"fillKg")).to_have_text("10.201 KG")
                 expect(select(page,"availableKg")).to_have_value("36")
@@ -1730,7 +1751,14 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                     expect(select(page,"availableKg")).to_have_value("36")
                     expect(page.locator("#packAll .qsPackAllEa")).to_have_text("3 EA")
                 assert storage()==previous
-                print(f"PASS Build {source_build} to 69 upgrade, storage and offline reopen ({lang})",flush=True)
+                if source_build == 69:
+                    # Active Leg and Quick Seed drafts may be rewritten on open.
+                    # The original Line 3/4 per-operation records stay intact.
+                    for key,before,after in zip(draft_keys,previous_drafts,drafts()):
+                        if key in {f"production-calculator-line{line}-draft-v1-{mode}"
+                                   for line in ("3","4") for mode in ("treat","pack")}:
+                            assert before == after, key
+                print(f"PASS Build {source_build} to 70 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
             state["offline"] = False

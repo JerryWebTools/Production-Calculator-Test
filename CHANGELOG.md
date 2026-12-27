@@ -2,7 +2,7 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
-## Unreleased — Master plan Phase 1 (F01–F08)
+## v2.5 TEST Build 70 — Master plan Phase 1 (F01–F08)
 
 - Standardized line names and added the compact Back, Home, Notes and Settings bar.
 - Preserve one active order when switching operations on Lines 3 and 4. Retain historical saved orders and previous draft records.
