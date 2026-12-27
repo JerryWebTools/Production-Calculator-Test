@@ -15,6 +15,24 @@
   const form = dialog.querySelector('form');
   const language = {
     title:['Quick Notes','Notas rápidas'],
+    folders:['Folders','Carpetas'], allFolders:['All folders','Todas las carpetas'], unfiled:['Unfiled','Sin carpeta'],
+    folder:['Folder','Carpeta'], folderName:['Folder name','Nombre de carpeta'], createFolder:['Create','Crear'],
+    renameFolder:['Rename','Renombrar'], deleteFolder:['Delete folder','Eliminar carpeta'], deleteFolderConfirm:['Delete this folder? Its notes will remain.','¿Eliminar esta carpeta? Sus notas se conservarán.'],
+    renamePrompt:['New folder name','Nuevo nombre de carpeta'], filterSort:['Filter and sort','Filtrar y ordenar'],
+    addTag:['Add tag','Agregar etiqueta'], removeTag:['Remove tag','Eliminar etiqueta'],
+    textPalette:['Text color','Color del texto'], backgroundPalette:['Note color','Color de nota'],
+    defaultColor:['Default','Predeterminado'], blueColor:['Blue','Azul'], greenColor:['Green','Verde'], yellowColor:['Yellow','Amarillo'], pinkColor:['Pink','Rosa'],
+    allColors:['All colors','Todos los colores'], color:['Note color','Color de nota'], textColor:['Text color','Color del texto'],
+    sortCreated:['Newest created','Creación reciente'], sortEdited:['Recently edited','Edición reciente'],
+    duplicate:['Duplicate','Duplicar'], saving:['Saving…','Guardando…'], autosaved:['Saved on this device','Guardada en este dispositivo'],
+    unedited:['Not edited yet','Sin editar'], untitled:['Untitled note','Nota sin título'],
+    newNote:['New note','Nueva nota'], back:['Notes','Notas'], noteTitle:['Title (optional)','Título (opcional)'],
+    tags:['Tags, separated by commas','Etiquetas separadas por comas'], search:['Search notes','Buscar notas'],
+    allTags:['All tags','Todas las etiquetas'], archived:['Archived','Archivadas'], more:['More tools','Más herramientas'],
+    date:['Insert date and time','Insertar fecha y hora'], pin:['Pin','Fijar'], unpin:['Unpin','Desfijar'], pinned:['Pinned','Fijada'],
+    archive:['Archive','Archivar'], unarchive:['Unarchive','Desarchivar'], copy:['Copy','Copiar'], share:['Share','Compartir'],
+    actions:['Actions','Acciones'], created:['Created','Creada'], modified:['Edited','Editada'],
+    strike:['Strikethrough','Tachado'], clearFormat:['Clear formatting','Quitar formato'],
     privacy:['Keep confidential information out of your notes. Notes stay on this device.','No incluyas información confidencial. Las notas se quedan en este dispositivo.'],
     note:['Write a note','Escribe una nota'], save:['Save Note','Guardar nota'], cancel:['Cancel','Cancelar'],
     edit:['Edit','Editar'], delete:['Delete','Eliminar'], close:['Close','Cerrar'],
@@ -40,14 +58,64 @@
   let lang = 'en', context = {}, creation = {}, editing = null, deleting = null;
   let history = [], cursor = 0, selection = null, scroll = 0, opener = button;
   let pendingEdit = null, formatting = false;
+  const listView = dialog.querySelector('#notesListView'), editorView = dialog.querySelector('#notesEditorView');
+  const titleInput = dialog.querySelector('#notesTitle'), tagsInput = dialog.querySelector('#notesTags');
+  const search = dialog.querySelector('#notesSearch'), filter = dialog.querySelector('#notesFilter');
+  let saveTimer = null;
+  const colorNames=['default','blue','green','yellow','pink'];
+  const textColors={default:'',blue:'#1557a0',green:'#176c39',red:'#b3261e',purple:'#713ca1'};
+  const colorFilter=dialog.querySelector('#notesColorFilter');
+  const sort=dialog.querySelector('#notesSort');
+  const folderFilter=dialog.querySelector('#notesFolderFilter'),folderSelect=dialog.querySelector('#notesFolder');
+  const folderKey='production-calculator-quick-notes-folders-v1';
+  let selectedFolder='';
+  function readFolders() {try {const data=JSON.parse(localStorage.getItem(folderKey)||'[]');return Array.isArray(data)?data:[];}catch{return [];}}
+  function writeFolders(items) {try {localStorage.setItem(folderKey,JSON.stringify(items));return true;}catch{status.textContent=t('failed');return false;}}
+  function refreshFolders() {
+    const folders=readFolders(),old=folderFilter.value;
+    folderFilter.replaceChildren(new Option(t('allFolders'),''),new Option(t('unfiled'),'__unfiled__'),...folders.map(f=>new Option(f.name,f.id)));
+    if ([...folderFilter.options].some(o=>o.value===old)) folderFilter.value=old;
+    folderSelect.replaceChildren(new Option(t('unfiled'),''),...folders.map(f=>new Option(f.name,f.id)));
+    folderSelect.value=folders.some(f=>f.id===selectedFolder)?selectedFolder:'';
+    const host=dialog.querySelector('#folderList');host.replaceChildren();
+    for(const folder of folders) {
+      const row=document.createElement('div');row.className='folderRow';
+      const name=document.createElement('strong');name.textContent=folder.name;row.append(name);
+      for(const action of ['rename','delete']) {
+        const button=document.createElement('button');button.type='button';button.dataset.folderAction=action;button.dataset.id=folder.id;
+        button.textContent=t(action==='rename'?'renameFolder':'deleteFolder');row.append(button);
+      }
+      host.append(row);
+    }
+  }
+  function renderTags() {
+    const host=dialog.querySelector('#notesTagsList');host.replaceChildren();
+    for(const tag of tagsInput.value.split(',').map(x=>x.trim()).filter(Boolean)) {
+      const row=document.createElement('div');row.className='notesTagRow';
+      const input=document.createElement('input');input.value=tag;input.setAttribute('aria-label',t('tags'));
+      const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',t('removeTag'));
+      input.addEventListener('change',()=>{const values=[...host.querySelectorAll('input')].map(el=>el.value.trim()).filter(Boolean);tagsInput.value=values.join(', ');scheduleSave();renderTags();});
+      remove.addEventListener('click',()=>{row.remove();tagsInput.value=[...host.querySelectorAll('input')].map(el=>el.value.trim()).filter(Boolean).join(', ');scheduleSave();});
+      row.append(input,remove);host.append(row);
+    }
+  }
+
+  let selectedColor='default';
+  function colorOptions(select,all=false) {
+    const selected=select.value;
+    select.replaceChildren(...(all?[new Option(t('allColors'),'')]:[]),...colorNames.map(name=>new Option(t(name==='default'?'defaultColor':name+'Color'),name)));
+    if ([...select.options].some(option=>option.value===selected)) select.value=selected;
+  }
+
+
   const checklist = 'ul[data-checklist]';
   const heading = 'h2,h3';
-  const commands = {bold:'bold',italic:'italic',underline:'underline',highlight:'hiliteColor'};
-  const marks = {bold:'strong',italic:'em',underline:'u',highlight:'mark'};
-  const formatControls = [...toolbar.querySelectorAll('[data-format]:not([data-format="undo"],[data-format="redo"])')];
+  const commands = {bold:'bold',italic:'italic',underline:'underline',strike:'strikeThrough',highlight:'hiliteColor'};
+  const marks = {bold:'strong',italic:'em',underline:'u',strike:'s',highlight:'mark'};
+  const formatControls = [...toolbar.querySelectorAll('[data-format]:not([data-format="undo"],[data-format="redo"],[data-format="clearFormat"])')];
   let typingFormat = null, noteAppearance;
   try { noteAppearance = localStorage.getItem(appearanceKey); } catch {}
-  const permitted = new Set(['B','STRONG','I','EM','U','H2','H3','P','DIV','BR','UL','OL','LI','MARK']);
+  const permitted = new Set(['B','STRONG','I','EM','U','H2','H3','S','STRIKE','P','DIV','BR','UL','OL','LI','MARK']);
   const discarded = new Set(['SCRIPT','STYLE','TEMPLATE','IFRAME','OBJECT','EMBED','SVG','MATH','NOSCRIPT']);
   const t = phrase => language[phrase][lang === 'es' ? 1 : 0];
   const icon = name => window.ProdIcons.render(name);
@@ -93,6 +161,11 @@
         if (node.tagName==='LI' && node.dataset.done==='true' && parent.matches('ul[data-checklist]')) container.dataset.done = 'true';
         parent.append(container);
       }
+      if (node.dataset?.noteTextColor && Object.hasOwn(textColors,node.dataset.noteTextColor) && node.dataset.noteTextColor!=='default') {
+        const colored=document.createElement('span');
+        colored.dataset.noteTextColor=node.dataset.noteTextColor;
+        container.append(colored);container=colored;
+      }
       if (node.hasAttribute('data-note-no-highlight') || isTransparent(node.style.backgroundColor)) {
         const plain = document.createElement('span');
         plain.dataset.noteNoHighlight = '';
@@ -104,6 +177,7 @@
           [node.style.fontWeight==='bold' || Number(node.style.fontWeight)>=600,'strong'],
           [node.style.fontStyle==='italic','em'],
           [node.style.textDecorationLine.includes('underline'),'u'],
+          [node.style.textDecorationLine.includes('line-through'),'s'],
           [isYellow(node.style.backgroundColor),'mark']
         ];
         for (const [active,tag] of formatting) {
@@ -177,6 +251,30 @@
     editor.dataset.placeholder = t('note');
     editor.setAttribute('aria-label',t('note'));
     toolbar.setAttribute('aria-label',t('format'));
+    titleInput.placeholder = t('noteTitle'); titleInput.setAttribute('aria-label',t('noteTitle'));
+    tagsInput.placeholder = t('tags'); tagsInput.setAttribute('aria-label',t('tags'));
+    search.placeholder = t('search'); search.setAttribute('aria-label',t('search'));
+    for (const [id,label] of Object.entries({notesNew:'newNote',notesBack:'back',notesMore:'more',notesDate:'date',notesCopy:'copy',notesShare:'share',notesDelete:'delete'}))
+      dialog.querySelector('#'+id).textContent=t(label);
+    dialog.querySelector('#notesDuplicate').textContent=t('duplicate');
+    colorOptions(colorFilter,true);refreshFolders();
+    colorFilter.setAttribute('aria-label',t('allColors'));filter.setAttribute('aria-label',t('allTags'));sort.setAttribute('aria-label',lang==='es'?'Ordenar notas':'Sort notes');
+    const order=sort.value;
+    sort.replaceChildren(new Option(t('sortEdited'),'edited'),new Option(t('sortCreated'),'created'));sort.value=order||'edited';
+    dialog.querySelector('#notesFiltersLabel').textContent=t('filterSort');
+    dialog.querySelector('#notesFolders').textContent=t('folders');
+    dialog.querySelector('#folderName').placeholder=t('folderName');dialog.querySelector('#folderName').setAttribute('aria-label',t('folderName'));
+    dialog.querySelector('#folderCreate').textContent=t('createFolder');
+    folderFilter.setAttribute('aria-label',t('folder'));folderSelect.setAttribute('aria-label',t('folder'));
+    dialog.querySelector('#notesFolderLabel').textContent=t('folder');
+    dialog.querySelector('#notesTagEntry').placeholder=t('addTag');dialog.querySelector('#notesTagEntry').setAttribute('aria-label',t('addTag'));
+    dialog.querySelector('#notesTagAdd').textContent=t('addTag');
+    dialog.querySelector('#notesMenuLabel').textContent='⋯';dialog.querySelector('#notesMenuLabel').setAttribute('aria-label',t('actions'));
+    dialog.querySelector('#notesBackgroundButton').innerHTML=icon('paint-bucket');dialog.querySelector('#notesBackgroundButton').setAttribute('aria-label',t('backgroundPalette'));
+    dialog.querySelector('#notesTextColorButton').textContent='A';dialog.querySelector('#notesTextColorButton').setAttribute('aria-label',t('textPalette'));
+    renderTags();renderPalettes();
+    syncActions();
+
     applyNoteAppearance();
     for (const control of toolbar.querySelectorAll('[data-format]')) {
       control.setAttribute('aria-label',t(control.dataset.format));
@@ -198,34 +296,165 @@
     return element;
   }
 
+  function dateText(value,zone) {
+    if (!Number.isFinite(Number(value)) || !value) return '';
+    try { return new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeStyle:'short',timeZone:zone}).format(Number(value)); }
+    catch { return new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeStyle:'short'}).format(Number(value)); }
+  }
   function renderList() {
-    const notes = read();
+    const notes = read(), selected=filter.value, query=search.value.trim().toLocaleLowerCase();
+    const tags=[...new Set(notes.flatMap(note=>Array.isArray(note.tags)?note.tags:[]))].sort();
+    filter.replaceChildren(new Option(t('allTags'),''),new Option(t('archived'),'__archived__'),...tags.map(tag=>new Option(tag,tag)));
+    filter.value=[...filter.options].some(option=>option.value===selected)?selected:'';
+    const matching=notes.filter(note=>{
+      if (filter.value==='__archived__'?!note.archived:note.archived) return false;
+      const folders=readFolders(), folder=folders.some(f=>f.id===note.folderId)?note.folderId:'';
+      if(folderFilter.value==='__unfiled__'&&folder)return false;
+      if(folderFilter.value&&folderFilter.value!=='__unfiled__'&&folder!==folderFilter.value)return false;
+      if (colorFilter.value && (note.color||'default')!==colorFilter.value) return false;
+      if (filter.value && filter.value!=='__archived__' && !(note.tags||[]).includes(filter.value)) return false;
+      return [note.title,note.text,...(note.tags||[])].join(' ').toLocaleLowerCase().includes(query);
+    }).sort((a,b)=>Number(Boolean(b.pinned))-Number(Boolean(a.pinned)) || ((sort.value==='created'?b.timestamp:(b.updatedAt||b.timestamp))||0)-((sort.value==='created'?a.timestamp:(a.updatedAt||a.timestamp))||0));
     list.replaceChildren();
-    if (!notes.length) {
-      const empty = document.createElement('p');
-      empty.className = 'muted';
-      empty.textContent = t('empty');
-      list.append(empty);
-    }
-    for (const note of notes) {
-      const item = document.createElement('article');
-      const time = document.createElement('time');
-      time.dateTime = new Date(note.timestamp).toISOString();
-      time.textContent = new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeStyle:'short',timeZone:note.timeZone}).format(note.timestamp);
-      const tag = contextLabel(note.context);
-      if (tag) time.append(document.createTextNode(' · '+tag));
-      item.dataset.id = note.id;
-      const text = document.createElement('div');
-      text.className = 'quickNoteContent';
-      text.innerHTML = rawMarkup(note);
-      decorate(text);
-      const actions = document.createElement('div');
-      actions.className = 'actions';
-      actions.append(action('edit',note),action('delete',note));
-      item.append(time,text,actions);
-      list.append(item);
+    if (!matching.length) { const empty=document.createElement('p'); empty.className='muted';empty.textContent=t('empty');list.append(empty); }
+    for (const note of matching) {
+      const item=document.createElement('article'); item.dataset.id=note.id; item.dataset.noteColor=colorNames.includes(note.color)?note.color:'default';
+      const open=document.createElement('button'); open.type='button';open.className='notesItem';open.dataset.action='edit';open.dataset.id=note.id;
+      const title=document.createElement('strong'); title.textContent=(note.pinned?t('pinned')+' · ':'')+(note.title||(note.text||'').trim().replace(/\s+/g,' ').slice(0,70)||t('untitled'));
+      const preview=document.createElement('span'); preview.textContent=note.title?(note.text||'').replace(/\s+/g,' ').slice(0,140):'';
+      const meta=document.createElement('small');
+      const created=dateText(note.timestamp,note.timeZone),updated=dateText(note.updatedAt,note.timeZone);
+      meta.textContent=[created?t('created')+' '+created:'',updated?t('modified')+' '+updated:'',contextLabel(note.context),(note.tags||[]).join(', ')].filter(Boolean).join(' · ');
+      open.append(title,preview,meta);item.append(open);list.append(item);
     }
   }
+  function syncActions() {
+    const note=read().find(item=>item.id===editing);
+    dialog.querySelector('#notesPin').textContent=t(note?.pinned?'unpin':'pin');
+    dialog.querySelector('#notesArchive').textContent=t(note?.archived?'unarchive':'archive');
+  }
+  function persistEditor() {
+    clearTimeout(saveTimer); saveTimer=null;
+    if (editorView.hidden) return true;
+    const contents=cleanMarkup(editor.innerHTML,true), text=contents.innerText ?? contents.textContent;
+    const title=titleInput.value, tags=[...new Set(tagsInput.value.split(',').map(tag=>tag.trim()).filter(Boolean))];
+    const notes=read(), previous=notes.find(note=>note.id===editing);
+    if (!previous && !contents.textContent.trim() && !title.trim() && !tags.length) {status.textContent='';return true;}
+    const html=contents.innerHTML;
+    if (previous && rawMarkup(previous)===html && (previous.title||'')===title && JSON.stringify(previous.tags||[])===JSON.stringify(tags) && (previous.color||'default')===selectedColor && (previous.folderId||'')===selectedFolder) {status.textContent=t('autosaved');return true;}
+    const now=Date.now(), record=previous?{...previous,title,tags,text,html,color:selectedColor,folderId:selectedFolder,updatedAt:now}:{
+      id:crypto.randomUUID?.() || now+'-'+Math.random(), timestamp:now, updatedAt:now,
+      timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,context:{...creation},title,tags,text,html,color:selectedColor,folderId:selectedFolder
+    };
+    if (!write(previous?notes.map(note=>note.id===editing?record:note):[record,...notes])) return false;
+    editing=record.id;
+    dialog.querySelector('#notesMeta').textContent=[t('created')+' '+dateText(record.timestamp,record.timeZone),t('modified')+' '+dateText(record.updatedAt,record.timeZone),contextLabel(record.context)].filter(Boolean).join(' · ');
+    syncActions();status.textContent=t('autosaved');return true;
+  }
+  function scheduleSave() { status.textContent=t('saving');clearTimeout(saveTimer); saveTimer=setTimeout(persistEditor,250); }
+  function showList() { if (!persistEditor()) return; editorView.hidden=true;listView.hidden=false;editing=null;renderList(); }
+  function editNote(note) {
+    dialog.querySelector('.notesMenu').open=false;
+    selectedColor=colorNames.includes(note?.color)?note.color:'default';selectedFolder=note?.folderId||'';refreshFolders();dialog.querySelector('#notesPaper').dataset.noteColor=selectedColor;
+    editing=note?.id||null; titleInput.value=note?.title||'';tagsInput.value=(note?.tags||[]).join(', ');renderTags();
+    editorState(note?rawMarkup(note):''); listView.hidden=true;editorView.hidden=false;
+    const created=note&&dateText(note.timestamp,note.timeZone),updated=note&&dateText(note.updatedAt,note.timeZone);
+    dialog.querySelector('#notesMeta').textContent=[created?t('created')+' '+created:'',updated?t('modified')+' '+updated:(note?t('unedited'):''),note?contextLabel(note.context):contextLabel(creation)].filter(Boolean).join(' · ');
+    status.textContent=note?t('autosaved'):'';syncActions(); editor.focus({preventScroll:true});
+  }
+  search.addEventListener('input',renderList);filter.addEventListener('change',renderList);colorFilter.addEventListener('change',renderList);sort.addEventListener('change',renderList);folderFilter.addEventListener('change',renderList);
+  folderSelect.addEventListener('change',()=>{selectedFolder=folderSelect.value;scheduleSave();});
+  dialog.querySelector('#notesNew').addEventListener('click',()=>editNote(null));
+  dialog.querySelector('#notesBack').addEventListener('click',showList);
+  titleInput.addEventListener('input',scheduleSave);tagsInput.addEventListener('input',scheduleSave);
+  editor.addEventListener('input',scheduleSave);
+  dialog.querySelector('#notesMore').addEventListener('click',event=>{
+    const expanded=event.currentTarget.getAttribute('aria-expanded')!=='true';
+    event.currentTarget.setAttribute('aria-expanded',String(expanded));
+    toolbar.classList.toggle('expanded',expanded);
+  });
+  dialog.querySelector('#notesDate').addEventListener('pointerdown',event=>event.preventDefault());
+  dialog.querySelector('#notesDate').addEventListener('click',()=>{
+    if (selection && editor.contains(selection[0]) && editor.contains(selection[2])) selectPoints(...selection);
+    else placeCaret(editor,true);
+    document.execCommand('insertText',false,new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeStyle:'short'}).format(new Date()));
+    remember();scheduleSave();
+  });
+  function updateFlag(flag) {
+    if (!persistEditor() || !editing) return;
+    const notes=read(),note=notes.find(item=>item.id===editing);
+    if (!note) return;
+    const value=!note[flag];
+    if (write(notes.map(item=>item.id===editing?{...item,[flag]:value,updatedAt:Date.now()}:item))) {
+      dialog.querySelector('.notesMenu').open=false;
+      syncActions(); if(flag==='archived') showList();
+    }
+  }
+  function applyTextColor(value){
+    if (!selection || !editor.contains(selection[0]) || !editor.contains(selection[2])) return;
+    selectPoints(...selection);
+    const current=editingSelection();if(!current || current.isCollapsed)return;
+    history[cursor]=snapshot();
+    const range=current.getRangeAt(0),wrapper=document.createElement('span');
+    if(value!=='default')wrapper.dataset.noteTextColor=value;
+    wrapper.append(range.extractContents());range.insertNode(wrapper);
+    const updated=document.createRange();updated.selectNodeContents(wrapper);current.removeAllRanges();current.addRange(updated);
+    remember();scheduleSave();
+  }
+  function renderPalettes(){
+    for(const [id,values] of [['notesBackgroundPalette',colorNames],['notesTextPalette',Object.keys(textColors)]]){
+      const palette=dialog.querySelector('#'+id);palette.replaceChildren();
+      for(const value of values){
+        const button=document.createElement('button');button.type='button';button.dataset.color=value;
+        const names={default:t('defaultColor'),blue:t('blueColor'),green:t('greenColor'),yellow:t('yellowColor'),pink:t('pinkColor'),red:lang==='es'?'Rojo':'Red',purple:lang==='es'?'Morado':'Purple'};
+        button.className='notesSwatch';button.setAttribute('aria-label',names[value]);button.title=names[value];
+        button.addEventListener('pointerdown',event=>event.preventDefault());
+        button.addEventListener('click',()=>{
+          if(id==='notesTextPalette')applyTextColor(value);
+          else {selectedColor=value;dialog.querySelector('#notesPaper').dataset.noteColor=value;scheduleSave();}
+          palette.hidden=true;
+        });
+        palette.append(button);
+      }
+    }
+  }
+  for(const [button,palette] of [['notesBackgroundButton','notesBackgroundPalette'],['notesTextColorButton','notesTextPalette']]){
+    dialog.querySelector('#'+button).addEventListener('pointerdown',event=>event.preventDefault());
+    dialog.querySelector('#'+button).addEventListener('click',()=>{const item=dialog.querySelector('#'+palette);item.hidden=!item.hidden;});
+  }
+  dialog.querySelector('#notesTagAdd').addEventListener('click',()=>{
+    const entry=dialog.querySelector('#notesTagEntry'),tag=entry.value.trim();if(!tag)return;
+    tagsInput.value=[...new Set([...tagsInput.value.split(',').map(x=>x.trim()).filter(Boolean),tag])].join(', ');
+    entry.value='';renderTags();scheduleSave();
+  });
+  dialog.querySelector('#notesFolders').addEventListener('click',()=>{const panel=dialog.querySelector('#foldersPanel');panel.hidden=!panel.hidden;refreshFolders();});
+  dialog.querySelector('#folderCreate').addEventListener('click',()=>{
+    const input=dialog.querySelector('#folderName'),name=input.value.trim();if(!name)return;
+    const folders=readFolders();if(writeFolders([...folders,{id:crypto.randomUUID?.()||Date.now()+'-'+Math.random(),name}])){input.value='';refreshFolders();}
+  });
+  dialog.querySelector('#folderList').addEventListener('click',event=>{
+    const button=event.target.closest('[data-folder-action]');if(!button)return;
+    const folders=readFolders(),folder=folders.find(f=>f.id===button.dataset.id);if(!folder)return;
+    if(button.dataset.folderAction==='rename'){
+      const name=prompt(t('renamePrompt'),folder.name);if(name?.trim())writeFolders(folders.map(f=>f.id===folder.id?{...f,name:name.trim()}:f));
+    }else if(window.confirm(t('deleteFolderConfirm')))writeFolders(folders.filter(f=>f.id!==folder.id));
+    refreshFolders();renderList();
+  });
+  dialog.querySelector('#notesDuplicate').addEventListener('click',()=>{
+    if(!persistEditor() || !editing)return;
+    const notes=read(),note=notes.find(item=>item.id===editing);if(!note)return;
+    const now=Date.now(),copy={...note,id:crypto.randomUUID?.()||now+'-'+Math.random(),timestamp:now,updatedAt:now,pinned:false};
+    if(write([copy,...notes]))editNote(copy);
+  });
+  dialog.querySelector('#notesPin').addEventListener('click',()=>updateFlag('pinned'));
+  dialog.querySelector('#notesArchive').addEventListener('click',()=>updateFlag('archived'));
+  dialog.querySelector('#notesCopy').addEventListener('click',async()=>{ await navigator.clipboard.writeText(editor.innerText); });
+  dialog.querySelector('#notesShare').addEventListener('click',async()=>{ if(navigator.share) await navigator.share({title:titleInput.value,text:editor.innerText}); else await navigator.clipboard.writeText(editor.innerText); });
+  dialog.querySelector('#notesDelete').addEventListener('click',()=>{
+    if (!persistEditor() || !editing) return;
+    deleting={dataset:{id:editing},focus:()=>dialog.querySelector('#notesMenuLabel').focus()};
+    confirm.hidden=false;confirm.querySelector('[data-note-copy="cancel"]').focus();
+  });
 
   function syncHistory() {
     toolbar.querySelector('[data-format="undo"]').disabled = cursor===0;
@@ -288,6 +517,7 @@
     if (history.length > 100) history.shift();
     cursor = history.length-1;
     syncHistory();
+    scheduleSave();
   }
 
   function moveHistory(amount) {
@@ -297,6 +527,7 @@
     typingFormat = null;
     restore(history[cursor]);
     syncHistory();
+    scheduleSave();
   }
 
   function placeCaret(block,end = false) {
@@ -337,6 +568,9 @@
         return style.fontStyle ? false : null;
       case 'underline':
         if (node.matches('u') || style.textDecorationLine.includes('underline')) return true;
+        return style.textDecorationLine ? false : null;
+      case 'strike':
+        if (node.matches('s,strike') || style.textDecorationLine.includes('line-through')) return true;
         return style.textDecorationLine ? false : null;
       case 'highlight':
         if (node.matches('mark') || isYellow(style.backgroundColor)) return true;
@@ -428,7 +662,7 @@
 
   function isolateInlineMark(text, kind) {
     const inline = 'b,strong,i,em,u,mark,span';
-    const aliases = {bold:'b,strong',italic:'i,em',underline:'u',highlight:'mark'};
+    const aliases = {bold:'b,strong',italic:'i,em',underline:'u',strike:'s',highlight:'mark'};
     const property = {bold:'font-weight',italic:'font-style',underline:'text-decoration',highlight:'background-color'};
     for (let part=text; part.parentElement?.matches(inline);) {
       const parent = part.parentElement;
@@ -719,7 +953,8 @@
     history[cursor] = snapshot();
     formatting = true;
     try {
-      if (commands[action]) formatInline(action);
+      if (action==='clearFormat') document.execCommand('removeFormat');
+      else if (commands[action]) formatInline(action);
       else formatBlocks(action);
     } finally {
       formatting = false;
@@ -799,13 +1034,17 @@
     deleting = null;
     confirm.hidden = true;
     resetEditor();
+    editorView.hidden=true;listView.hidden=false;search.value='';
     syncCopy();
     renderList();
     dialog.showModal();
     dialog.scrollTop = 0;
     close.focus({preventScroll:true});
   }
-  close.addEventListener('click', () => dialog.close());
+  close.addEventListener('click', () => { if(persistEditor()) dialog.close(); });
+  dialog.addEventListener('cancel',event=>{ if(!persistEditor()) event.preventDefault(); });
+  window.addEventListener('pagehide',persistEditor);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)persistEditor()});
   dialog.addEventListener('close', () => {
     opener.focus({preventScroll:true});
     window.scrollTo({top:scroll,behavior:'instant'});
@@ -815,51 +1054,10 @@
     close.focus({preventScroll:true});
   });
 
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    const contents = cleanMarkup(editor.innerHTML,true);
-    const text = editor.innerText.trim();
-    if (!contents.textContent.trim()) return;
-    const html = contents.innerHTML;
-    const notes = read();
-    const previous = notes.find(note=>note.id===editing);
-    const record = previous ? {...previous,text,html} : {
-      id:window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`,
-      timestamp:Date.now(), timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone, context:{...creation}, text,html
-    };
-    const updated = previous ? notes.map(note=>note.id===editing ? record : note) : [record,...notes];
-    if (write(updated)) {
-      resetEditor();
-      renderList();
-      status.textContent = t('saved');
-      close.focus({preventScroll:true});
-    }
-  });
-
-  list.addEventListener('click', event => {
-    const check = event.target.closest('.quickNoteCheck');
-    if (check) {
-      const item = check.closest('article');
-      if (item.dataset.id===editing) return;
-      toggleCheck(check);
-      const html = cleanMarkup(item.querySelector('.quickNoteContent').innerHTML,true).innerHTML;
-      if (!write(read().map(note=>note.id===item.dataset.id ? {...note,html} : note))) toggleCheck(check);
-      return;
-    }
-    const action = event.target.closest('[data-action]');
-    if (!action) return;
-    if (action.dataset.action === 'edit') {
-      const note = read().find(note=>note.id===action.dataset.id);
-      if (!note) return;
-      editing = note.id;
-      editorState(rawMarkup(note));
-      dialog.querySelector('#quickNotesCancelEdit').hidden = false;
-      editor.focus();
-    } else {
-      deleting = action;
-      confirm.hidden = false;
-      confirm.querySelector('[data-note-copy="cancel"]').focus();
-    }
+  form.addEventListener('submit',event=>{event.preventDefault();showList();});
+  list.addEventListener('click',event=>{
+    const action=event.target.closest('[data-action="edit"]');
+    if (action) { const note=read().find(item=>item.id===action.dataset.id); if(note) editNote(note); }
   });
 
   confirm.addEventListener('click', event => {
@@ -872,7 +1070,7 @@
       return;
     }
     if (write(read().filter(note=>note.id!==deleting.dataset.id))) {
-      if (editing === deleting.dataset.id) resetEditor();
+      if (editing === deleting.dataset.id) { resetEditor();editorView.hidden=true;listView.hidden=false; }
       deleting = null;
       confirm.hidden = true;
       renderList();

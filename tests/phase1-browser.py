@@ -20,7 +20,7 @@ def verify(page, url, es, screenshots):
         if es and screenshots:
             page.screenshot(path=screenshots / (name + ".png"),full_page=False,animations="disabled")
 
-    suite["start"](page,url,expected_build=70)
+    suite["start"](page,url,expected_build=71)
     nav=get("globalNav")
     expect(nav.locator("button")).to_have_count(4)
     expect(nav).to_have_css("position","fixed")
