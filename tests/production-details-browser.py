@@ -18,8 +18,9 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-70-bulk-v1"
+BASE = "production-calculator-v25-test-build-71-bulk-v1"
 UPGRADE_BASELINES = (
+    (70, "f4e5ace38d333d85129e2e2b2916d415de259330", "production-calculator-v25-test-build-70-bulk-v1"),
     (69, "a88fbdf026062b43d6926d1c594cccab524abdee", "production-calculator-v25-test-build-69-bulk-v1"),
     (68, "470a487208d4e0b6111915fa3ffa9d9164869257", "production-calculator-v25-test-build-68-standalone-v1"),
     (67, "9ad4b2f03ec8c7afdb7a4b88abf26feaeecdcf38", "production-calculator-v25-test-build-67-samples-v1"),
@@ -62,7 +63,7 @@ def select(page, ident):
     return page.locator("#" + ident)
 
 
-def start(page, url, expected_build=70):
+def start(page, url, expected_build=71):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
@@ -1625,9 +1626,9 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 keys.append("production-calculator-whats-new-v2.5-test-build-" + str(source_build))
                 previous = storage()
                 assert all(previous)
-                draft_keys = ["production-calculator-line3-draft-v1-pack"]
+                draft_keys = ["production-calculator-line3-active-order-v2" if source_build >= 70 else "production-calculator-line3-draft-v1-pack"]
                 if source_build >= 62:
-                    draft_keys.extend(("production-calculator-line4-draft-v1-pack", "production-calculator-leg-draft-v1-pack"))
+                    draft_keys.extend(("production-calculator-line4-active-order-v2" if source_build >= 70 else "production-calculator-line4-draft-v1-pack", "production-calculator-leg-draft-v1-pack"))
                 if source_build >= 65:
                     draft_keys.append("production-calculator-quick-seed-draft-v1")
                 if source_build == 69:
@@ -1650,10 +1651,10 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 with page.expect_navigation(wait_until="load"):
                     select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 70" if lang=="es" else "What's New · TEST Build 70"
+                    "Novedades · TEST Build 71" if lang=="es" else "What's New · TEST Build 71"
                 )
                 expect(select(page,"whatsNewItems")).to_contain_text(
-                    "Bulk Line"
+                    "Notas rápidas" if lang=="es" else "Quick Notes"
                 )
                 select(page,"whatsNewClose").click()
                 page.wait_for_function("""async ([old,key]) => {
@@ -1688,7 +1689,8 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                 select(page,"quickNotesLaunch").click()
                 note = select(page,"quickNotes").locator("article")
                 expect(note).to_contain_text(f"Build {source_build} checklist")
-                expect(note.get_by_role("checkbox")).to_have_attribute("aria-checked","true")
+                note.locator('[data-action="edit"]').click()
+                expect(select(page,"quickNoteEditor").get_by_role("checkbox")).to_have_attribute("aria-checked","true")
                 expect(select(page,"quickNotes")).to_have_attribute("data-appearance",appearance)
                 assert storage()==previous
                 select(page,"quickNotesClose").click()
@@ -1758,7 +1760,7 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                         if key in {f"production-calculator-line{line}-draft-v1-{mode}"
                                    for line in ("3","4") for mode in ("treat","pack")}:
                             assert before == after, key
-                print(f"PASS Build {source_build} to 70 upgrade, storage and offline reopen ({lang})",flush=True)
+                print(f"PASS Build {source_build} to 71 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
             state["offline"] = False

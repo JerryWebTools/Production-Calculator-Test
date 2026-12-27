@@ -38,6 +38,7 @@ Run these commands from the repository root with Node.js 22. GitHub Actions runs
 | `node tests/quick-seed-calculations.js` | Fifty-one Quick Seed scenarios using actual app calculation and formatting code with mocked controls | Yes |
 | `node tests/production-line-calculations.js` | 198 production-line scenarios for Line 1, Line 3, Line 4, Legacy Line and Standalone using actual calculation and input handlers with mocked controls | Added for Phase 2.3 |
 | `python tests/production-details-browser.py --only disclosures` | Rendered Calculation Breakdown and guide lifecycle on Line 1, Line 3, Line 4 and Leg in English and Spanish | Yes |
+| `python tests/phase2-browser.py` | Rendered Quick Notes list/editor, legacy content, colors, toolbar sizing, folders, autosave and offline reopening in English and Spanish | Yes |
 
 Run `python tests/saved-order-confirmation.py` for the local Saved Orders browser regression. It uses Python Playwright and Chromium, serves the checkout on loopback, and exercises both calculators in English and Spanish at desktop and mobile sizes. It also checks Line 1 input restoration, case-insensitive duplicate confirmation, legacy records, long identifiers, and automatic identifiers at 320 px. Use `--chromium` to supply a browser path and `--screenshots` to save optional review images. [Browser test](tests/saved-order-confirmation.py)
 

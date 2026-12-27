@@ -1328,7 +1328,7 @@ Object.assign(translations,{
 Object.assign(translations,{'Home':'Inicio','Reset':'Restablecer','Line 1 · Treat Only':'Línea 1 · Solo tratamiento','Saved on this browser/device. Not synchronized between devices.':'Guardado únicamente en este dispositivo.'});
 function translateReleaseShortcuts(spanish){
  for(const id of ['whatsNewPrefs','whatsNewOpen']){
-  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 70':" What's New · v2.5 TEST · Build 70";
+  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 71':" What's New · v2.5 TEST · Build 71";
  }
 }
 function translateLine1Inputs(spanish){
@@ -2799,15 +2799,15 @@ $('addSample').onclick=()=>line==='1'?addSample({qty:'1',weight:'',unit:'KG'}):a
 ['crop','seedType','condition','packSize','packUnit','pc','regular','productionOverpack'].forEach(id=>$(id).addEventListener('input',calculate));$('ea').addEventListener('input',()=>{extraManual=false;calculate();});$('tare').addEventListener('input',()=>{tareConversion=null;calculate();});$('tareUnit').addEventListener('change',changeTareUnit);$('tareUnit').dataset.previous='KG';home();
 // TEST release notes: each TEST build has its own seen key.
 // Increment the build and update the notes with every future TEST release.
-const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-70';
+const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-71';
 const releaseNotes={
- en:{title:"What's New · TEST Build 70",items:[
-  "Compact navigation and shared order switching keep your active inputs available.",
-  "Bulk Line improves tote weight precision, Pack All and equal-weight options."
+ en:{title:"What's New · TEST Build 71",items:[
+  "Quick Notes now includes separate list and editor views, folders, tags and local autosave.",
+  "Organize notes with search, filters, colors and compact formatting tools."
  ],note:"TEST VERSION — NOT FOR PRODUCTION. Verify calculations before use.",close:"Continue"},
- es:{title:"Novedades · TEST Build 70",items:[
-  "La navegación compacta y el cambio de operación conservan los datos activos de la orden.",
-  "Bulk Line mejora la precisión del peso, Empacar todo y las opciones de distribución uniforme."
+ es:{title:"Novedades · TEST Build 71",items:[
+  "Notas rápidas incluye vistas separadas, carpetas, etiquetas y guardado automático local.",
+  "Organiza tus notas con búsqueda, filtros, colores y herramientas de formato compactas."
  ],note:"VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN. Verifica los cálculos antes de usar.",close:"Continuar"}
 };
 let whatsNewPreviouslyFocused=null;
@@ -2880,7 +2880,7 @@ try{if(localStorage.getItem(RELEASE_KEY)!=='seen')showWhatsNew()}catch{showWhats
 
 // TEST build update discovery: version.json is fetched from the network, not local storage.
 // A build is advertised only after the hosting server returns a different build id.
-const LOCAL_TEST_BUILD='v2.5-test-build-70';
+const LOCAL_TEST_BUILD='v2.5-test-build-71';
 const updateCopy={
  en:{title:'Update Available',description:'A newer TEST build is available.',button:'Update Now',working:'Installing update…',retry:'Could not finish updating. Check your connection and try again.'},
  es:{title:'Actualización disponible',description:'Hay una versión más reciente de TEST.',button:'Actualizar ahora',working:'Instalando actualización…',retry:'No se pudo completar la actualización. Revisa tu conexión e inténtalo de nuevo.'}
@@ -2942,10 +2942,19 @@ if(window.visualViewport){
   const editing=document.activeElement?.matches('input,textarea,[contenteditable="true"]');
   const viewport=window.visualViewport;
   const inset=editing&&viewport.scale===1?Math.max(0,innerHeight-viewport.height-viewport.offsetTop):0;
-  document.documentElement.style.setProperty('--keyboard-inset',inset+'px');
+  const keyboardOpen=editing&&inset>100;
+  document.documentElement.classList.toggle('keyboard-open',keyboardOpen);
+  document.documentElement.style.setProperty('--keyboard-inset',keyboardOpen?inset+'px':'0px');
+  if(keyboardOpen){
+   const focused=document.activeElement,rect=focused.getBoundingClientRect();
+   const visibleBottom=viewport.offsetTop+viewport.height;
+   if(rect.bottom>visibleBottom)focused.scrollIntoView({block:'nearest'});
+  }
  };
  window.visualViewport.addEventListener('resize',placeNav);
  window.visualViewport.addEventListener('scroll',placeNav);
  document.addEventListener('focusin',placeNav);
  document.addEventListener('focusout',()=>requestAnimationFrame(placeNav));
+ window.addEventListener('pageshow',placeNav);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)placeNav()});
 }

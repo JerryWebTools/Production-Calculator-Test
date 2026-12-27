@@ -1605,3 +1605,99 @@ main.app,.quick-active main.app{
 #quickFloatDialog{max-height:calc(100dvh - var(--bottom-nav-space) - 12px)}
 .whatsNewBackdrop,#boxSplit .splitConfirm,#qsResetConfirm{z-index:1400}
 #prefsBack,#closeSettings{display:none}
+
+html.keyboard-open #globalNav{visibility:hidden;pointer-events:none}
+
+#quickNotes #notesListView,#quickNotes #notesEditorView{max-width:760px}
+.notesListControls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.notesListControls input{grid-column:1/-1}
+.notesListControls :is(input,select){margin:0;min-height:44px}
+.quickNotesList{max-height:none;overflow:visible}
+#quickNotes .notesItem{display:grid;text-align:left;gap:6px;width:100%;background:transparent;border:0;padding:4px;color:var(--fg)}
+.notesItem span,.notesItem small{color:var(--muted);overflow-wrap:anywhere}
+.notesEditorHeader{display:flex;align-items:center;gap:8px;position:relative}
+.notesEditorHeader input{margin:0;min-width:0}
+.notesMenu{position:relative;flex:none;padding:0;border:0}
+.notesMenu summary{padding:10px;cursor:pointer}
+.notesMenu[open]{display:grid;position:absolute;right:16px;top:60px;z-index:3;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px}
+.notesMenu button{display:block;width:100%;text-align:left}
+#notesTags{margin:8px 0 0}
+#quickNotes .quickNotesToolbar{display:flex;flex-wrap:wrap;width:100%;gap:4px}
+#quickNotes .quickNotesToolbar button{width:auto;min-width:40px}
+#quickNotes .quickNotesToolbar .notesSecondary{display:none}
+#quickNotes .quickNotesToolbar.expanded .notesSecondary{display:inline-block}
+#notesDate,#notesMore{font-size:12px}
+#quickNoteEditor{min-height:55dvh}
+#notesEditorView[hidden],#notesListView[hidden]{display:none}
+
+/* Quick Notes writing surface and per-note colors. */
+#notesPaper{border:1px solid var(--edge);border-radius:10px;background:var(--input);padding:12px;color:var(--fg)}
+#notesPaper #notesTitle{border:0;background:transparent;color:inherit;font-size:22px;font-weight:700;padding:2px;margin:0}
+#notesPaper #quickNoteEditor{border:0;background:transparent;color:inherit;padding:8px 2px;min-height:60dvh;outline:0}
+#notesPaper[data-note-color="blue"],.quickNotesList article[data-note-color="blue"]{background:#dbeafe;color:#172554}
+#notesPaper[data-note-color="green"],.quickNotesList article[data-note-color="green"]{background:#dcfce7;color:#143b20}
+#notesPaper[data-note-color="yellow"],.quickNotesList article[data-note-color="yellow"]{background:#fef3c7;color:#422b06}
+#notesPaper[data-note-color="pink"],.quickNotesList article[data-note-color="pink"]{background:#fce7f3;color:#4a1731}
+.quickNotesList article:not([data-note-color="default"]) .notesItem,.quickNotesList article:not([data-note-color="default"]) .notesItem :is(span,small){color:inherit}
+#quickNotes [data-note-text-color="blue"]{color:#1557a0}
+#quickNotes [data-note-text-color="green"]{color:#176c39}
+#quickNotes [data-note-text-color="red"]{color:#b3261e}
+#quickNotes [data-note-text-color="purple"]{color:#713ca1}
+:root[data-theme="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="blue"]{color:#93c5fd}
+:root[data-theme="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="green"]{color:#86efac}
+:root[data-theme="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="red"]{color:#fca5a5}
+:root[data-theme="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="purple"]{color:#d8b4fe}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="blue"]{color:#93c5fd}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="green"]{color:#86efac}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="red"]{color:#fca5a5}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="purple"]{color:#d8b4fe}
+.notesMenu[open]{max-height:75dvh;max-width:min(340px,90vw);overflow:auto}
+.notesMenu label{display:block;padding:5px;font-size:12px}
+.notesMenu :is(input,select){margin:4px 0;min-height:40px}
+.notesTextColor{align-items:center;gap:4px}
+.notesTextColor select{width:auto;margin:0;padding:4px;min-height:40px}
+#quickNotes .quickNotesToolbar.expanded .notesTextColor{display:flex}
+@media(min-width:700px){
+ #quickNotes .quickNotesToolbar .notesSecondary{display:inline-block}
+ #quickNotes .quickNotesToolbar .notesTextColor{display:flex}
+ #notesMore{display:none}
+}
+#quickNotes[data-appearance] #notesPaper #quickNoteEditor{background:transparent;color:inherit}
+:root[data-theme="dark"] #quickNotes[data-appearance="light"] #notesPaper[data-note-color="default"] [data-note-text-color="blue"]{color:#1557a0}
+:root[data-theme="dark"] #quickNotes[data-appearance="light"] #notesPaper[data-note-color="default"] [data-note-text-color="green"]{color:#176c39}
+:root[data-theme="dark"] #quickNotes[data-appearance="light"] #notesPaper[data-note-color="default"] [data-note-text-color="red"]{color:#b3261e}
+:root[data-theme="dark"] #quickNotes[data-appearance="light"] #notesPaper[data-note-color="default"] [data-note-text-color="purple"]{color:#713ca1}
+#quickNotes[data-appearance="light"] #notesPaper[data-note-color="default"]{background:#fff;color:#151515}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"]{background:#0b1627;color:#f4f7ff}
+#quickNotes .quickNotesList article:not([data-note-color="default"]) .notesItem,
+#quickNotes .quickNotesList article:not([data-note-color="default"]) .notesItem :is(strong,span,small){color:inherit}
+.notesListControls{grid-template-columns:1fr auto auto;align-items:center}
+.notesListControls input{grid-column:1/-1}
+.notesFilters{border:1px solid var(--edge);border-radius:9px;padding:0;position:relative}
+.notesFilters summary{cursor:pointer;padding:10px;white-space:nowrap}
+.notesFilters[open]{display:grid;gap:5px;background:var(--panel);padding:8px;z-index:2;grid-column:1/-1}
+.notesFilters select{width:100%}
+.folderCreate,.folderRow,.notesTagRow,.notesTagAdd{display:flex;align-items:center;gap:6px;margin-top:6px}
+.folderRow strong,.notesTagRow input,.folderCreate input,.notesTagAdd input{flex:1;min-width:0}
+#quickNotes .folderRow button,#quickNotes .notesTagRow button{width:auto;min-height:40px;padding:6px}
+#quickNotes .notesPalette{display:flex;gap:5px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px}
+#quickNotes .notesPalette[hidden]{display:none}
+#quickNotes .notesPalette button{min-width:44px;min-height:44px;padding:5px}
+#notesBackgroundPalette{position:absolute;right:0;top:calc(100% + 6px);z-index:4;width:max-content;max-width:min(300px,calc(100vw - 48px))}
+#quickNotes .notesMenu #notesTagsList input{margin:0}
+#quickNotes .notesMenu #notesTagEntry{width:100%;min-width:0}
+#notesTextColorButton{font-weight:bold;text-decoration:underline}
+@media(max-width:699px){#quickNotes .quickNotesToolbar .notesSecondary{display:none}#quickNotes .quickNotesToolbar.expanded .notesSecondary{display:inline-block}}
+#quickNotes .notesPalette [data-color="blue"]{background:#dbeafe;color:#172554;border-color:#93c5fd}
+#quickNotes .notesPalette [data-color="green"]{background:#dcfce7;color:#143b20;border-color:#86efac}
+#quickNotes .notesPalette [data-color="yellow"]{background:#fef3c7;color:#422b06;border-color:#fcd34d}
+#quickNotes .notesPalette [data-color="pink"]{background:#fce7f3;color:#4a1731;border-color:#f9a8d4}
+#quickNotes .notesPalette [data-color="red"]{background:#fee2e2;color:#7f1d1d;border-color:#fca5a5}
+#quickNotes .notesPalette [data-color="purple"]{background:#f3e8ff;color:#581c87;border-color:#d8b4fe}
+
+#quickNotes .notesPalette .notesSwatch{width:44px;height:44px;padding:0;border:2px solid var(--edge);border-radius:50%}
+#quickNotes .notesPalette .notesSwatch[data-color="default"]{background:var(--input)}
+.notesListControls{align-items:stretch}
+.notesListControls > button,.notesListControls > .notesFilters{min-height:48px;height:48px}
+.notesListControls > .notesFilters summary{height:46px;display:flex;align-items:center}
+.notesListControls > .notesFilters[open]{height:auto}
