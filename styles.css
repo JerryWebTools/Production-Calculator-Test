@@ -1763,3 +1763,49 @@ html.keyboard-open #globalNav{visibility:hidden;pointer-events:none}
 #quickNotes [data-note-text-color="purple"]{color:#713ca1}
 #quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="purple"]{color:#d8b4fe}
 #quickNotes #notesTextPalette [data-color="purple"]{background:#713ca1}
+
+/* Compact, secondary note timestamps. */
+#quickNotes .notesItem small,#quickNotes #notesMeta{font-size:11px;font-weight:400;line-height:1.3}
+#quickNotes #notesMeta{margin:2px 2px 0;color:inherit;opacity:.75}
+
+/* Vivid text colors, adapted for dark default paper. Stored color names stay unchanged. */
+#quickNotes #notesPaper [data-note-text-color="blue"],#quickNotes #notesTextPalette [data-color="blue"]{color:#0056b5}
+#quickNotes #notesTextPalette [data-color="blue"]{background:#0056b5}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="blue"]{color:#70b4ff}
+#quickNotes #notesPaper [data-note-text-color="green"],#quickNotes #notesTextPalette [data-color="green"]{color:#027530}
+#quickNotes #notesTextPalette [data-color="green"]{background:#027530}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="green"]{color:#72fdaa}
+#quickNotes #notesPaper [data-note-text-color="red"],#quickNotes #notesTextPalette [data-color="red"]{color:#c90b00}
+#quickNotes #notesTextPalette [data-color="red"]{background:#c90b00}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="red"]{color:#ff7870}
+#quickNotes #notesPaper [data-note-text-color="purple"],#quickNotes #notesTextPalette [data-color="purple"]{color:#7223ba}
+#quickNotes #notesTextPalette [data-color="purple"]{background:#7223ba}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="purple"]{color:#ba87e9}
+#quickNotes #notesPaper [data-note-text-color="navy"],#quickNotes #notesTextPalette [data-color="navy"]{color:#033686}
+#quickNotes #notesTextPalette [data-color="navy"]{background:#033686}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="navy"]{color:#74a9fc}
+#quickNotes #notesPaper [data-note-text-color="teal"],#quickNotes #notesTextPalette [data-color="teal"]{color:#007265}
+#quickNotes #notesTextPalette [data-color="teal"]{background:#007265}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="teal"]{color:#70ffef}
+#quickNotes #notesPaper [data-note-text-color="brown"],#quickNotes #notesTextPalette [data-color="brown"]{color:#854007}
+#quickNotes #notesTextPalette [data-color="brown"]{background:#854007}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="brown"]{color:#f8b177}
+#quickNotes #notesPaper [data-note-text-color="rose"],#quickNotes #notesTextPalette [data-color="rose"]{color:#a30d49}
+#quickNotes #notesTextPalette [data-color="rose"]{background:#a30d49}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="rose"]{color:#f47bab}
+#quickNotes #notesPaper [data-note-text-color="indigo"],#quickNotes #notesTextPalette [data-color="indigo"]{color:#32279f}
+#quickNotes #notesTextPalette [data-color="indigo"]{background:#32279f}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="indigo"]{color:#948ce3}
+#quickNotes #notesPaper [data-note-text-color="olive"],#quickNotes #notesTextPalette [data-color="olive"]{color:#586b01}
+#quickNotes #notesTextPalette [data-color="olive"]{background:#586b01}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="olive"]{color:#e4fe71}
+#quickNotes #notesPaper [data-note-text-color="slate"],#quickNotes #notesTextPalette [data-color="slate"]{color:#475569}
+#quickNotes #notesTextPalette [data-color="slate"]{background:#475569}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="slate"]{color:#adb6c2}
+#quickNotes #notesPaper [data-note-text-color="black"],#quickNotes #notesTextPalette [data-color="black"]{color:#161616}
+#quickNotes #notesTextPalette [data-color="black"]{background:#161616}
+#quickNotes[data-appearance="dark"] #notesPaper[data-note-color="default"] [data-note-text-color="black"]{color:#f6f3f3}
+:root #quickNotes[data-appearance="light"] #notesPaper[data-note-color="default"] [data-note-text-color="blue"]{color:#0056b5}
+:root #quickNotes[data-appearance="light"] #notesPaper[data-note-color="default"] [data-note-text-color="green"]{color:#027530}
+:root #quickNotes[data-appearance="light"] #notesPaper[data-note-color="default"] [data-note-text-color="red"]{color:#c90b00}
+:root #quickNotes[data-appearance="light"] #notesPaper[data-note-color="default"] [data-note-text-color="purple"]{color:#7223ba}

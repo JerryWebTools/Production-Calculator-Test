@@ -20,7 +20,7 @@ with TemporaryDirectory() as tmp,ThreadingHTTPServer(('127.0.0.1',0),suite['Quie
  tls=SSLContext(PROTOCOL_TLS_SERVER);tls.load_cert_chain(cert,keyfile);server.socket=tls.wrap_socket(server.socket,server_side=True)
  Thread(target=server.serve_forever,daemon=True).start()
  with sync_playwright() as pw,pw.chromium.launch(executable_path=which('chromium'),args=['--ignore-certificate-errors']) as browser:
-  for lang,width,theme in [(l,w,t) for l in ('es','en') for w in (320,390,1280) for t in ('dark','light')]:
+  for lang,width,theme in [(l,w,t) for l in ('es','en') for w in (320,390,1280) for t in ('dark','light') if not environ.get('QUICK_NOTES_TEST_PROFILE') or environ['QUICK_NOTES_TEST_PROFILE']==f'{l}-{w}-{t}']:
    with browser.new_context(viewport={'width':width,'height':844},ignore_https_errors=True) as ctx:
     suite['seed_preferences'](ctx,lang,theme,'blue')
     page=ctx.new_page()
@@ -31,6 +31,7 @@ with TemporaryDirectory() as tmp,ThreadingHTTPServer(('127.0.0.1',0),suite['Quie
     expect(page.locator('#notesEditorView')).to_be_hidden()
     toolbar_heights=page.evaluate("""() => ['#notesNew','.notesFilters','#notesFolders'].map(selector=>document.querySelector(selector).getBoundingClientRect().height)""")
     assert toolbar_heights==[48,48,48],(lang,width,theme,toolbar_heights)
+    assert page.locator('.notesItem small').evaluate("el=>getComputedStyle(el).fontWeight === '400' && parseFloat(getComputedStyle(el).fontSize) <= 11")
     page.screenshot(path=str(out/f'notes-list-{lang}-{theme}-{width}.png'))
     page.locator('#notesFolders').click()
     page.locator('#folderName').fill('Seeds')
@@ -51,6 +52,12 @@ with TemporaryDirectory() as tmp,ThreadingHTTPServer(('127.0.0.1',0),suite['Quie
     page.locator('#notesFolders').click()
     page.locator('button[data-id="legacy"]').click()
     expect(page.locator('#quickNoteEditor [role="checkbox"]')).to_have_attribute('aria-checked','true')
+    assert page.evaluate("document.activeElement.id") not in ('quickNoteEditor','notesTitle')
+    assert page.locator('#notesMeta').evaluate("el=>el.previousElementSibling.id === 'notesTitle' && el.nextElementSibling.id === 'quickNoteEditor' && getComputedStyle(el).fontWeight === '400' && parseFloat(getComputedStyle(el).fontSize) <= 11")
+    assert page.locator('#notesMeta').inner_text()
+    page.locator('#quickNoteEditor li').click()
+    expect(page.locator('#quickNoteEditor')).to_be_focused()
+    assert page.evaluate("document.querySelector('#quickNoteEditor').contains(getSelection().anchorNode)")
     default_contrast=page.locator('#notesPaper').evaluate('''el=>{
       const dialog=el.closest('#quickNotes'), old=dialog.dataset.appearance, original=el.dataset.noteColor, results=[];
       const parse=s=>s.match(/[0-9]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});
@@ -199,6 +206,7 @@ with TemporaryDirectory() as tmp,ThreadingHTTPServer(('127.0.0.1',0),suite['Quie
     expect(page.locator('.folderOpen').filter(has_text='Offline folder')).to_have_count(1)
     page.locator('#notesFolders').click()
     expect(page.locator('.notesItem')).to_have_count(1)
+    page.screenshot(path=str(out/f'notes-populated-list-{lang}-{theme}-{width}.png'))
     page.locator('.notesItem').click()
     expect(page.locator('#notesTitle')).to_have_value('Synthetic order')
     expect(page.locator('#quickNoteEditor [data-note-text-color=blue]')).to_have_count(1)
@@ -225,6 +233,7 @@ with TemporaryDirectory() as tmp,ThreadingHTTPServer(('127.0.0.1',0),suite['Quie
     page.locator('#notesBack').click()
     expect(page.locator('.notesItem')).to_have_count(2)
     page.locator('#notesNew').click()
+    expect(page.locator('#quickNoteEditor')).to_be_focused()
     page.locator('#quickNoteEditor').fill('Synthetic second note')
     page.locator('#notesBack').click()
     expect(page.locator('.notesItem')).to_have_count(3)

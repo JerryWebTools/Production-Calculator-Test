@@ -363,7 +363,7 @@
     editorState(note?rawMarkup(note):''); listView.hidden=true;editorView.hidden=false;
     const created=note&&dateText(note.timestamp,note.timeZone),updated=note&&dateText(note.updatedAt,note.timeZone);
     dialog.querySelector('#notesMeta').textContent=[created?t('created')+' '+created:'',updated?t('modified')+' '+updated:(note?t('unedited'):''),note?contextLabel(note.context):contextLabel(creation)].filter(Boolean).join(' · ');
-    status.textContent=note?t('autosaved'):'';syncActions(); editor.focus({preventScroll:true});
+    status.textContent=note?t('autosaved'):'';syncActions(); if (!note) editor.focus({preventScroll:true});
   }
   search.addEventListener('input',renderList);filter.addEventListener('change',renderList);colorFilter.addEventListener('change',renderList);sort.addEventListener('change',renderList);folderFilter.addEventListener('change',renderList);
   folderSelect.addEventListener('change',()=>{if(folderSelect.value==='__new__'){dialog.querySelector('#editorFolderCreate').hidden=false;dialog.querySelector('#editorFolderName').focus();return;} selectedFolder=folderSelect.value;scheduleSave();});
