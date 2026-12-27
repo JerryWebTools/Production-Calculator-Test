@@ -378,4 +378,4 @@ Compact Line 1 controls, bilingual formula, editable defaults and sample validat
 # Build 72 PR #34 CI correction
 
 - Replaced the hardcoded Quick Notes screenshot path with the `QUICK_NOTES_SCREENSHOT_DIR` environment setting and a system temporary-directory default. This supports local review screenshots and GitHub Actions without changing application behavior or test assertions.
-- Ran `tests/phase2-browser.py` locally with `/workspace/attachments/quick-notes-refinements` explicitly selected: all 12 English/Spanish, light/dark, mobile/desktop profiles passed. Hosted recheck is pending.
+- Ran `tests/phase2-browser.py` locally with `/workspace/attachments/quick-notes-refinements` explicitly selected: all 12 English/Spanish, light/dark, mobile/desktop profiles passed. PR #34 hosted CI run 52158708569 passed, including the rendered Quick Notes check and cross-calculator comparison.
