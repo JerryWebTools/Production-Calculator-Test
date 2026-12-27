@@ -2,6 +2,14 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## v2.5 TEST Build 70 — Master plan Phase 1 (F01–F08)
+
+- Standardized line names and added the compact Back, Home, Notes and Settings bar.
+- Preserve one active order when switching operations on Lines 3 and 4. Retain historical saved orders and previous draft records.
+- Unified Bulk packing displays. Pack All separates full-tote capacity, the required PO partial and the available inventory balance. Bulk uses exact tote weights and rounds up only the final KG requirement. Equal-weight plans remain in ascending tote-count order and show the recommended fill.
+- Seed Converter uses 2.2046 LB/KG. General and SAP conversions retain their previous factors.
+- Local visual approval and native iPhone checks are pending. See [the Phase 1 verification checkpoint](PROJECT_MEMORY.md#build-69--master-plan-phase-1-local-checkpoint).
+
 ## v2.5 TEST Build 69 — Bulk Line
 
 - Standardized the existing Bulk packing screen with bilingual order inputs, samples, Production Details, disclosures and Saved Orders.

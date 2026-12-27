@@ -2,7 +2,7 @@
 
 ## Current decision and verification status
 
-**Build 68 is deployed to TEST.** Build 69 is the local Bulk Line candidate awaiting review. Native iPhone verification is pending. [Build 68 deployment](#build-68-test-deployment) · [Build 69 candidate](#build-69-bulk-line-local-candidate) · [TEST](https://jerrywebtools.github.io/Production-Calculator-Test/)
+**Build 69 is deployed to TEST.** Phase 1 was approved at d941260. Build 70 release preparation is underway. [Phase 1 checkpoint](#build-69--master-plan-phase-1-local-checkpoint) [Build 69 deployment](#build-69-test-deployment) · [TEST](https://jerrywebtools.github.io/Production-Calculator-Test/)
 
 The following release records are historical.
 
@@ -26,7 +26,7 @@ The preceding **v2.5 TEST Build 60** deployed successfully from TEST main at `f4
 | Corrections 11–14 | The user accepted the local batch for Build 54, pending physical iPhone verification. It applies the approved dark input appearance to Line 1 Custom Samples, completes the documented Spanish gaps, and updates the shared Quick Calculator with a fixed keypad. Undo and History remain available. [Batch audit](LINE_1_AUDIT.md#corrections-1114--line-1-appearance-and-shared-quick-calculator) |
 | Deferred Line 1 improvement | Retain Formula Settings Overpack temporarily for backward compatibility. A Line 1-only removal is a separate improvement that must preserve legacy Auto drafts, stored rates, and the shared editor. [Dependency audit](LINE_1_AUDIT.md#formula-settings-overpack-dependency) |
 | Phase 2.3 | Regression and selected real-device checks have passed. Manual bag tare and Extra EA verification remain pending. Phase 2.3 approval remains pending. |
-| Local candidate | The user explicitly resumed Bulk Line for Build 69. Review and TEST release authorization are pending. |
+| TEST release | Build 69 Bulk Line is approved and deployed to TEST. Native iPhone verification and two operational confirmations are pending. |
 | Deferred | Order Summary and Production Report. |
 | Superseded | The November 21 OLED appearance experiment was superseded by approved Light/Dark appearance and seven separate accents. Build 38 superseded the fixed black surfaces of Build 34 and the Build 36 dark-panel workaround. Build 48 Line 1 was visually rejected. The later corrective candidates have their own verification records below. |
 
@@ -323,7 +323,36 @@ The operator-reviewed requirements authorize Bulk Line standardization from depl
 - **Inventory.** Pack All uses the calculated full-tote scale target and actual inventory in the selected condition. It reserves samples and reports the full-tote count and remaining seed. An order with a partial keeps its separate PO target and sufficiency check. Corn equal-weight mode uses physical inventory after samples, without adding allowances to the available stock. It ranks up to five feasible whole-tote plans by actual fill proximity to 700 KG and floors each identical fill to 0.5 KG. It has no partials, tare, gross or separate Pack All controls. 11,547 KG less 5 KG yields the recommended 16 × 721 KG plan with 6 KG remaining.
 - **Storage.** Bulk has its own device draft and creates Bulk records in the existing saved-order store. The deployed Build 68 Bulk UI had no save or draft controls. Other calculators' records and layout remain separate. Switching to Bulk moves the existing Production Details panel and packing timing engine into the Bulk screen. Returning to a production calculator restores the panel to its original position.
 - **Validation.** The revised exact Bulk suite passed its historical explicit-rate cases and the approved order-basis, TL, sample and distribution cases. All five historical arithmetic references, 203 production calculation regressions (including all 16 corrected-result cases), 52 Quick Seed cases, 25 Line 1 checks and 34 Production Details cases passed. Targeted Chromium passed in Spanish and English, including export and domestic partials, EA and KS/MS orders, TL, custom weights and rates, samples, Pack All, saved orders, draft recovery, timing, and offline reopening. Five Spanish Dark/Blue mobile captures were inspected.
-- **Pending operator confirmations.** Confirm the provisional 0.5% Parent Overpack and whether additional Chemical Weight is required beyond the domestic treatment allowance. Local review, native iPhone validation and deployment are pending. TEST stays on Build 68.
+- **Pending operator confirmations.** Confirm the provisional 0.5% Parent Overpack and whether additional Chemical Weight is required beyond the domestic treatment allowance. Native iPhone validation remains pending.
+
+### Build 69 TEST deployment
+
+- On 2026-12-26, [PR #31](https://github.com/JerryWebTools/Production-Calculator-Test/pull/31) merged release commit `f6e1364e353f3a6154efb7c873c4ada804b826ac` into TEST main as `a88fbdf026062b43d6926d1c594cccab524abdee`. Their Git trees match. [PR CI](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/51927983097) and [post-merge CI](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/51928220115) passed.
+- [GitHub Pages](https://github.com/JerryWebTools/Production-Calculator-Test/actions/runs/51928218851) reported deployment `8859565956` successful at 09:29:12 UTC. Artifact `17904233685` matched the package digest and all 16 app files matched the approved release, including version, cache and bilingual notes. The Cloud proxy blocked direct access to the public TEST URL.
+- Native iPhone validation remains pending for the installed upgrade, offline reopening and Bulk workflows.
+
+### Build 69 — Master plan Phase 1 local checkpoint
+
+Phase 1 (F01–F08) starts at deployed TEST main `a88fbdf026062b43d6926d1c594cccab524abdee` (PR #31). Verified the Pages build SHA and successful deployment `8859565956`, and reused the earlier verification of the 16-file published artifact. The master plan records completed native Build 69 checks for reopening saved orders and offline opening and reports issues found in Bulk and navigation. Those results apply to deployed Build 69. Visual approval and native iPhone keyboard, safe-area, navigation and offline checks for the local candidate are pending.
+
+| ID | Local implementation and acceptance evidence |
+| --- | --- |
+| F01 | Use Leg, Standalone and Bulk Line as proper names in EN/ES. Home displays «Solo empaque · TEST» in Spanish, and navigation, storage IDs and historical records are preserved. |
+| F02 | Fixed Back/Home/Notes/Settings bar with visual viewport and safe-area handling. Removed the moving Notes shortcut and redundant Back buttons. Chromium checked bottom spacing, tool return, Quick Calculator access, Notes and Settings. Native iPhone keyboard and safe-area behavior still require device review. |
+| F03 | Lines 3 and 4 share the active order. Packing-only inputs stay in the active draft without applying to Treat Only. Production timing and historical-rate context remain operation-specific. Checked both switch directions, incomplete input, offline recovery and Reset. |
+| F04 | Compared equivalent untreated Peas orders in Bulk and Standalone (2 × 1,000 KG, 0% overpack, 5 KG sample, 2,005 KG required). Bulk retains PO basis and tote controls. Standalone retains its applicable tare. Shared heading, sample input treatment and calculation disclosures verified in the two rendered profiles. |
+| F05 | Bulk Pack All distinguishes full-tote capacity, PO full totes, required PO partial, allocation, and inventory balance. The 35,400 KG PO with 32,300 KG inventory shows 32 full totes, 295 KG remaining, 0 allocated to the 400 KG required partial and a 3,105 KG shortfall. Exact, surplus, less-than-one-tote and below-reserve cases are covered. |
+| F06 | Authorized Bulk-only arithmetic change. Exact rational targets and allocations drive capacity. Ceiling is applied once to the final KG requirement. The 25 × 2,000 LB and 2 × 2.5 TL fixtures show 2,020 and 2,525 LB targets and require 22,913 and 2,296 KG respectively. SAP remains unchanged. |
+| F07 | Uniform Bulk plans present feasible options in ascending tote count. After a 5 KG sample reserve, the 11,547 KG fixture gives 14–18 totes, recommends 16 × 721 KG with 6 KG remaining, and omits a separate Pack All panel. |
+| F08 | Production Seed Converter uses 2.2046 LB/KG. General Unit Converter retains 0.45359237 KG/LB, and Quick Calculator's inline converter retains 2.2046226218487757 LB/KG. PO Weight formulas and storage are unchanged. |
+
+**Draft migration.** Existing Lines 3 and 4 draft records remain unchanged. The first visit restores the legacy Treat Only draft when both legacy drafts contain order data and no active-mode metadata exists. If only one draft is populated, restore that draft, or the packing draft when it is the only existing draft. It stores the selected active order in a separate v2 key. Switching does not merge a second historical draft into it. Reset writes an empty active order. Opening a Saved Orders record restores its original operation, timing and historical rates. The synthetic 100 KS, 4,500 PC, 300 EA Line 4 order with 1% overpack and 5.5 + 0.2 KG samples gives 3,060 KG in Treat Only and recovers the packing entries on return.
+
+**Targeted validation.** All 203 production calculations (including 16 corrected results), 52 Quick Seed cases, 25 Line 1 checks, 34 timing cases, five historical Bulk references, exact Bulk integration and six JavaScript syntax checks passed. Chromium passed both Phase 1 profiles, bilingual Bulk flows, Lines 3 and 4 saved-order lifecycles, the shared Saved Orders confirmation and narrow-width suite, ten PO Weight cases, 28 disclosure lifecycles and 20 equivalent-calculator flows. Quick Seed mode and appearance regression also passed in both languages. Review captures are synthetic and use Spanish, Dark Mode, Blue and 390 CSS px. Direct access to the TEST endpoint was blocked by the Cloud proxy (HTTP 403 CONNECT). GitHub Pages separately confirmed the deployed checkpoint.
+
+The user approved Phase 1 for commit and deferred one visual item: Bulk button typography and input heights still differ from Standalone. The Build 70 candidate reuses the Standalone button and input typography rules for Bulk. The final Phase 1 review aligned Bulk selection buttons and the overpack/sample row with Standalone. The active v2 draft records and restores its last mode. The Build 69 per-mode legacy records contain no last-active marker, so a populated order takes precedence over an empty draft and both records are retained. When both are populated, Treat Only remains the fallback. A sole packing draft opens in packing mode.
+
+The provisional Bulk Parent overpack and possible separate domestic chemical rate remain pending operating confirmations. The Build 69 identifiers and cache are unchanged, and the candidate remains local. No commit or release action is authorized at this checkpoint. Phase 2 awaits separate authorization.
 
 ### Pending verification
 
