@@ -2,6 +2,11 @@
 
 For the active candidate and open verification, see [Project Memory](PROJECT_MEMORY.md#current-decision-and-verification-status). For repeatable checks, see the [project test inventory](README.md#automated-checks).
 
+## v2.6 TEST Build 73 — Phase 1 and Phase 2 release candidate
+
+- The internal TEST discovery ID remains compatible with installed Build 72 clients. The app and its English and Spanish release notes display v2.6.
+- The direct Build 72 → 73 upgrade passed locally in both languages. It replaced the offline cache, retained saved orders, drafts, settings and notes, and reopened offline. [Verification record](PROJECT_MEMORY.md#build-73-direct-upgrade-compatibility)
+
 ## v2.5 TEST Build 72 — Quick Notes refinements
 
 - Added a folder browser and folder creation in the editor, expanded accessible color palettes and improved note menu, tag and mobile keyboard handling.

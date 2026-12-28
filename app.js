@@ -1328,7 +1328,7 @@ Object.assign(translations,{
 Object.assign(translations,{'Home':'Inicio','Reset':'Restablecer','Line 1 · Treat Only':'Línea 1 · Solo tratamiento','Saved on this browser/device. Not synchronized between devices.':'Guardado únicamente en este dispositivo.'});
 function translateReleaseShortcuts(spanish){
  for(const id of ['whatsNewPrefs','whatsNewOpen']){
-  $(id).lastChild.nodeValue=spanish?' Novedades · v2.5 TEST · Build 72':" What's New · v2.5 TEST · Build 72";
+  $(id).lastChild.nodeValue=spanish?' Novedades · v2.6 TEST · Build 73':" What's New · v2.6 TEST · Build 73";
  }
 }
 function translateLine1Inputs(spanish){
@@ -2799,15 +2799,15 @@ $('addSample').onclick=()=>line==='1'?addSample({qty:'1',weight:'',unit:'KG'}):a
 ['crop','seedType','condition','packSize','packUnit','pc','regular','productionOverpack'].forEach(id=>$(id).addEventListener('input',calculate));$('ea').addEventListener('input',()=>{extraManual=false;calculate();});$('tare').addEventListener('input',()=>{tareConversion=null;calculate();});$('tareUnit').addEventListener('change',changeTareUnit);$('tareUnit').dataset.previous='KG';home();
 // TEST release notes: each TEST build has its own seen key.
 // Increment the build and update the notes with every future TEST release.
-const RELEASE_KEY='production-calculator-whats-new-v2.5-test-build-72';
+const RELEASE_KEY='production-calculator-whats-new-v2.6-test-build-73';
 const releaseNotes={
- en:{title:"What's New · TEST Build 72",items:[
-  "Quick Notes has a folder browser, expanded colors and easier tag editing.",
-  "Menus and note editing work more comfortably on mobile devices."
+ en:{title:"What's New · TEST Build 73",items:[
+  "Production calculators and Quick Notes now follow the approved Phase 1 and Phase 2 workflows.",
+  "Existing orders, drafts, notes, and offline data are preserved during updates."
  ],note:"TEST VERSION — NOT FOR PRODUCTION. Verify calculations before use.",close:"Continue"},
- es:{title:"Novedades · TEST Build 72",items:[
-  "Notas rápidas incluye un explorador de carpetas, más colores y etiquetas fáciles de editar.",
-  "Los menús y la edición de notas son más cómodos en dispositivos móviles."
+ es:{title:"Novedades · TEST Build 73",items:[
+  "Las calculadoras de producción y Notas rápidas incluyen los flujos aprobados de las fases 1 y 2.",
+  "Las actualizaciones conservan órdenes, borradores, notas y datos disponibles sin conexión."
  ],note:"VERSIÓN DE PRUEBA — NO USAR EN PRODUCCIÓN. Verifica los cálculos antes de usar.",close:"Continuar"}
 };
 let whatsNewPreviouslyFocused=null;
@@ -2880,7 +2880,9 @@ try{if(localStorage.getItem(RELEASE_KEY)!=='seen')showWhatsNew()}catch{showWhats
 
 // TEST build update discovery: version.json is fetched from the network, not local storage.
 // A build is advertised only after the hosting server returns a different build id.
-const LOCAL_TEST_BUILD='v2.5-test-build-72';
+// The discovery ID matches version.json.build and retains the prefix expected
+// by installed v2.5 clients. Release labels use the separate v2.6 version.
+const LOCAL_TEST_BUILD='v2.5-test-build-73';
 const updateCopy={
  en:{title:'Update Available',description:'A newer TEST build is available.',button:'Update Now',working:'Installing update…',retry:'Could not finish updating. Check your connection and try again.'},
  es:{title:'Actualización disponible',description:'Hay una versión más reciente de TEST.',button:'Actualizar ahora',working:'Instalando actualización…',retry:'No se pudo completar la actualización. Revisa tu conexión e inténtalo de nuevo.'}
@@ -2898,7 +2900,7 @@ async function fetchRemoteTestBuild(){
   const response=await fetch('./version.json?update_check='+Date.now(),{cache:'no-store',signal:abort.signal});
   if(!response.ok||response.type==='opaque')throw Error('network');
   const data=await response.json();
-  if(!data||typeof data.build!=='string'||!/^v2\.5-test-build-\d+$/.test(data.build))throw Error('invalid version');
+  if(!data||typeof data.build!=='string'||!/^v2\.\d+-test-build-\d+$/.test(data.build))throw Error('invalid version');
   return data.build;
  }finally{clearTimeout(timeout)}
 }

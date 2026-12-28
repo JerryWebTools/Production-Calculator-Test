@@ -18,8 +18,9 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PREF = "production-calculator-v23-preferences"
 SAVED = "production-calculator-v22-saved"
-BASE = "production-calculator-v25-test-build-72-bulk-v1"
+BASE = "production-calculator-v26-test-build-73-phase1-2-v1"
 UPGRADE_BASELINES = (
+    (72, "4da093bab409dbce5e36469b93d5c30629ab9e3f", "production-calculator-v25-test-build-72-bulk-v1"),
     (71, "77af9912cd558477b0e692a3705bc6a6e4086e86", "production-calculator-v25-test-build-71-bulk-v1"),
     (70, "f4e5ace38d333d85129e2e2b2916d415de259330", "production-calculator-v25-test-build-70-bulk-v1"),
     (69, "a88fbdf026062b43d6926d1c594cccab524abdee", "production-calculator-v25-test-build-69-bulk-v1"),
@@ -64,7 +65,7 @@ def select(page, ident):
     return page.locator("#" + ident)
 
 
-def start(page, url, expected_build=72):
+def start(page, url, expected_build=73):
     page.goto(url)
     release = select(page, "whatsNewClose")
     if release.is_visible():
@@ -1662,14 +1663,19 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                         assert page.evaluate("key=>localStorage.getItem(key)", f"{prefix}-active-order-v2") is None
                 state["root"] = ROOT
                 page.evaluate("window.dispatchEvent(new Event('online'))")
+                expect(select(page,"updateBanner")).to_be_visible()
+                expect(select(page,"updateNowBtn")).to_have_text(
+                    "Actualizar ahora" if lang=="es" else "Update Now"
+                )
                 with page.expect_navigation(wait_until="load"):
                     select(page,"updateNowBtn").click()
                 expect(select(page,"whatsNewTitle")).to_have_text(
-                    "Novedades · TEST Build 72" if lang=="es" else "What's New · TEST Build 72"
+                    "Novedades · TEST Build 73" if lang=="es" else "What's New · TEST Build 73"
                 )
                 expect(select(page,"whatsNewItems")).to_contain_text(
-                    "Notas rápidas" if lang=="es" else "Quick Notes"
+                    "órdenes" if lang=="es" else "orders"
                 )
+                expect(page.locator(".whatsNewVersion")).to_contain_text("v2.6 TEST · Build 73")
                 select(page,"whatsNewClose").click()
                 page.wait_for_function("""async ([old,key]) => {
                     const controller = navigator.serviceWorker.controller;
@@ -1687,6 +1693,7 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                     response=page.reload(wait_until="domcontentloaded",timeout=20000)
                     assert response and response.from_service_worker
                     assert not page.evaluate("navigator.onLine")
+                    expect(page).to_have_title("Prod Calc TEST · v2.6")
                 else:
                     release_page=page
                     page=context.new_page()
@@ -1779,7 +1786,7 @@ def verify_upgrade(browser, url, state, temp, source_build, source_sha, source_c
                         if key in {f"production-calculator-line{line}-draft-v1-{mode}"
                                    for line in ("3","4") for mode in ("treat","pack")}:
                             assert before == after, key
-                print(f"PASS Build {source_build} to 72 upgrade, storage and offline reopen ({lang})",flush=True)
+                print(f"PASS Build {source_build} to 73 upgrade, storage and offline reopen ({lang})",flush=True)
         finally:
             state["root"] = ROOT
             state["offline"] = False
